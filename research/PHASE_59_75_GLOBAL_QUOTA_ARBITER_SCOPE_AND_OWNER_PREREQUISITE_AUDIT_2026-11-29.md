@@ -142,3 +142,14 @@ Only after this phase and the remaining publisher, owner, multi-host and soak ga
 - Verified PCNE: ₹0.
 - No generated code execution, KYC, legal acceptance, billing, public release, payments or money movement.
 - Other project repositories and their mission state remain unchanged.
+
+
+## 10. Phase59.75 candidate exact-head verification
+
+The six-file candidate was committed at bcb0747290dbd0df27779af41e1be52f51e52b72. PR #61 is open, draft, mergeable, six files, and unmerged.
+
+- Candidate Worker #639: [SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46219123768), exact head bcb0747290dbd0df27779af41e1be52f51e52b72. Its log reports POLL_OK, P59-003 selected as the only eligible task, AI executor WAITING_FOR_OWNER_CONFIGURATION, and zero inference requests. The permission-boundary, deterministic swarm runtime/failure-injection, coordinator, AI safety, smoke and evidence steps all completed successfully.
+- Candidate Guard #444: [SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46219123766), exact head bcb0747290dbd0df27779af41e1be52f51e52b72; mission state and queue validation passed.
+- The six changed files were fetched back from GitHub and their returned blob SHAs verified.
+
+This CI validates the candidate governance/evidence branch. It does not activate the quota service, install an App, merge master, or prove physical multi-host behavior.

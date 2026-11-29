@@ -11,7 +11,7 @@
   "active_build_limit": 1,
   "execution_mode": "SWARM_FOUNDATION_FIRST; P59-003_ONLY; CLOUD_ONLY; ZERO_SPEND_DEFAULT; AI_INFERENCE_DISABLED; OWNER_GATES_FAIL_CLOSED; NO_OTHER_PROJECT_EXECUTION",
   "last_verified_head": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
-  "current_focus": "Phase59.75 audited the global quota path. Synthetic cross-repository and cross-run Workerd proofs pass, but production installation-wide enforcement is NOT READY: quota-ledger DO identity is derived from caller-provided credentialScope without a server-pinned installation-scope allowlist, and quota reservations do not persist project/repository/workflow-run attribution. Master remains 8856bf908f93e265cefd5c739f7f46b3dd995b3c; latest bounded worker #638 succeeded and made zero inference requests. P59-001 remains PAUSED; P59-002 BLOCKED. No provider calls, deployment, App token, public release or spend. Candidate PR #60 remains draft/unmerged; Phase59.75 is a child candidate only.",
+  "current_focus": "Phase59.75 audited the global quota path. Synthetic cross-repository and cross-run Workerd proofs pass, but production installation-wide enforcement is NOT READY: quota-ledger DO identity is derived from caller-provided credentialScope without a server-pinned installation-scope allowlist, and quota reservations do not persist project/repository/workflow-run attribution. Master remains 8856bf908f93e265cefd5c739f7f46b3dd995b3c; latest bounded worker #638 succeeded and made zero inference requests. P59-001 remains PAUSED; P59-002 BLOCKED. No provider calls, deployment, App token, public release or spend. Candidate PR #60 remains draft/unmerged; Phase59.75 is a child candidate only. Phase59.75 candidate branch exact-head Worker #639 and Guard #444 both passed on bcb0747290dbd0df27779af41e1be52f51e52b72; worker reported POLL_OK, P59-003 sole eligible task, WAITING_FOR_OWNER_CONFIGURATION and inference 0. PR #61 is open/draft/mergeable, 6 files, unmerged.",
   "owner_gates": [
     "account_creation_if_required",
     "KYC_if_required",
@@ -4452,9 +4452,13 @@
   "phase59_75_candidate": {
     "branch": "phase59-75-global-quota-scope-audit",
     "parent_sha": "ac75805e1ff72fb19153176708b5fe9ff81aa5a8",
+    "final_head": "bcb0747290dbd0df27779af41e1be52f51e52b72",
     "pr_number": 61,
     "status": "DRAFT_UNMERGED",
-    "candidate_ci_pending": true
+    "mergeable": true,
+    "changed_files": 6,
+    "additions": 424,
+    "deletions": 496
   },
   "phase59_75_quota_arbiter": {
     "synthetic_cross_repository": {
@@ -4481,5 +4485,24 @@
     "master_branch_protected": false,
     "branch_protection_detail_api": "403_INSUFFICIENT_INTEGRATION_SCOPE",
     "pr51_exact_head_runtime": "CANCELLED_NO_RERUN_EVIDENCE"
+  },
+  "phase59_75_candidate_ci": {
+    "worker": {
+      "run_id": 46219123768,
+      "run_number": 639,
+      "head_sha": "bcb0747290dbd0df27779af41e1be52f51e52b72",
+      "conclusion": "success",
+      "queue_poll": "POLL_OK",
+      "selected_task": "P59-003",
+      "ai_executor": "WAITING_FOR_OWNER_CONFIGURATION",
+      "inference_requests": 0
+    },
+    "guard": {
+      "run_id": 46219123766,
+      "run_number": 444,
+      "head_sha": "bcb0747290dbd0df27779af41e1be52f51e52b72",
+      "conclusion": "success",
+      "validation": "mission state and queue"
+    }
   }
 }

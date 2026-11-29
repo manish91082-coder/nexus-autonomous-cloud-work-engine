@@ -4,38 +4,44 @@
 **Canonical repository:** manish91082-coder/nexus-autonomous-cloud-work-engine  
 **Canonical branch:** master  
 **Verified master HEAD:** 8856bf908f93e265cefd5c739f7f46b3dd995b3c (unchanged)  
-**Candidate branch:** phase59-75-global-quota-scope-audit  
-**Candidate parent:** ac75805e1ff72fb19153176708b5fe9ff81aa5a8  
-**PR #60:** draft/open/unmerged; Phase59.74 candidate head ac75805e1ff72fb19153176708b5fe9ff81aa5a8  
+**Phase59.75 candidate branch:** phase59-75-global-quota-scope-audit  
+**Phase59.75 candidate HEAD:** bcb0747290dbd0df27779af41e1be52f51e52b72  
+**PR #61:** [OPEN / DRAFT / MERGEABLE / UNMERGED](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/pull/61), six changed files  
+**PR #60:** [OPEN / DRAFT / UNMERGED](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/pull/60)  
 **Current task:** P59-003, sole active P0, IN_PROGRESS  
 **P59-001:** PAUSED  
 **P59-002:** BLOCKED  
 **Spend:** ₹0; **PCNE:** ₹0; **AI inference:** disabled; **provider calls:** 0; **production flags:** OFF
 
-## Latest canonical workflow evidence
+## Latest canonical master evidence
 
-- Master bounded Worker #638: [SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46204410734), exact master SHA 8856bf908f93e265cefd5c739f7f46b3dd995b3c, completed 2026-11-29 00:02:10 UTC. Its log records MISSION_AI_ENABLED is not true, WAITING_FOR_OWNER_CONFIGURATION, and no inference request.
-- Latest observed master Continuity Guard #443: [SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46137205306), exact master SHA 8856bf908f93e265cefd5c739f7f46b3dd995b3c, completed 2026-11-28 10:52:31 UTC.
-- Phase59.74 candidate Worker #635: [SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46101426804), exact candidate SHA ac75805e1ff72fb19153176708b5fe9ff81aa5a8.
-- Phase59.74 candidate Guard #442: [SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46101426799), exact candidate SHA ac75805e1ff72fb19153176708b5fe9ff81aa5a8.
+- Master bounded Worker #638: [SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46204410734), exact master SHA 8856bf908f93e265cefd5c739f7f46b3dd995b3c, completed 2026-11-29 00:02:10 UTC.
+- Master Continuity Guard #443: [SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46137205306), exact master SHA 8856bf908f93e265cefd5c739f7f46b3dd995b3c.
+- Master Worker #638 log: POLL_OK, P59-003 selected, WAITING_FOR_OWNER_CONFIGURATION, inference requests 0.
+
+## Phase59.75 exact candidate CI
+
+- Candidate Worker #639: [SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46219123768), exact candidate SHA bcb0747290dbd0df27779af41e1be52f51e52b72. All bounded-worker steps passed: control-plane validation, compute/publisher permission boundary, deterministic swarm runtime/failure injection, coordinator, AI safety, product/revenue assurance smoke checks, queue poll and evidence artifact. Worker reported POLL_OK, P59-003 selected, inference 0.
+- Candidate Guard #444: [SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46219123766), exact candidate SHA bcb0747290dbd0df27779af41e1be52f51e52b72; mission state and queue validation passed.
+- All six Phase59.75 files were fetched back from GitHub. Their blob SHAs are recorded in the GitHub file history.
 
 ## Phase59.75 quota-arbiter findings
 
-- The provider quota ledger derives the Durable Object name from provider + credentialScope + windowId. Workers share one aggregate bucket only when every caller uses the same credential scope.
-- Synthetic cross-repository proof [run #44860704147](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/44860704147), exact tested head 3111486d15a9a1c6dd58dc3dd4412b4e396430f6: two worker identities, two synthetic project/repository identities, four workflow-run identities, 16 concurrent attempts, two admitted and 14 denied; duplicate replay suppressed; no external network request.
+- Provider quota ledger derives the Durable Object name from provider + credentialScope + windowId. Workers share one aggregate bucket only when every caller uses the same credential scope.
+- Synthetic cross-repository proof [run #44860704147](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/44860704147), exact tested head 3111486d15a9a1c6dd58dc3dd4412b4e396430f6: two worker identities, two synthetic project/repository identities, four workflow-run identities, 16 concurrent attempts, two admitted and 14 denied; duplicate replay suppressed; external network requests 0.
 - Synthetic cross-run Workerd proof [run #44860704152](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/44860704152), same exact tested head: six distinct workflow-run identities, eight settled reservations under cap eight, zero reserved and uncertain dispatches. This is Workerd simulation, not independent physical-host evidence.
 - Account-scope PlatformBudgetDO is separate from the GitHub API quota ledger. It records P10CR project/repository/run attribution and is restricted to the canonical P10CR repository in production; synthetic aliases are test-only.
-- Legacy scripts/federation_quota_arbiter.py remains disabled. Phase59.21 documented nine REST calls per Git-ref mutation, up to 45 under retries, and a synthetic 864 calls/hour heartbeat model. Its 10-request reservation unit is not safe to activate.
+- Legacy scripts/federation_quota_arbiter.py remains disabled.
 
-## Production blockers discovered
+## Production blockers
 
-1. credentialScope is caller-supplied and directly participates in DO identity. The DO identity check ensures a request matches the identity already stored in that object, but there is no server-side owner-approved installation-scope allowlist. A misconfigured or compromised authorized caller could choose another scope and create a separate budget partition. This is a design gap, not evidence of an observed exploit.
-2. The provider quota_reservations table does not persist project ID, repository, workflow-run ID or task ID. Global consumption can be aggregated, but per-project fairness and auditable cross-repository attribution cannot yet be enforced in that ledger.
-3. Dedicated P10CR Compute App and Publisher App installation is not verified. The existing owner packet remains PREPARED_NOT_APPROVED.
-4. Master reports protected=false; visible rulesets collection is empty. The branch-protection detail endpoint returned 403 to the connected integration, so required reviewer details could not be read.
-5. PR #51 exact head 20e889fa1a8fce58c3103c0b251e390a3dfbb957: runtime run #45109825118 is CANCELLED; Guard #45109820765 is SUCCESS. No fresh exact-head runtime pass exists.
-6. PR #60 remains draft/open/unmerged with zero submitted reviews. Master control files remain at the Phase59.53 / 2026-11-16 checkpoint; candidate-only swarm-first governance is not canonical until sequentially approved and merged.
-7. The deterministic specialist graph defines all ten required roles, but every role returns HOLD until trusted evidence and integrations are connected. It is exercised in shadow Workerd integration, not the scheduled master mission worker.
+1. credentialScope is caller-supplied and directly participates in DO identity; no server-pinned owner-approved installation-scope allowlist exists.
+2. Provider quota reservations do not persist project ID, repository, workflow-run ID or task ID, so per-project fairness and auditable attribution are not yet enforceable there.
+3. Dedicated P10CR Compute and Publisher Apps remain NOT VERIFIED; owner packet is PREPARED_NOT_APPROVED.
+4. Master reports protected=false; visible rulesets collection is empty. Branch-protection detail endpoint returned 403 to the connected integration.
+5. PR #51 exact-head runtime remains CANCELLED; no fresh exact-head runtime pass.
+6. PR #60 remains open/draft/unmerged. PR #61 is the Phase59.75 evidence candidate, open/draft/mergeable/unmerged. Neither is canonical master.
+7. The ten-role deterministic specialist graph is present and shadow-tested, but all ten roles currently HOLD. The scheduled master worker is not proven to invoke the specialist graph.
 
 ## Next engineering step
 

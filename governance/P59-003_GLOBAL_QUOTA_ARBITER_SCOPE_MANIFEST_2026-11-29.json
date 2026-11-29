@@ -15,7 +15,31 @@
     "parent_sha": "ac75805e1ff72fb19153176708b5fe9ff81aa5a8",
     "pr_number": 61,
     "base_branch": "phase59-74-exact-head-ci-file-ownership-audit",
-    "merge_status": "NOT_MERGED"
+    "merge_status": "NOT_MERGED",
+    "final_head": "bcb0747290dbd0df27779af41e1be52f51e52b72",
+    "pr_state": "OPEN_DRAFT",
+    "pr_mergeable": true,
+    "changed_files": 6,
+    "additions": 424,
+    "deletions": 496,
+    "ci": {
+      "worker": {
+        "run_id": 46219123768,
+        "run_number": 639,
+        "head_sha": "bcb0747290dbd0df27779af41e1be52f51e52b72",
+        "conclusion": "success",
+        "queue_poll": "POLL_OK",
+        "selected_task": "P59-003",
+        "inference_requests": 0
+      },
+      "guard": {
+        "run_id": 46219123766,
+        "run_number": 444,
+        "head_sha": "bcb0747290dbd0df27779af41e1be52f51e52b72",
+        "conclusion": "success"
+      }
+    },
+    "ci_pending": false
   },
   "task_invariants": {
     "P59_003": "IN_PROGRESS_SOLE_ACTIVE_P0",

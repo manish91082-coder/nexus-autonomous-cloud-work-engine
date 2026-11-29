@@ -1820,7 +1820,12 @@
       "phase59_75_quota_arbiter_status": "SYNTHETIC_PROOFS_PASS; PRODUCTION_SCOPE_PINNING_AND_ATTRIBUTION_NOT_READY",
       "phase59_75_production_integrated": false,
       "phase59_75_owner_packet_status": "PREPARED_NOT_APPROVED",
-      "phase59_75_pr51_runtime_status": "CANCELLED_NO_RERUN_EVIDENCE"
+      "phase59_75_pr51_runtime_status": "CANCELLED_NO_RERUN_EVIDENCE",
+      "phase59_75_candidate_head": "bcb0747290dbd0df27779af41e1be52f51e52b72",
+      "phase59_75_candidate_worker_run_id": 46219123768,
+      "phase59_75_candidate_guard_run_id": 46219123766,
+      "phase59_75_pr_mergeable": true,
+      "phase59_75_pr_changed_files": 6
     },
     {
       "project_id": "FLASHLOAN-RESEARCH",
