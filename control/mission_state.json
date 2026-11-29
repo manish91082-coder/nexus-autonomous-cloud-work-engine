@@ -2,16 +2,16 @@
   "schema_version": "2.5",
   "mission": "INR_10_CR_AUTONOMOUS_REVENUE",
   "status": "ACTIVE",
-  "phase": "PHASE_59_74_EXACT_HEAD_CI_AND_FILE_OWNERSHIP_AUDIT",
+  "phase": "PHASE_59_75_GLOBAL_QUOTA_SCOPE_AND_OWNER_PREREQUISITE_AUDIT",
   "canonical_branch": "master",
   "master_plan": "MASTER_PLAN_10CR_AUTONOMOUS_REVENUE_ECOSYSTEM_V5.md",
   "continuity": "PROJECT_CONTINUITY.md",
   "verified_realized_net_receipts_inr": 0,
   "authorized_spend_inr": 0,
   "active_build_limit": 1,
-  "execution_mode": "SWARM_FOUNDATION_FIRST; P59-003_ONLY; CLOUD_ONLY; ZERO_SPEND_DEFAULT; AI_INFERENCE_DISABLED; OWNER_GATES_FAIL_CLOSED",
+  "execution_mode": "SWARM_FOUNDATION_FIRST; P59-003_ONLY; CLOUD_ONLY; ZERO_SPEND_DEFAULT; AI_INFERENCE_DISABLED; OWNER_GATES_FAIL_CLOSED; NO_OTHER_PROJECT_EXECUTION",
   "last_verified_head": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
-  "current_focus": "Phase59.74 exact-head CI and changed-file ownership audit completed on a child candidate branch. Master remains 8856bf908f93e265cefd5c739f7f46b3dd995b3c; P59-003 remains sole active P0; P59-001 PAUSED; P59-002 BLOCKED. PR44–58 exact-head matrix: 48 observed runs, 47 success, 1 cancelled; PR51 runtime is cancelled and requires a fresh exact-head pass. PR58 code-head runtime PASS and final-head guard PASS are separate claims. PR44–58 remain draft/open/unmerged with zero reviews. Master is protected=false with no visible rulesets. Shared-path overlap requires strict sequential merge. No master mutation, inference, provider calls or spend. Master control-plane drift was separately verified: master mission_state and queue remain Phase59.53/2026-11-16, federation remains 2026-11-16, and master queue sequence_mode still describes V5 portfolio aggregation. Candidate branch carries the swarm-first override; it is not canonical until approved sequential merge.",
+  "current_focus": "Phase59.75 audited the global quota path. Synthetic cross-repository and cross-run Workerd proofs pass, but production installation-wide enforcement is NOT READY: quota-ledger DO identity is derived from caller-provided credentialScope without a server-pinned installation-scope allowlist, and quota reservations do not persist project/repository/workflow-run attribution. Master remains 8856bf908f93e265cefd5c739f7f46b3dd995b3c; latest bounded worker #638 succeeded and made zero inference requests. P59-001 remains PAUSED; P59-002 BLOCKED. No provider calls, deployment, App token, public release or spend. Candidate PR #60 remains draft/unmerged; Phase59.75 is a child candidate only. Phase59.75 candidate branch exact-head Worker #639 and Guard #444 both passed on bcb0747290dbd0df27779af41e1be52f51e52b72; worker reported POLL_OK, P59-003 sole eligible task, WAITING_FOR_OWNER_CONFIGURATION and inference 0. PR #61 is open/draft/mergeable, 6 files, unmerged. Final evidence update commit 5076c9c54c277f8e971b35a2512798f300547de3 was independently checked by Worker #640 SUCCESS and Guard #445 SUCCESS on that exact head; P59-003 remained the sole eligible task and inference remained 0.",
   "owner_gates": [
     "account_creation_if_required",
     "KYC_if_required",
@@ -23,19 +23,21 @@
     "spend",
     "AI_provider_account_and_secret_setup"
   ],
-  "updated_at": "2026-11-28",
+  "updated_at": "2026-11-29",
   "latest_verified_workflow_run": {
     "name": "Mission Autonomous AI Worker (bounded, fail-closed)",
-    "run_id": 45931322794,
+    "run_number": 638,
+    "run_id": 46204410734,
     "conclusion": "success",
     "head_sha": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
-    "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/45931322794",
-    "completed_at": "2026-11-27T02:57:30Z",
+    "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46204410734",
+    "completed_at": "2026-11-29T00:02:10Z",
     "trigger": "schedule",
-    "selected_task": "P59-003",
     "queue_poll": "POLL_OK",
+    "selected_task": "P59-003",
     "ai_executor": "WAITING_FOR_OWNER_CONFIGURATION",
-    "inference_requests": 0
+    "inference_requests": 0,
+    "log_reason": "MISSION_AI_ENABLED is not true; no inference request was made."
   },
   "verified_platform_credited_net_earnings_inr": 0,
   "verified_bank_settled_net_receipts_inr": 0,
@@ -4261,14 +4263,14 @@
   },
   "latest_verified_guard_run": {
     "name": "Mission Continuity Guard",
-    "run_number": 440,
-    "run_id": 45990204124,
+    "run_number": 443,
+    "run_id": 46137205306,
     "conclusion": "success",
     "head_sha": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
-    "created_at": "2026-11-27T11:24:21Z",
-    "checks": 111,
-    "errors": 0,
-    "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/45990204124"
+    "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46137205306",
+    "completed_at": "2026-11-28T10:52:31Z",
+    "trigger": "schedule",
+    "scope": "mission state and queue validation"
   },
   "phase59_73": {
     "status": "PREFLIGHT_COMPLETE_HOLD_NO_MERGE",
@@ -4445,6 +4447,76 @@
       "master_federation_updated_at": "2026-11-16",
       "candidate_queue_sequence_mode": "P59-003 SWARM FOUNDATION FIRST; SOLE ACTIVE P0; P59-001 PAUSED; P59-002 BLOCKED; NO REVENUE-SOURCE/PRODUCT/UNRELATED ASSET RESEARCH WHILE P59-003 GATES REMAIN OPEN.",
       "required_resolution": "Carry the candidate P59-003-only governance state into master through the approved sequential PR stack; do not edit master directly."
+    }
+  },
+  "phase59_75_candidate": {
+    "branch": "phase59-75-global-quota-scope-audit",
+    "tested_code_head": "bcb0747290dbd0df27779af41e1be52f51e52b72",
+    "evidence_update_commit": "5076c9c54c277f8e971b35a2512798f300547de3",
+    "pr_number": 61,
+    "status": "DRAFT_UNMERGED",
+    "mergeable": true,
+    "changed_files": 6,
+    "additions": 424,
+    "deletions": 496
+  },
+  "phase59_75_quota_arbiter": {
+    "synthetic_cross_repository": {
+      "run_id": 44860704147,
+      "head_sha": "3111486d15a9a1c6dd58dc3dd4412b4e396430f6",
+      "conclusion": "success",
+      "observed": "2 repositories; 2 project identities; 4 workflow-run identities; 16 concurrent attempts; 2 admitted; 14 denied; duplicate replay suppressed; external network requests 0"
+    },
+    "synthetic_cross_run": {
+      "run_id": 44860704152,
+      "head_sha": "3111486d15a9a1c6dd58dc3dd4412b4e396430f6",
+      "conclusion": "success",
+      "observed": "6 distinct workflow-run identities; 8 settled reservations under cap 8; zero reserved and uncertain dispatches; Workerd-only synthetic proof"
+    },
+    "production_scope_pinning": "NOT_IMPLEMENTED",
+    "project_repository_run_attribution": "NOT_PERSISTED_IN_QUOTA_LEDGER",
+    "production_activation": "DISABLED"
+  },
+  "owner_prerequisite_status": {
+    "github_app_packet": "PREPARED_NOT_APPROVED",
+    "dedicated_compute_app": "NOT_VERIFIED",
+    "dedicated_publisher_app": "NOT_VERIFIED",
+    "master_rulesets": "NO_VISIBLE_RULESETS",
+    "master_branch_protected": false,
+    "branch_protection_detail_api": "403_INSUFFICIENT_INTEGRATION_SCOPE",
+    "pr51_exact_head_runtime": "CANCELLED_NO_RERUN_EVIDENCE"
+  },
+  "phase59_75_candidate_ci": {
+    "tested_code_head": {
+      "worker": {
+        "run_id": 46219123768,
+        "run_number": 639,
+        "head_sha": "bcb0747290dbd0df27779af41e1be52f51e52b72",
+        "conclusion": "success"
+      },
+      "guard": {
+        "run_id": 46219123766,
+        "run_number": 444,
+        "head_sha": "bcb0747290dbd0df27779af41e1be52f51e52b72",
+        "conclusion": "success"
+      }
+    },
+    "evidence_update_head": {
+      "worker": {
+        "run_id": 46219218684,
+        "run_number": 640,
+        "head_sha": "5076c9c54c277f8e971b35a2512798f300547de3",
+        "conclusion": "success",
+        "queue_poll": "POLL_OK",
+        "selected_task": "P59-003",
+        "inference_requests": 0
+      },
+      "guard": {
+        "run_id": 46219218677,
+        "run_number": 445,
+        "head_sha": "5076c9c54c277f8e971b35a2512798f300547de3",
+        "conclusion": "success"
+      }
     }
   }
 }
