@@ -2,10 +2,9 @@
 
 **Checkpoint date:** 2026-11-29  
 **Canonical repository:** manish91082-coder/nexus-autonomous-cloud-work-engine  
-**Canonical branch:** master  
-**Verified master HEAD:** 8856bf908f93e265cefd5c739f7f46b3dd995b3c (unchanged)  
-**Phase59.75 candidate branch:** phase59-75-global-quota-scope-audit  
-**Phase59.75 candidate HEAD:** bcb0747290dbd0df27779af41e1be52f51e52b72  
+**Canonical master HEAD:** 8856bf908f93e265cefd5c739f7f46b3dd995b3c (unchanged)  
+**Phase59.75 tested code head:** bcb0747290dbd0df27779af41e1be52f51e52b72  
+**Phase59.75 evidence update commit:** 5076c9c54c277f8e971b35a2512798f300547de3  
 **PR #61:** [OPEN / DRAFT / MERGEABLE / UNMERGED](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/pull/61), six changed files  
 **PR #60:** [OPEN / DRAFT / UNMERGED](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/pull/60)  
 **Current task:** P59-003, sole active P0, IN_PROGRESS  
@@ -13,41 +12,40 @@
 **P59-002:** BLOCKED  
 **Spend:** ₹0; **PCNE:** ₹0; **AI inference:** disabled; **provider calls:** 0; **production flags:** OFF
 
-## Latest canonical master evidence
+## Latest master workflow evidence
 
-- Master bounded Worker #638: [SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46204410734), exact master SHA 8856bf908f93e265cefd5c739f7f46b3dd995b3c, completed 2026-11-29 00:02:10 UTC.
+- Master Worker #638: [SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46204410734), exact master SHA 8856bf908f93e265cefd5c739f7f46b3dd995b3c.
 - Master Continuity Guard #443: [SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46137205306), exact master SHA 8856bf908f93e265cefd5c739f7f46b3dd995b3c.
-- Master Worker #638 log: POLL_OK, P59-003 selected, WAITING_FOR_OWNER_CONFIGURATION, inference requests 0.
 
 ## Phase59.75 exact candidate CI
 
-- Candidate Worker #639: [SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46219123768), exact candidate SHA bcb0747290dbd0df27779af41e1be52f51e52b72. All bounded-worker steps passed: control-plane validation, compute/publisher permission boundary, deterministic swarm runtime/failure injection, coordinator, AI safety, product/revenue assurance smoke checks, queue poll and evidence artifact. Worker reported POLL_OK, P59-003 selected, inference 0.
-- Candidate Guard #444: [SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46219123766), exact candidate SHA bcb0747290dbd0df27779af41e1be52f51e52b72; mission state and queue validation passed.
-- All six Phase59.75 files were fetched back from GitHub. Their blob SHAs are recorded in the GitHub file history.
+- Tested code head bcb0747290dbd0df27779af41e1be52f51e52b72: Worker #639 [SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46219123768), Guard #444 [SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46219123766).
+- Evidence update commit 5076c9c54c277f8e971b35a2512798f300547de3: Worker #640 [SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46219218684), Guard #445 [SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46219218677).
+- Worker #640 log confirms POLL_OK, P59-003 selected as the only eligible task, WAITING_FOR_OWNER_CONFIGURATION, and zero inference requests.
+- All six files were fetched back from GitHub after each write; blob SHAs are in GitHub history.
 
 ## Phase59.75 quota-arbiter findings
 
-- Provider quota ledger derives the Durable Object name from provider + credentialScope + windowId. Workers share one aggregate bucket only when every caller uses the same credential scope.
-- Synthetic cross-repository proof [run #44860704147](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/44860704147), exact tested head 3111486d15a9a1c6dd58dc3dd4412b4e396430f6: two worker identities, two synthetic project/repository identities, four workflow-run identities, 16 concurrent attempts, two admitted and 14 denied; duplicate replay suppressed; external network requests 0.
-- Synthetic cross-run Workerd proof [run #44860704152](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/44860704152), same exact tested head: six distinct workflow-run identities, eight settled reservations under cap eight, zero reserved and uncertain dispatches. This is Workerd simulation, not independent physical-host evidence.
-- Account-scope PlatformBudgetDO is separate from the GitHub API quota ledger. It records P10CR project/repository/run attribution and is restricted to the canonical P10CR repository in production; synthetic aliases are test-only.
-- Legacy scripts/federation_quota_arbiter.py remains disabled.
+- Provider quota ledger derives Durable Object identity from provider + credentialScope + windowId. A shared aggregate bucket exists only when all callers use the same credential scope.
+- Synthetic cross-repository proof [run #44860704147](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/44860704147): two worker identities, two synthetic project/repository identities, four workflow-run identities, 16 concurrent attempts, two admitted and 14 denied; duplicate replay suppressed; external network requests 0.
+- Synthetic cross-run Workerd proof [run #44860704152](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/44860704152): six run identities, eight settled reservations under cap eight, zero reserved/uncertain dispatches. This is not physical multi-host evidence.
+- PlatformBudgetDO is separate from the GitHub API quota ledger. Legacy federation_quota_arbiter.py remains disabled.
 
 ## Production blockers
 
-1. credentialScope is caller-supplied and directly participates in DO identity; no server-pinned owner-approved installation-scope allowlist exists.
-2. Provider quota reservations do not persist project ID, repository, workflow-run ID or task ID, so per-project fairness and auditable attribution are not yet enforceable there.
+1. credentialScope is caller-supplied and not pinned by a server-side owner-approved installation-scope allowlist.
+2. Provider quota reservation rows omit project ID, repository, workflow-run ID and task ID; per-project fairness and auditable attribution are not yet enforceable in that ledger.
 3. Dedicated P10CR Compute and Publisher Apps remain NOT VERIFIED; owner packet is PREPARED_NOT_APPROVED.
-4. Master reports protected=false; visible rulesets collection is empty. Branch-protection detail endpoint returned 403 to the connected integration.
+4. Master reports protected=false; visible rulesets collection is empty; branch-protection detail endpoint returned 403.
 5. PR #51 exact-head runtime remains CANCELLED; no fresh exact-head runtime pass.
-6. PR #60 remains open/draft/unmerged. PR #61 is the Phase59.75 evidence candidate, open/draft/mergeable/unmerged. Neither is canonical master.
-7. The ten-role deterministic specialist graph is present and shadow-tested, but all ten roles currently HOLD. The scheduled master worker is not proven to invoke the specialist graph.
+6. PR #60 and PR #61 remain open/draft/unmerged. Candidate governance is not canonical.
+7. All ten specialist roles exist, but all return HOLD until trusted evidence and integrations are connected. The scheduled master worker is not proven to invoke the specialist graph.
 
 ## Next engineering step
 
-**Phase59.76 — installation-scope pinning and quota attribution hardening.** Pin credential scope to the owner-approved GitHub App installation identity; fail closed on missing or different scope; persist project/repository/workflow-run/task attribution; enforce project fairness within the one installation-wide provider bucket; add alternate-scope, cross-repository contention, idempotency, stale-telemetry, uncertainty and fairness regression tests. Keep all other projects synthetic/read-only. No provider inference, production deployment, publisher token, public release, KYC, billing, payment or money movement.
+**Phase59.76 — installation-scope pinning and quota attribution hardening.** Pin credential scope to the owner-approved GitHub App installation identity; fail closed on missing or different scope; persist project/repository/workflow-run/task attribution; enforce project fairness within the single installation-wide provider bucket; add alternate-scope, cross-repository contention, idempotency, stale-telemetry, uncertainty and fairness regression tests. Keep all other projects synthetic/read-only.
 
-P59-001 remains PAUSED. P59-002 remains BLOCKED. Resume neither until P59-003 acceptance gates pass.
+P59-001 remains PAUSED. P59-002 remains BLOCKED. No production deployment, provider inference, publisher token, public release, KYC, billing, payment or money movement.
 
 ---
 ## Historical continuity archive — Phase 59.51 response-journal restart/readback (16-Nov-2026)

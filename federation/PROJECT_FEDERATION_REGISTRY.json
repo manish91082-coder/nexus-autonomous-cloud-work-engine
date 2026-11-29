@@ -1825,7 +1825,12 @@
       "phase59_75_candidate_worker_run_id": 46219123768,
       "phase59_75_candidate_guard_run_id": 46219123766,
       "phase59_75_pr_mergeable": true,
-      "phase59_75_pr_changed_files": 6
+      "phase59_75_pr_changed_files": 6,
+      "phase59_75_tested_code_head": "bcb0747290dbd0df27779af41e1be52f51e52b72",
+      "phase59_75_evidence_update_commit": "5076c9c54c277f8e971b35a2512798f300547de3",
+      "phase59_75_final_worker_run_id": 46219218684,
+      "phase59_75_final_guard_run_id": 46219218677,
+      "phase59_75_final_ci_status": "SUCCESS"
     },
     {
       "project_id": "FLASHLOAN-RESEARCH",

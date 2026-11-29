@@ -16,7 +16,6 @@
     "pr_number": 61,
     "base_branch": "phase59-74-exact-head-ci-file-ownership-audit",
     "merge_status": "NOT_MERGED",
-    "final_head": "bcb0747290dbd0df27779af41e1be52f51e52b72",
     "pr_state": "OPEN_DRAFT",
     "pr_mergeable": true,
     "changed_files": 6,
@@ -39,7 +38,25 @@
         "conclusion": "success"
       }
     },
-    "ci_pending": false
+    "tested_code_head": "bcb0747290dbd0df27779af41e1be52f51e52b72",
+    "evidence_update_commit": "5076c9c54c277f8e971b35a2512798f300547de3",
+    "evidence_update_ci": {
+      "worker": {
+        "run_id": 46219218684,
+        "run_number": 640,
+        "head_sha": "5076c9c54c277f8e971b35a2512798f300547de3",
+        "conclusion": "success",
+        "queue_poll": "POLL_OK",
+        "selected_task": "P59-003",
+        "inference_requests": 0
+      },
+      "guard": {
+        "run_id": 46219218677,
+        "run_number": 445,
+        "head_sha": "5076c9c54c277f8e971b35a2512798f300547de3",
+        "conclusion": "success"
+      }
+    }
   },
   "task_invariants": {
     "P59_003": "IN_PROGRESS_SOLE_ACTIVE_P0",
