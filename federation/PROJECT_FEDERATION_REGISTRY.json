@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "federation_id": "MANISH-AI-PROJECT-FEDERATION-2026",
-  "updated_at": "2026-11-28",
+  "updated_at": "2026-11-29",
   "purpose": "Cross-project coordination only; never merge missions, budgets, data, revenue ledgers or safety boundaries.",
   "authority": {
     "federation_controller": "manish91082-coder/nexus-autonomous-cloud-work-engine",
@@ -19,7 +19,9 @@
     "Agent outputs are untrusted until project-specific evidence and acceptance gates pass.",
     "Never request password, OTP, recovery code, session cookie or private key in chat or commit secrets.",
     "KYC, OAuth consent, legal acceptance, billing activation, payment, publication and irreversible account actions require explicit owner approval.",
-    "Respect provider blocks; no account rotation or access-control bypass."
+    "Respect provider blocks; no account rotation or access-control bypass.",
+    "Provider quota Durable Object identity is pinned to an owner-approved GitHub App installation scope; arbitrary caller-selected credential scopes fail closed.",
+    "Shared provider quota accounting preserves project/repository/workflow-run attribution and does not grant cross-project execution or data access."
   ],
   "projects": [
     {
@@ -31,7 +33,7 @@
       "queue": "control/automation_queue.json",
       "scope": "₹10Cr cumulative PCNE portfolio; V5 revenue rules",
       "role": "FEDERATION_CONTROLLER_AND_PROJECT",
-      "status": "P59-003 IN_PROGRESS; Phase59.74 exact-head CI/file-ownership audit complete on candidate branch. Master HEAD 8856bf908f93e265cefd5c739f7f46b3dd995b3c unchanged. P59-001 PAUSED; P59-002 BLOCKED. PR44–58 draft/open/unmerged; 48 exact-head runs observed (47 success, 1 cancelled); PR51 runtime rerun required. Master unprotected; GitHub App not approved/installed; physical multi-host and 7/30-day soak not started. No inference, provider calls or spend.",
+      "status": "P59-003 IN_PROGRESS; Phase59.75 synthetic global cross-repository/cross-run quota proofs re-verified. Production quota enforcement NOT READY: credentialScope is caller-derived without owner-pinned allowlist; quota reservation rows omit project/repository/workflow-run attribution. Master HEAD 8856bf908f93e265cefd5c739f7f46b3dd995b3c unchanged; latest Worker #638 SUCCESS, AI inference 0. P59-001 PAUSED; P59-002 BLOCKED. PR #60 remains draft/unmerged; Phase59.75 candidate branch is separate and unmerged. Dedicated P10CR Apps and branch ruleset not verified; PR #51 runtime remains cancelled; physical multi-host and 7/30-day soak not started.",
       "last_observed_head": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
       "latest_b4_test_commit": "eda24e43232ec7732c9cf4956eebca522a1543b0",
       "latest_b4_report": "research/PHASE_59_12_B4_DURABLE_EXECUTION_PROTOTYPE_2026-11-15.md",
@@ -1806,7 +1808,19 @@
           "candidate_queue_sequence_mode": "P59-003 SWARM FOUNDATION FIRST; SOLE ACTIVE P0; P59-001 PAUSED; P59-002 BLOCKED; NO REVENUE-SOURCE/PRODUCT/UNRELATED ASSET RESEARCH WHILE P59-003 GATES REMAIN OPEN.",
           "required_resolution": "Carry the candidate P59-003-only governance state into master through the approved sequential PR stack; do not edit master directly."
         }
-      }
+      },
+      "phase59_75_report": "research/PHASE_59_75_GLOBAL_QUOTA_ARBITER_SCOPE_AND_OWNER_PREREQUISITE_AUDIT_2026-11-29.md",
+      "phase59_75_manifest": "governance/P59-003_GLOBAL_QUOTA_ARBITER_SCOPE_MANIFEST_2026-11-29.json",
+      "phase59_75_candidate_branch": "phase59-75-global-quota-scope-audit",
+      "phase59_75_parent_sha": "ac75805e1ff72fb19153176708b5fe9ff81aa5a8",
+      "phase59_75_master_worker_run_id": 46204410734,
+      "phase59_75_master_guard_run_id": 46137205306,
+      "phase59_75_cross_repository_run_id": 44860704147,
+      "phase59_75_cross_run_workerd_run_id": 44860704152,
+      "phase59_75_quota_arbiter_status": "SYNTHETIC_PROOFS_PASS; PRODUCTION_SCOPE_PINNING_AND_ATTRIBUTION_NOT_READY",
+      "phase59_75_production_integrated": false,
+      "phase59_75_owner_packet_status": "PREPARED_NOT_APPROVED",
+      "phase59_75_pr51_runtime_status": "CANCELLED_NO_RERUN_EVIDENCE"
     },
     {
       "project_id": "FLASHLOAN-RESEARCH",

@@ -10,16 +10,16 @@
     ],
     "retry_policy": "bounded_exponential_backoff",
     "owner_gates_pause_only_affected_task": true,
-    "sequence_mode": "P59-003 SWARM FOUNDATION FIRST; SOLE ACTIVE P0; P59-001 PAUSED; P59-002 BLOCKED; NO REVENUE-SOURCE/PRODUCT/UNRELATED ASSET RESEARCH WHILE P59-003 GATES REMAIN OPEN.",
+    "sequence_mode": "P59-003 SWARM FOUNDATION FIRST; P59-003 SOLE ACTIVE P0; P59-001 PAUSED; P59-002 BLOCKED; NO REVENUE-SOURCE/PRODUCT/UNRELATED ASSET RESEARCH OR OTHER PROJECT EXECUTION WHILE P59-003 ACCEPTANCE GATES REMAIN OPEN.",
     "revenue_priority_order_file": "REVENUE_OPPORTUNITY_RANKING_2026-11-13.md",
     "mission_authority": "MASTER_PLAN_10CR_AUTONOMOUS_REVENUE_ECOSYSTEM_V5.md",
     "current_task": "P59-003",
     "portfolio_ranking_file": "PORTFOLIO_REVENUE_SOURCE_RANKING_V5.md",
-    "last_reconciled_from_mission_state": "2026-11-28 Phase59.74 candidate checkpoint; master remains 8856bf908f93e265cefd5c739f7f46b3dd995b3c; P59-003 remains sole active P0.",
-    "reconciliation_note": "Phase59.74 exact-head audit: PR44–58 are a linear draft/unmerged stack with zero submitted reviews; 48 exact-head Actions runs observed (47 success, 1 cancelled). PR51 runtime requires rerun; PR58 final head has guard only and separate earlier code-head runtime evidence. Master is unprotected; owner gates remain pending. No merge or master write. P59-001 PAUSED; P59-002 BLOCKED.",
+    "last_reconciled_from_mission_state": "2026-11-29 Phase59.75 candidate checkpoint; canonical master remains 8856bf908f93e265cefd5c739f7f46b3dd995b3c; P59-003 remains sole active P0.",
+    "reconciliation_note": "Phase59.75 verified master Worker #638 SUCCESS and master Guard #443 SUCCESS. Worker log: POLL_OK, P59-003 selected, AI executor WAITING_FOR_OWNER_CONFIGURATION, inference 0. Synthetic cross-repository run #44860704147 and cross-run Workerd run #44860704152 passed on historical exact head 3111486d; production scope pinning and quota attribution remain unresolved. Master control files remain stale from Phase59.53. Candidate branch carries the swarm-first override; no master write or merge.",
     "execution_override": {
-      "date": "2026-11-22",
-      "authority": "Explicit current owner instruction",
+      "date": "2026-11-29",
+      "authority": "Latest explicit owner instruction for current mission sequencing",
       "supersedes_v5_section_11_adoption_snapshot_for_current_task_sequencing_only": true,
       "active_p0": "P59-003",
       "P59_001": "PAUSED",
@@ -3333,7 +3333,7 @@
       "depends_on": [],
       "idempotency_key": "phase59-autonomous-swarm-foundation-v1",
       "owner_gate": false,
-      "last_updated": "2026-11-28",
+      "last_updated": "2026-11-29",
       "acceptance": [
         "Complete source-level inventory of every .github/workflows file, mission runtime script, dependencies, triggers, permissions, secrets references and state writes before editing existing automation.",
         "Map existing deterministic worker, continuity guard, queue poller, AI executor stub and all current workflow run outcomes; verify exact HEAD and no-regression boundary.",
@@ -3352,7 +3352,11 @@
         "Split constrained publishing into a read-only prepare-draft job and a conditional owner-environment-gated publish-draft job; WAITING_FOR_OWNER_CONFIGURATION must emit no plan and skip environment approval, App-token minting and publisher API writes.",
         "Bound the sanitized summary-plan job output to 131072 bytes; validate it in a pure no-token/no-network command before the owner token gate and revalidate before publisher API writes.",
         "Offline failure/replay tests must prove duplicate workflow_run delivery reuses one deterministic draft PR, and wrong workflow/run attempt/branch, expired artifact, altered digest, report mutation and tampered summary fail before publisher writes.",
-        "Before any stack merge, verify exact-head CI and changed-file/ancestry ownership for PR44–PR58; require successful exact-head runtime evidence, human review, protected master branch and explicit owner approval; merge sequentially with readback after every merge."
+        "Before any stack merge, verify exact-head CI and changed-file/ancestry ownership for PR44–PR58; require successful exact-head runtime evidence, human review, protected master branch and explicit owner approval; merge sequentially with readback after every merge.",
+        "Pin provider quota Durable Object identity to an owner-approved GitHub App installation scope; reject missing or alternate caller-selected scopes before admission.",
+        "Persist and validate project, repository, workflow-run and task attribution in quota reservations; enforce project fairness caps without splitting the installation-wide provider bucket.",
+        "Connect all ten typed specialist roles to the durable mission dispatcher; retain proposal-only/no-side-effect behavior and deterministic evidence gates.",
+        "Demonstrate independent physical-host contention and crash recovery, then complete 7-day and 30-day soak before acceptance."
       ],
       "evidence": {
         "report": "research/PHASE_59_70_OFFLINE_PUBLISHER_EVENT_REPLAY_NO_TOKEN_DRY_RUN_2026-11-24.md",
@@ -4871,7 +4875,7 @@
           "master_head": "8856bf908f93e265cefd5c739f7f46b3dd995b3c"
         }
       },
-      "blocker": "Owner review/merge of stacked PRs #44→#55; reconcile stale master control plane and queue sequence policy; verify branch protection in owner UI; verify existing Cloudflare Workers Free account and account-wide aggregate usage; configure required-reviewer GitHub Environment, exact endpoint hostname pin and isolated test-only namespace; review/disable or explicitly retain the legacy Phase59.25 disposable-branch writer and separate federation-locks writer. Then execute six distinct workflow_dispatch runs. Physical multi-host proof and 7/30-day soak remain pending.",
+      "blocker": "Production acceptance remains blocked on owner-pinned GitHub App installation scope; quota project/repository/run attribution and per-project fairness; master read-only compute/single publisher reconciliation; branch ruleset and dedicated least-privilege App approval; fresh exact-head runtime proof for PR #51; physical multi-host proof; and 7/30-day soak. Synthetic Workerd proofs are not production or physical-host evidence. Keep production clients disabled.",
       "dependency_note": "Forensic audit and swarm foundation are prerequisite work that must execute before P59-001 resumes; do not depend on the paused portfolio task.",
       "phase59_25_evidence": {
         "report": "research/PHASE_59_25_GITHUB_CLOUD_OPERATIONAL_SOAK_2026-11-15.md",
@@ -4921,6 +4925,12 @@
         "exact_head_runs": 48,
         "success": 47,
         "cancelled": 1
+      },
+      "phase59_75": {
+        "report": "research/PHASE_59_75_GLOBAL_QUOTA_ARBITER_SCOPE_AND_OWNER_PREREQUISITE_AUDIT_2026-11-29.md",
+        "manifest": "governance/P59-003_GLOBAL_QUOTA_ARBITER_SCOPE_MANIFEST_2026-11-29.json",
+        "decision": "SYNTHETIC_PROOF_PASS; PRODUCTION_SCOPE_PINNING_NO_GO",
+        "next": "Phase59.76 — installation-scope pinning and quota attribution hardening"
       }
     }
   ],
