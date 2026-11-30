@@ -1,3 +1,83 @@
+# CURRENT CONTINUITY CHECKPOINT — PHASE 59.77 ATOMIC PROJECT FAIR-SHARE AND PROTECTED RESERVE
+
+**Checkpoint date:** 2026-11-30  
+**Canonical repository:** manish91082-coder/nexus-autonomous-cloud-work-engine  
+**Canonical master HEAD:** 8856bf908f93e265cefd5c739f7f46b3dd995b3c (unchanged)  
+**Candidate branch:** `phase59-77-atomic-project-fairshare`  
+**Phase59.77 tested code head:** 8a4937fd0a30556493416e56b921245c17c7cae1  
+**PR #63:** [OPEN / DRAFT / UNMERGED](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/pull/63), stacked on PR #62  
+**PR #62:** [OPEN / DRAFT / UNMERGED](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/pull/62), stacked on PR #61  
+**PR #61:** [OPEN / DRAFT / UNMERGED](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/pull/61)  
+**Current task:** P59-003, sole active P0, IN_PROGRESS  
+**P59-001:** PAUSED  
+**P59-002:** BLOCKED  
+**Spend:** ₹0; **PCNE:** ₹0; **AI inference:** disabled; **live provider calls:** 0; **publisher tokens:** 0; **production flags:** OFF
+
+## Canonical master and task verification
+
+- Master branch HEAD: `8856bf908f93e265cefd5c739f7f46b3dd995b3c`; branch API reports `protected=false`; visible rulesets endpoint returns `[]`.
+- Master Worker #645: [run #46348778855 SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46348778855), exact master SHA. Log: `POLL_OK`, selected P59-003, `WAITING_FOR_OWNER_CONFIGURATION`, zero inference requests.
+- Master Guard #447: [run #46254840018 SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46254840018), exact master SHA, 111 checks, zero errors.
+- Master `mission_state.json` and `PROJECT_CONTINUITY.md` remain at the Phase59.53 checkpoint from 16-Nov; the master queue still has a V5 portfolio-research sequence string. The candidate stack carries the owner-directed swarm-first override. No direct master write or merge was performed.
+- Master V5 plan's older Section 11 adoption snapshot points to P59-001; the candidate plan includes the 20-Nov owner execution directive that supersedes that stale pointer for current task sequencing only.
+
+## Phase59.77 implementation and exact-head CI
+
+- Per-project counters are keyed by `project_id + bucket_id + provider_window_id` and persist reserved, committed and uncertain units.
+- Project cap and global protected-reserve policy are read from server-side environment policy; missing/invalid policy fails closed.
+- Reservation admission updates project and installation-wide bucket counters inside the same Durable Object `transactionSync` boundary.
+- Settlement, mark-uncertain and lease-expiry transitions update project counters alongside global counters.
+- Synthetic test: 10 concurrent attempts under project cap 3 produced 3 reservations and 7 `PROJECT_FAIR_SHARE_CAP` denials; settlement replay and uncertain-accounting snapshots verified.
+- Exact code head `8a4937fd0a30556493416e56b921245c17c7cae1` passed both [push run #46353955748](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46353955748) and [PR run #46353960730](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46353960730).
+
+| Test group | Result |
+|---|---:|
+| Independent-host offline client | 32/32 |
+| AI task-scope guard | 20/20 |
+| Constrained publisher | 57/57 |
+| Summary schema | 22/22 |
+| Artifact provenance | 26/26 |
+| Python total | 125/125 |
+| Workers/workerd | 88/88 across 5 files |
+| Phase59.63 cross-run | 1/1 |
+| Workflow YAML | 5/5 |
+| npm lockfile | 165 packages, integrity verified |
+
+## Failure history retained
+
+- Run #46351805402: initial project reservation fixture returned `WAITING_FOR_QUOTA` where two assertions expected `RESERVED`.
+- Run #46352152315: fair-share fixture hit provider-capacity exhaustion for the selected core bucket.
+- Run #46352655285: settlement fixture supplied `actualByBucket.core` while the reservation bucket was `graphql`; the ledger correctly rejected the mismatched bucket set.
+- Correction commit `8a4937fd0a30556493416e56b921245c17c7cae1` changed both settlement and replay fixtures to `actualByBucket.graphql`. Fetch-back confirmed both replacements. Final push and PR exact-head runs passed.
+
+## Production blockers (unchanged)
+
+1. P10CR production quota client still uses legacy `QUOTA_LEDGER`; pinned binding is Workerd-test-only.
+2. No owner-verified GitHub App installation identity or production installation configuration.
+3. Workflow-run attribution is not cryptographically GitHub OIDC-attested.
+4. Dedicated least-privilege Compute/Publisher App approval is pending.
+5. Master branch protection is false and no visible rulesets exist.
+6. Sequential PR stack remains unmerged; PRs #61–#63 are draft/open; submitted reviews are 0.
+7. PR #51 exact-head runtime still lacks a fresh PASS.
+8. Physical multi-host proof, 7-day soak and 30-day soak have not started.
+9. Master still has the legacy write-capable worker; candidate read-only compute/single publisher boundary is not canonical until the stack is sequentially reviewed and merged.
+
+## Safety and revenue truth
+
+No generated code was executed. No production deployment, App token, provider request, AI inference, public release, KYC, legal acceptance, billing, payment or money movement occurred. Other project repositories were not changed and remain isolated/read-only. Authorized spend ₹0; verified PCNE ₹0; realized receipts ₹0.
+
+## Next sequential engineering phase — Phase59.78
+
+1. Integrate the P10CR production client with only the server-pinned installation binding; reject missing binding and never fall back to legacy scope.
+2. Verify GitHub OIDC signature and claims for issuer, audience, repository ID, immutable workflow identity, run ID, run attempt, ref and commit SHA before trusting attribution.
+3. Add project-counter tests for expiry, stale-lease recovery, uncertain reconciliation, migration and eviction/reconstruction.
+4. Keep production disabled until owner App installation, branch protection, sequential stack review and explicit owner approval.
+5. Only then prepare independent physical-host tests and 7/30-day soak.
+
+**Disposition:** Phase59.77 code and exact-head synthetic Workerd tests PASS. Production activation remains NO-GO. P59-003 remains sole active P0; P59-001 PAUSED; P59-002 BLOCKED.
+
+---
+
 # CURRENT CONTINUITY CHECKPOINT — PHASE 59.76 INSTALLATION-SCOPE PINNING AND CROSS-WORKER ATTRIBUTION
 
 **Checkpoint date:** 2026-11-30  

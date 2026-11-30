@@ -33,7 +33,7 @@
       "queue": "control/automation_queue.json",
       "scope": "₹10Cr cumulative PCNE portfolio; V5 revenue rules",
       "role": "FEDERATION_CONTROLLER_AND_PROJECT",
-      "status": "P59-003 IN_PROGRESS; Phase59.76 candidate pins installation scope, persists project/repository/workflow-run/task attribution and passes Workerd cross-worker tests across two synthetic repositories/run IDs. Production remains NOT READY: P10CR quota client still uses legacy QUOTA_LEDGER; real GitHub App installation identity and OIDC run attestation are not verified; project fair-share caps are not implemented; master PR stack, branch protection, App approval, PR #51 fresh runtime, physical multi-host proof and 7/30-day soak remain pending. Master HEAD 8856bf908f93e265cefd5c739f7f46b3dd995b3c unchanged. P59-001 PAUSED; P59-002 BLOCKED. AI inference, provider calls and spend remain zero. Phase59.76 PR #62 is open/draft/mergeable/unmerged; candidate Worker #46349051971 selected P59-003 and made zero inference requests; candidate Guard #46349223804 passed 111 checks with zero errors.",
+      "status": "P59-003 IN_PROGRESS; Phase59.77 candidate code head 8a4937fd0a30556493416e56b921245c17c7cae1 passed exact-head push #46353955748 and PR #46353960730. The pinned Durable Object now maintains project/bucket/window reserved, committed and uncertain counters atomically with installation-wide quota state, enforces server-side project caps and protects a global reserve; synthetic Workerd contention, settlement replay and uncertain-accounting tests pass. Production remains NOT READY: P10CR production client still uses legacy QUOTA_LEDGER; no owner-verified GitHub App installation ID or GitHub OIDC run attestation; master branch protection/rulesets absent; sequential PR stack and App approval pending; PR #51 runtime lacks fresh PASS; physical multi-host proof and 7/30-day soak not started. Master HEAD 8856bf908f93e265cefd5c739f7f46b3dd995b3c unchanged. P59-001 PAUSED; P59-002 BLOCKED. AI inference, provider calls and spend remain zero.",
       "last_observed_head": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
       "latest_b4_test_commit": "eda24e43232ec7732c9cf4956eebca522a1543b0",
       "latest_b4_report": "research/PHASE_59_12_B4_DURABLE_EXECUTION_PROTOTYPE_2026-11-15.md",
@@ -1873,6 +1873,26 @@
           "checks": 111,
           "errors": 0
         }
+      },
+      "phase59_77_report": "research/PHASE_59_77_ATOMIC_PROJECT_FAIRSHARE_AND_PROTECTED_RESERVE_2026-11-30.md",
+      "phase59_77_manifest": "governance/P59-003_PHASE59_77_PROJECT_FAIRSHARE_MANIFEST_2026-11-30.json",
+      "phase59_77": {
+        "branch": "phase59-77-atomic-project-fairshare",
+        "pr_number": 63,
+        "tested_head": "8a4937fd0a30556493416e56b921245c17c7cae1",
+        "push_run_id": 46353955748,
+        "pull_request_run_id": 46353960730,
+        "status": "EXACT_HEAD_CI_PASS_PRODUCTION_NOT_INTEGRATED",
+        "production_integrated": false,
+        "oidc_attestation": false,
+        "real_app_installation": false,
+        "physical_multi_host": false,
+        "soak_7d": false,
+        "soak_30d": false,
+        "inference_requests": 0,
+        "external_provider_calls": 0,
+        "spend_inr": 0,
+        "pcne_inr": 0
       }
     },
     {
@@ -1978,7 +1998,7 @@
     "state_writer": "One authorized publisher per repository control-plane path; other workers submit isolated branches/PRs.",
     "conflict_resolution": "Never last-write-wins for mission state, queues, constitutions, revenue ledgers or evidence registers.",
     "run_deduplication": "Idempotency key + workflow run ID + project/task identity.",
-    "quota_arbitration": "Cross-project federation quota arbitration is NOT deployed. P10CR account-scope platform budget has synthetic Durable Object tests and dispatcher shadow integration only; no live cross-run/cross-repository hosted proof or cross-project writes. Keep all project clients read-only until separate validation and owner approval.",
+    "quota_arbitration": "P10CR-only pinned installation-scope Durable Object candidate now enforces installation-wide bucket counters plus atomic per-project fair-share counters and a protected global reserve (Phase59.77, Workerd synthetic exact-head CI pass). Not production-integrated: production client still uses legacy QUOTA_LEDGER, no owner-verified App installation identity or OIDC run attestation, no deployed shared namespace or physical-host proof. Keep all project clients read-only; no cross-project writes.",
     "thread_identity": "Record chat_thread_ref or automation_id where available; missing identity remains unknown.",
     "max_active_leases": 8
   },
@@ -1995,8 +2015,13 @@
     "This registry is a coordination contract, not proof other repos currently enforce locks."
   ],
   "next_actions": [
-    "P10CR: Phase59.77 pinned-client integration, OIDC run attestation, project fair-share enforcement and cross-project synthetic tests; preserve P59-003 as sole active P0.",
-    "P10CR: keep GitHub App installation, branch protection, PR #51 exact-head runtime recovery, physical multi-host proof and 7/30-day soak owner-gated.",
-    "Other project repositories remain isolated/read-only; do not import their queues or execute their missions."
+    "Implement the production P10CR quota client against only the server-pinned installation binding; no fallback to the legacy unpinned QUOTA_LEDGER.",
+    "Verify GitHub Actions OIDC issuer, audience, signature, repository ID, immutable workflow identity, run ID, run attempt, ref and commit SHA before accepting quota attribution.",
+    "Add project-counter expiry, stale-lease recovery, uncertain reconciliation, migration and Durable Object eviction/reconstruction tests.",
+    "Keep real GitHub App installation and least-privilege owner approval gated; no credentials in chat or repository.",
+    "Resolve master branch protection/rulesets and sequential PR-stack review; preserve read-only compute and one constrained publisher.",
+    "Obtain a fresh exact-head runtime PASS for PR #51 before any sequential merge consideration.",
+    "After owner-approved installation and exact-head stack reconciliation, run independent physical multi-host contention/failure tests, then 7-day and 30-day soak.",
+    "Keep all other project repositories isolated/read-only until separately validated and explicitly approved."
   ]
 }
