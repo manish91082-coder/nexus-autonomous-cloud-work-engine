@@ -36,7 +36,7 @@ describe("P59-003 Phase59.76 pinned installation scope and attribution",()=>{
  });
  it("persists project repository run and task on reservations in one installation-wide ledger",async()=>{
   const now=Math.floor(Date.now()/1000), reset=now+3600;
-  const telemetry=parseGitHubRateLimitHeaders({headers:{"x-ratelimit-limit":"100","x-ratelimit-remaining":"30","x-ratelimit-used":"70","x-ratelimit-reset":String(reset),"x-ratelimit-resource":"core"},credentialScope:SCOPE,observedAtEpoch:now,endpoint:"GET /repos/fixture-a/repo",method:"GET",status:200});
+  const telemetry=parseGitHubRateLimitHeaders({headers:{"x-ratelimit-limit":"100","x-ratelimit-remaining":"40","x-ratelimit-used":"60","x-ratelimit-reset":String(reset),"x-ratelimit-resource":"core"},credentialScope:SCOPE,observedAtEpoch:now,endpoint:"GET /repos/fixture-a/repo",method:"GET",status:200});
   const seeded=await call(stub,"recordTelemetry",{provider:"github",credentialScope:SCOPE,windowId:WINDOW,telemetry});
   expect(seeded.body.status).toBe("RECORDED");
   const a=base("repo-a","fixture-a/repo",{workflowRunId:"9001"});
@@ -96,7 +96,7 @@ describe("P59-003 Phase59.76 pinned installation scope and attribution",()=>{
     };
     const p10=base("fair-p10","fixture-e/repo",{projectId:"P10CR-CAP-TEST",workflowRunId:"9201",taskId:"P59-003",operation:"core10"});
     const p10Reserved=await callAs("p10cr-cap-test","p10cr-cap-test-secret-0123456789abcdef","reserve",p10);
-    expect(p10Reserved.body.status).toBe("RESERVED");
+    expect(p10Reserved.body.status,JSON.stringify(p10Reserved.body)).toBe("RESERVED");
     const p10Over=base("fair-p10-over","fixture-e/repo",{projectId:"P10CR-CAP-TEST",workflowRunId:"9201",taskId:"P59-003",operation:"core3"});
     const p10Denied=await callAs("p10cr-cap-test","p10cr-cap-test-secret-0123456789abcdef","reserve",p10Over);
     expect(p10Denied.body.status).toBe("WAITING_FOR_QUOTA");
