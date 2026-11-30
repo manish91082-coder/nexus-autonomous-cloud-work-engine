@@ -2,7 +2,7 @@
   "schema_version": "2.5",
   "mission": "INR_10_CR_AUTONOMOUS_REVENUE",
   "status": "ACTIVE",
-  "phase": "PHASE_59_76_INSTALLATION_SCOPE_AND_CROSS_WORKER_ATTRIBUTION",
+  "phase": "PHASE_59_77_ATOMIC_PROJECT_FAIRSHARE_AND_PROTECTED_RESERVE",
   "canonical_branch": "master",
   "master_plan": "MASTER_PLAN_10CR_AUTONOMOUS_REVENUE_ECOSYSTEM_V5.md",
   "continuity": "PROJECT_CONTINUITY.md",
@@ -11,7 +11,7 @@
   "active_build_limit": 1,
   "execution_mode": "SWARM_FOUNDATION_FIRST; P59-003_ONLY; CLOUD_ONLY; ZERO_SPEND_DEFAULT; AI_INFERENCE_DISABLED; OWNER_GATES_FAIL_CLOSED; NO_OTHER_PROJECT_EXECUTION",
   "last_verified_head": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
-  "current_focus": "Phase59.76 candidate code now pins the quota installation scope, binds callers to project/repository/task policy, persists project/repository/workflow-run/task attribution, and passes a Workerd test with two independently authenticated Worker callers across two synthetic repositories and run IDs sharing one pinned Durable Object. Production remains NO-GO: the P10CR client still uses legacy QUOTA_LEDGER, no real GitHub App installation identity or OIDC run attestation is configured, per-project fair-share caps are absent, and physical multi-host/soak proof has not started. Master HEAD 8856bf908f93e265cefd5c739f7f46b3dd995b3c is unchanged; master Worker #638 selected P59-003 and made zero inference requests. P59-001 remains PAUSED; P59-002 remains BLOCKED. Spend and PCNE remain ₹0.",
+  "current_focus": "Phase59.77 candidate code head 8a4937fd0a30556493416e56b921245c17c7cae1 implements atomic per-project/bucket counters and a protected installation-wide reserve in the pinned quota Durable Object. Exact-head push and PR runtime runs #46353955748 and #46353960730 both passed. This is Workerd/synthetic evidence only: production client still uses legacy QUOTA_LEDGER, GitHub OIDC run attestation and a real owner-approved App installation are absent, and physical multi-host plus 7/30-day soak remain unstarted. P59-003 remains sole active P0; P59-001 PAUSED; P59-002 BLOCKED. Master remains 8856bf908f93e265cefd5c739f7f46b3dd995b3c; spend and PCNE ₹0; AI inference disabled.",
   "owner_gates": [
     "account_creation_if_required",
     "KYC_if_required",
@@ -26,18 +26,17 @@
   "updated_at": "2026-11-30",
   "latest_verified_workflow_run": {
     "name": "Mission Autonomous AI Worker (bounded, fail-closed)",
-    "run_number": 638,
-    "run_id": 46204410734,
+    "run_number": 645,
+    "run_id": 46348778855,
     "conclusion": "success",
     "head_sha": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
-    "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46204410734",
-    "completed_at": "2026-11-29T00:02:10Z",
+    "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46348778855",
+    "completed_at": "2026-11-30T03:43:03Z",
     "trigger": "schedule",
     "queue_poll": "POLL_OK",
     "selected_task": "P59-003",
     "ai_executor": "WAITING_FOR_OWNER_CONFIGURATION",
-    "inference_requests": 0,
-    "log_reason": "MISSION_AI_ENABLED is not true; no inference request was made."
+    "inference_requests": 0
   },
   "verified_platform_credited_net_earnings_inr": 0,
   "verified_bank_settled_net_receipts_inr": 0,
@@ -2384,7 +2383,7 @@
     "independent_physical_hosts_proven": false,
     "live_deployment": false
   },
-  "candidate_branch": "phase59-76-installation-scope-attribution",
+  "candidate_branch": "phase59-77-atomic-project-fairshare",
   "phase59_57": {
     "report": "research/PHASE_59_57_CONSTRAINED_PUBLISHER_SEPARATION_2026-11-17.md",
     "branch": "phase59-57-constrained-publisher-separation",
@@ -2444,8 +2443,8 @@
     "candidate_tested_head": "17584db552c559cdb9d44d46aee004303ccdec25"
   },
   "last_updated": "2026-11-24",
-  "candidate_code_head": "363821a31c6cf5380ccc8b177cc9070250ec139f",
-  "candidate_tested_head": "363821a31c6cf5380ccc8b177cc9070250ec139f",
+  "candidate_code_head": "8a4937fd0a30556493416e56b921245c17c7cae1",
+  "candidate_tested_head": "8a4937fd0a30556493416e56b921245c17c7cae1",
   "phase59_58": {
     "report": "research/PHASE_59_58_DURABLE_DISPATCHER_SPECIALIST_GRAPH_INTEGRATION_2026-11-18.md",
     "branch": "phase59-58-durable-dispatcher-shadow-integration",
@@ -4073,20 +4072,21 @@
     "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/45933580872"
   },
   "latest_pr_ci": {
-    "run_id": 45324862089,
+    "run_id": 46353960730,
+    "run_number": 598,
     "status": "SUCCESS",
-    "head_sha": "e8b7099617aef8968ba5a011bcbc330e7180370f",
-    "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/45324862089",
-    "note": "Documentation/evidence-only PR head; executable code/test head remains 70f876788e125ba7cc4a5032f571d2bd848da9d9."
+    "head_sha": "8a4937fd0a30556493416e56b921245c17c7cae1",
+    "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46353960730",
+    "note": "Exact code head also passed push run #46353955748 (run 597)."
   },
   "latest_master_guard_run": {
     "name": "Mission Continuity Guard",
-    "run_number": 424,
-    "run_id": 45398270050,
+    "run_number": 447,
+    "run_id": 46254840018,
     "conclusion": "success",
     "head_sha": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
-    "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/45398270050",
-    "completed_at": "2026-11-24T12:55:58Z",
+    "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46254840018",
+    "completed_at": "2026-11-29T10:57:49Z",
     "checks": 111,
     "errors": 0
   },
@@ -4187,17 +4187,17 @@
   },
   "latest_master_verified_workflow_run": {
     "name": "Mission Autonomous AI Worker (bounded, fail-closed)",
-    "run_number": 633,
-    "run_id": 46099915392,
+    "run_number": 645,
+    "run_id": 46348778855,
     "conclusion": "success",
     "head_sha": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
-    "created_at": "2026-11-28T02:49:17Z",
-    "selected_task": "P59-003",
+    "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46348778855",
+    "completed_at": "2026-11-30T03:43:03Z",
+    "trigger": "schedule",
     "queue_poll": "POLL_OK",
+    "selected_task": "P59-003",
     "ai_executor": "WAITING_FOR_OWNER_CONFIGURATION",
-    "inference_requests": 0,
-    "log_evidence": "Worker log shows selected_task P59-003, MISSION_AI_ENABLED and ZERO_BILLING variables empty, AI executor reports no inference request. Conditional commit step did not execute its inner git commit/push commands because no DRAFT_READY_FOR_EVIDENCE_REVIEW report was produced.",
-    "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46099915392"
+    "inference_requests": 0
   },
   "phase59_72": {
     "status": "ACCEPTED_EXACT_HEAD_CI_PASS",
@@ -4622,5 +4622,97 @@
       "checks": 111,
       "errors": 0
     }
+  },
+  "phase59_77": {
+    "status": "CANDIDATE_CODE_AND_WORKERD_TESTS_PASS_PRODUCTION_NO_GO",
+    "report": "research/PHASE_59_77_ATOMIC_PROJECT_FAIRSHARE_AND_PROTECTED_RESERVE_2026-11-30.md",
+    "manifest": "governance/P59-003_PHASE59_77_PROJECT_FAIRSHARE_MANIFEST_2026-11-30.json",
+    "branch": "phase59-77-atomic-project-fairshare",
+    "parent_branch": "phase59-76-installation-scope-attribution",
+    "parent_head": "d82706779cb65b77b3587ef67a1d08a4a919b5c4",
+    "tested_code_head": "8a4937fd0a30556493416e56b921245c17c7cae1",
+    "implementation_commits": [
+      "3e649200e71ad70950e2c2f93c417c9cf36beb91",
+      "f00dee517bd2a479fb8e2a10b1b6f588a38593f7",
+      "0e52a244dfe46c8d5c24d30005759f9d76724d5f",
+      "8a4937fd0a30556493416e56b921245c17c7cae1"
+    ],
+    "exact_head_ci": {
+      "push": {
+        "run_id": 46353955748,
+        "run_number": 597,
+        "status": "SUCCESS",
+        "head_sha": "8a4937fd0a30556493416e56b921245c17c7cae1"
+      },
+      "pull_request": {
+        "run_id": 46353960730,
+        "run_number": 598,
+        "status": "SUCCESS",
+        "head_sha": "8a4937fd0a30556493416e56b921245c17c7cae1"
+      }
+    },
+    "tests": {
+      "independent_host_offline": "32/32",
+      "ai_task_guard": "20/20",
+      "constrained_publisher": "57/57",
+      "summary_schema": "22/22",
+      "artifact_provenance": "26/26",
+      "python_total": "125/125",
+      "workers_runtime": "88/88 across 5 files",
+      "phase59_63_cross_run": "1/1",
+      "workflow_yaml": "5/5",
+      "lockfile_packages": 165,
+      "enumerated_test_cases": 246
+    },
+    "atomic_fair_share": {
+      "project_bucket_key": "project_id + bucket_id + provider_window_id",
+      "project_counters": [
+        "reserved_units",
+        "committed_units",
+        "uncertain_units"
+      ],
+      "project_cap_policy": "server-side NEXUS_QUOTA_PROJECT_POLICIES.maxUnitsByBucket",
+      "global_reserve_policy": "server-side bucket globalProtectedReserveUnits",
+      "transaction_boundary": "project and installation-wide counters are updated in the same Durable Object transactionSync reservation/settlement/uncertain/expiry paths",
+      "synthetic_contention": "10 attempts under a project cap of 3 produced 3 reservations and 7 PROJECT_FAIR_SHARE_CAP denials",
+      "duplicate_settlement": "idempotent replay verified",
+      "uncertain_accounting": "reserved units moved to uncertain project counters and verified by scoped snapshots",
+      "cross_project_scope": "P10CR test identity plus synthetic read-only project fixtures only"
+    },
+    "superseded_failures": [
+      {
+        "run_id": 46351805402,
+        "reason": "Two project reservation assertions returned WAITING_FOR_QUOTA instead of RESERVED in the initial fair-share test fixture."
+      },
+      {
+        "run_id": 46352152315,
+        "reason": "Fair-share reservation fixture expected RESERVED but telemetry/capacity was exhausted for the selected core bucket."
+      },
+      {
+        "run_id": 46352655285,
+        "reason": "Settlement test supplied actualByBucket.core while the reservation was for the graphql bucket; ledger correctly rejected the bucket-set mismatch."
+      }
+    ],
+    "correction": {
+      "commit": "8a4937fd0a30556493416e56b921245c17c7cae1",
+      "change": "Both settlement and settlement-replay fixtures now use actualByBucket.graphql, matching the registered operation reservation.",
+      "fetch_back_verified": true
+    },
+    "production_integrated": false,
+    "production_client_uses_pinned_binding": false,
+    "github_app_installation_verified": false,
+    "github_oidc_run_attestation": false,
+    "physical_multi_host_proven": false,
+    "soak_7_day_started": false,
+    "soak_30_day_started": false,
+    "ai_inference_enabled": false,
+    "live_provider_calls": 0,
+    "publisher_tokens_minted": 0,
+    "cloudflare_deployed": false,
+    "authorized_spend_inr": 0,
+    "verified_pcne_inr": 0,
+    "pr_number": 63,
+    "pr_state": "OPEN_DRAFT_MERGEABLE_UNMERGED",
+    "next": "Phase59.78: production pinned-client adapter with no legacy fallback; cryptographic GitHub OIDC run attestation; project-counter expiry/recovery/migration tests; then owner-gated installation and independent-host plan."
   }
 }
