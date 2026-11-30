@@ -189,9 +189,13 @@ export default defineConfig({
                 }
               }),
               NEXUS_QUOTA_BUCKET_POLICIES: JSON.stringify({
-                core: {safetyReserveUnits:5,recoveryReserveUnits:5,maxTelemetryAgeSeconds:300}
+                core: {safetyReserveUnits:5,recoveryReserveUnits:5,maxTelemetryAgeSeconds:300},
+                search: {safetyReserveUnits:5,recoveryReserveUnits:5,maxTelemetryAgeSeconds:300}
               }),
-              NEXUS_QUOTA_OPERATION_COSTS: JSON.stringify({core10:{core:10}})
+              NEXUS_QUOTA_OPERATION_COSTS: JSON.stringify({
+                core10:{core:10},
+                search10:{search:10}
+              })
             },
             durableObjects: {
               PINNED_QUOTA_LEDGER: pinnedQuotaNamespace
