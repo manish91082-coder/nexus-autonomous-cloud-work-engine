@@ -6,8 +6,13 @@
     "bindings": [
       {
         "name": "QUOTA_LEDGER",
-        "class_name": "QuotaLedgerDO",
+        "class_name": "LegacyQuotaLedgerDO",
         "script_name": "p10cr-quota-ledger-host"
+      },
+      {
+        "name": "PINNED_QUOTA_LEDGER",
+        "class_name": "QuotaLedgerDO",
+        "script_name": "p10cr-pinned-quota-ledger-host"
       },
       {
         "name": "SWARM_RUNS",

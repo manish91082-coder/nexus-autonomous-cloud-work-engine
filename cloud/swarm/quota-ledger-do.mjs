@@ -35,6 +35,7 @@ export class QuotaLedgerDO extends DurableObject {
     super(ctx, env);
     this.ctx = ctx;
     this.env = env;
+    this.requirePinnedScope = true;
     const sql = ctx.storage.sql;
     sql.exec(`CREATE TABLE IF NOT EXISTS quota_meta (
       singleton INTEGER PRIMARY KEY CHECK(singleton=1),
@@ -73,7 +74,11 @@ export class QuotaLedgerDO extends DurableObject {
       actual_by_bucket_json TEXT,
       status TEXT NOT NULL,
       created_at_epoch INTEGER NOT NULL,
-      settled_at_epoch INTEGER
+      settled_at_epoch INTEGER,
+      project_id TEXT NOT NULL DEFAULT 'UNATTRIBUTED_LEGACY',
+      repository TEXT NOT NULL DEFAULT '',
+      workflow_run_id TEXT NOT NULL DEFAULT '',
+      task_id TEXT NOT NULL DEFAULT ''
     )`);
     const reservationColumns = sql.exec("PRAGMA table_info(quota_reservations)").toArray();
     if (!reservationColumns.some(column => column.name === "request_fingerprint")) {
@@ -98,6 +103,11 @@ export class QuotaLedgerDO extends DurableObject {
     if (!reservationColumns.some(column => column.name === "reconciled_at_epoch")) {
       sql.exec("ALTER TABLE quota_reservations ADD COLUMN reconciled_at_epoch INTEGER");
     }
+    if (!reservationColumns.some(column => column.name === "project_id")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN project_id TEXT NOT NULL DEFAULT 'UNATTRIBUTED_LEGACY'");
+    if (!reservationColumns.some(column => column.name === "repository")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN repository TEXT NOT NULL DEFAULT ''");
+    if (!reservationColumns.some(column => column.name === "workflow_run_id")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN workflow_run_id TEXT NOT NULL DEFAULT ''");
+    if (!reservationColumns.some(column => column.name === "task_id")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN task_id TEXT NOT NULL DEFAULT ''");
+    sql.exec("CREATE INDEX IF NOT EXISTS quota_reservations_project_status ON quota_reservations(project_id,status,created_at_epoch)");
     sql.exec(`CREATE TABLE IF NOT EXISTS quota_auth_nonces (
       caller_id TEXT NOT NULL,
       nonce TEXT NOT NULL,
@@ -225,9 +235,32 @@ export class QuotaLedgerDO extends DurableObject {
     } catch {
       return Response.json({ status: "REJECTED", reason: "CALLER_POLICY_REGISTRY_INVALID" }, { status: 503 });
     }
-    const allowedActions = callerPolicies?.[auth.callerId];
+    const callerPolicy = callerPolicies?.[auth.callerId];
+    const allowedActions = Array.isArray(callerPolicy) ? callerPolicy : callerPolicy?.actions;
     if (!Array.isArray(allowedActions) || !allowedActions.includes(body.action)) {
       return Response.json({ status: "REJECTED", reason: "CALLER_ACTION_FORBIDDEN" }, { status: 403 });
+    }
+    if (this.requirePinnedScope) {
+      const pinnedScope = this.env?.NEXUS_QUOTA_INSTALLATION_SCOPE;
+      const pinnedWindow = this.env?.NEXUS_QUOTA_LEDGER_WINDOW_ID;
+      if (typeof pinnedScope !== "string" || pinnedScope.length < 8 || pinnedScope.length > 256
+        || typeof pinnedWindow !== "string" || pinnedWindow.length < 1 || pinnedWindow.length > 256) {
+        return Response.json({status:"WAITING_FOR_OWNER_CONFIGURATION",reason:"INSTALLATION_SCOPE_NOT_PINNED"}, {status:503});
+      }
+      if (input.credentialScope !== pinnedScope) return Response.json({status:"REJECTED",reason:"INSTALLATION_SCOPE_MISMATCH"}, {status:403});
+      if (input.windowId !== pinnedWindow) return Response.json({status:"REJECTED",reason:"LEDGER_WINDOW_MISMATCH"}, {status:403});
+      if (!callerPolicy || Array.isArray(callerPolicy) || callerPolicy.installationScope !== pinnedScope
+        || typeof callerPolicy.projectId !== "string" || !/^[A-Z0-9][A-Z0-9._-]{0,63}$/.test(callerPolicy.projectId)) {
+        return Response.json({status:"WAITING_FOR_OWNER_CONFIGURATION",reason:"STRUCTURED_CALLER_POLICY_REQUIRED"}, {status:503});
+      }
+      if (body.action === "reserve") {
+        if (typeof input.projectId !== "string" || input.projectId !== callerPolicy.projectId
+          || typeof input.repository !== "string" || !Array.isArray(callerPolicy.repositories) || !callerPolicy.repositories.includes(input.repository)
+          || typeof input.workflowRunId !== "string" || !/^\d{1,20}$/.test(input.workflowRunId)
+          || typeof input.taskId !== "string" || !Array.isArray(callerPolicy.taskIds) || !callerPolicy.taskIds.includes(input.taskId)) {
+          return Response.json({status:"REJECTED",reason:"QUOTA_ATTRIBUTION_NOT_AUTHORIZED"}, {status:403});
+        }
+      }
     }
 
     try {
@@ -235,7 +268,7 @@ export class QuotaLedgerDO extends DurableObject {
       let result;
       switch (body.action) {
         case "reserve":
-          result = this.#reserve(input, auth.callerId);
+          result = this.#reserve(input, auth.callerId, this.requirePinnedScope ? callerPolicy : null);
           break;
         case "settle":
           result = this.#settle(input, auth.callerId);
@@ -268,7 +301,7 @@ export class QuotaLedgerDO extends DurableObject {
           result = this.#recordSecondaryLimit(input, auth.callerId);
           break;
         case "snapshot":
-          result = this.#snapshot();
+          result = this.#snapshot(this.requirePinnedScope ? callerPolicy.projectId : null);
           break;
         default:
           return Response.json({ status: "REJECTED", error: "unknown action" }, { status: 400 });
@@ -366,8 +399,9 @@ export class QuotaLedgerDO extends DurableObject {
     return true;
   }
 
-  #reserve(input, callerId) {
+  #reserve(input, callerId, callerPolicy = null) {
     validateQuotaRequest(input);
+    if (this.requirePinnedScope && !callerPolicy) throw new QuotaLedgerError("owner-approved caller/project policy required");
     let operationCosts;
     let bucketPolicies;
     try {
@@ -580,10 +614,14 @@ export class QuotaLedgerDO extends DurableObject {
         }
         sql.exec(`INSERT INTO quota_reservations
           (reservation_id,worker_id,caller_id,operation,request_fingerprint,expires_at_epoch,
-           reserved_by_bucket_json,status,created_at_epoch)
-          VALUES (?,?,?,?,?,?,?, 'RESERVED', ?)`,
+           reserved_by_bucket_json,status,created_at_epoch,project_id,repository,workflow_run_id,task_id)
+          VALUES (?,?,?,?,?,?,?, 'RESERVED', ?,?,?,?,?)`,
           input.reservationId,input.workerId,callerId,input.operation,
-          input.requestFingerprint ?? "",now+ttlSeconds,JSON.stringify(reservedByBucket),now);
+          input.requestFingerprint ?? "",now+ttlSeconds,JSON.stringify(reservedByBucket),now,
+          this.requirePinnedScope ? input.projectId : "UNATTRIBUTED_LEGACY",
+          this.requirePinnedScope ? input.repository : "",
+          this.requirePinnedScope ? input.workflowRunId : "",
+          this.requirePinnedScope ? input.taskId : "");
         if (reviewedOperation) {
           sql.exec("INSERT INTO quota_secondary_inflight(reservation_id,credential_scope,endpoint_key,expires_at_epoch) VALUES(?,?,?,?)",
             input.reservationId,input.credentialScope,secondaryEndpoint,now+ttlSeconds);
@@ -1214,12 +1252,15 @@ export class QuotaLedgerDO extends DurableObject {
     });
   }
 
-  #snapshot() {
+  #snapshot(projectId = null) {
     const sql = this.ctx.storage.sql;
+    const reservations = projectId
+      ? sql.exec("SELECT * FROM quota_reservations WHERE project_id=? ORDER BY created_at_epoch",projectId).toArray()
+      : sql.exec("SELECT * FROM quota_reservations ORDER BY created_at_epoch").toArray();
     return {
       identity: sql.exec("SELECT * FROM quota_meta WHERE singleton=1").toArray()[0] ?? null,
       buckets: sql.exec("SELECT * FROM quota_bucket_counters ORDER BY bucket_id,provider_window_id").toArray(),
-      reservations: sql.exec("SELECT * FROM quota_reservations ORDER BY created_at_epoch").toArray(),
+      reservations,
       telemetryCurrent: sql.exec("SELECT * FROM quota_telemetry_current ORDER BY bucket_id").toArray(),
       telemetryObservations: sql.exec("SELECT * FROM quota_telemetry_observations ORDER BY observed_at_epoch").toArray(),
       providerResponseJournal: sql.exec("SELECT * FROM quota_provider_response_journal ORDER BY recorded_at_epoch").toArray(),

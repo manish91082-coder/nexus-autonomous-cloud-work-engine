@@ -30,8 +30,12 @@ export default {
       return Response.json({ status: "REJECTED", error: "invalid action/input" }, { status: 400 });
     }
     const name = quotaLedgerObjectName(input.provider, input.credentialScope, input.windowId);
-    const id = env.QUOTA_LEDGER.idFromName(name);
-    const stub = env.QUOTA_LEDGER.get(id);
+    const quotaLedger = env.PINNED_QUOTA_LEDGER ?? env.QUOTA_LEDGER;
+    if (!quotaLedger || typeof quotaLedger.idFromName !== "function" || typeof quotaLedger.get !== "function") {
+      return Response.json({ status: "WAITING_FOR_QUOTA", reason: "QUOTA_LEDGER_BINDING_MISSING" }, { status: 503 });
+    }
+    const id = quotaLedger.idFromName(name);
+    const stub = quotaLedger.get(id);
     const signedRequest = await createSignedRequest(env, body.action, input);
     const response = await stub.fetch(signedRequest);
     const result = await response.json();

@@ -2,6 +2,7 @@ import { cloudflareTest } from "@cloudflare/vitest-plugin";
 import { defineConfig } from "vitest/config";
 
 const primaryTestSecret = "primary-test-secret-0123456789abcdef";
+const pinnedSecondaryTestSecret = "pinned-secondary-test-secret-0123456789abcdef";
 const secondaryTestSecret = "secondary-test-secret-0123456789abcdef";
 const shadowWorkerTestSecret = "shadow-worker-test-secret-0123456789abcdef";
 const shadowWorkerSecondaryTestSecret = "shadow-secondary-test-secret-0123456789abcdef";
@@ -13,8 +14,13 @@ const platformDispatcherSecret = "platform-dispatcher-test-secret-0123456789abcd
 const phase59_56ProjectASecret = "p59-56-project-a-test-secret-0123456789abcdef";
 const phase59_56ProjectBSecret = "p59-56-project-b-test-secret-0123456789abcdef";
 const sharedQuotaNamespace = {
-  className: "QuotaLedgerDO",
+  className: "LegacyQuotaLedgerDO",
   scriptName: "p10cr-quota-ledger-host",
+  useSQLite: true
+};
+const pinnedQuotaNamespace = {
+  className: "QuotaLedgerDO",
+  scriptName: "p10cr-pinned-quota-ledger-host",
   useSQLite: true
 };
 const sharedSwarmRunNamespace = {
@@ -46,11 +52,13 @@ export default defineConfig({
         },
         durableObjects: {
           QUOTA_LEDGER: sharedQuotaNamespace,
+          PINNED_QUOTA_LEDGER: pinnedQuotaNamespace,
           SWARM_RUNS: sharedSwarmRunNamespace,
           PLATFORM_BUDGET: sharedPlatformBudgetNamespace
         },
         serviceBindings: {
           SECOND_CALLER: "p10cr-secondary-caller",
+          PINNED_SECONDARY_CALLER: "p10cr-pinned-secondary-caller",
           SHADOW_WORKER: "p10cr-read-only-shadow-worker",
           SECOND_SHADOW_WORKER: "p10cr-read-only-shadow-worker-secondary",
           PHASE_59_44_SHADOW_WORKER: "p10cr-read-only-shadow-worker-phase-59-44",
@@ -89,7 +97,7 @@ export default defineConfig({
             name: "p10cr-quota-ledger-host",
             rootPath: "../",
             modules: [
-              { type: "ESModule", path: "./quota-ledger-host.mjs" },
+              { type: "ESModule", path: "./worker-tests/legacy-quota-ledger-host.mjs" },
               { type: "ESModule", path: "./quota-ledger-do.mjs" },
               { type: "ESModule", path: "./quota-ledger-contract.mjs" },
               { type: "ESModule", path: "./github-quota-telemetry.mjs" },
@@ -139,10 +147,72 @@ export default defineConfig({
             },
             durableObjects: {
               QUOTA_LEDGER: {
-                className: "QuotaLedgerDO",
+                className: "LegacyQuotaLedgerDO",
                 scriptName: "p10cr-quota-ledger-host",
                 useSQLite: true
               }
+            }
+          },
+          {
+            name: "p10cr-pinned-quota-ledger-host",
+            rootPath: "../",
+            modules: [
+              { type: "ESModule", path: "./quota-ledger-host.mjs" },
+              { type: "ESModule", path: "./quota-ledger-do.mjs" },
+              { type: "ESModule", path: "./quota-ledger-contract.mjs" },
+              { type: "ESModule", path: "./github-quota-telemetry.mjs" },
+              { type: "ESModule", path: "./github-operation-registry.mjs" },
+              { type: "ESModule", path: "./github-secondary-rate-limit.mjs" }
+            ],
+            bindings: {
+              NEXUS_QUOTA_STORE_ENABLED: "true",
+              NEXUS_QUOTA_INSTALLATION_SCOPE: "github-app-installation:p10cr-test",
+              NEXUS_QUOTA_LEDGER_WINDOW_ID: "github-rate-limit-ledger",
+              NEXUS_QUOTA_CALLER_KEYS: JSON.stringify({
+                primary: primaryTestSecret,
+                secondary: pinnedSecondaryTestSecret
+              }),
+              NEXUS_QUOTA_CALLER_POLICIES: JSON.stringify({
+                primary: {
+                  actions: ["reserve","settle","markUncertain","expireReservations","renewReservation","reconcileUncertain","snapshot","recordTelemetry","recordSecondaryLimit"],
+                  installationScope: "github-app-installation:p10cr-test",
+                  projectId: "P10CR",
+                  repositories: ["fixture-a/repo","fixture-b/repo"],
+                  taskIds: ["P59-003"]
+                },
+                secondary: {
+                  actions: ["reserve","settle","markUncertain","renewReservation","snapshot"],
+                  installationScope: "github-app-installation:p10cr-test",
+                  projectId: "P10CR",
+                  repositories: ["fixture-a/repo","fixture-b/repo"],
+                  taskIds: ["P59-003"]
+                }
+              }),
+              NEXUS_QUOTA_BUCKET_POLICIES: JSON.stringify({
+                core: {safetyReserveUnits:5,recoveryReserveUnits:5,maxTelemetryAgeSeconds:300},
+                search: {safetyReserveUnits:5,recoveryReserveUnits:5,maxTelemetryAgeSeconds:300}
+              }),
+              NEXUS_QUOTA_OPERATION_COSTS: JSON.stringify({
+                core10:{core:10},
+                search10:{search:10}
+              })
+            },
+            durableObjects: {
+              PINNED_QUOTA_LEDGER: pinnedQuotaNamespace
+            }
+          },
+          {
+            name: "p10cr-pinned-secondary-caller",
+            modules: [
+              { type: "ESModule", path: "./second-caller.mjs" },
+              { type: "ESModule", path: "./quota-auth-test-helper.mjs" }
+            ],
+            bindings: {
+              NEXUS_QUOTA_CALLER_ID: "secondary",
+              NEXUS_QUOTA_CALLER_SECRET: pinnedSecondaryTestSecret
+            },
+            durableObjects: {
+              PINNED_QUOTA_LEDGER: pinnedQuotaNamespace
             }
           },
           {
@@ -375,7 +445,7 @@ export default defineConfig({
     })
   ],
   test: {
-    include: ["./quota-ledger-runtime.test.mjs", "./swarm-run-ledger-runtime.test.mjs", "./phase59-56-cross-repository-global-quota.test.mjs", "./mission-dispatcher-runtime.test.mjs"],
+    include: ["./quota-ledger-runtime.test.mjs", "./quota-ledger-installation-pinned.test.mjs", "./swarm-run-ledger-runtime.test.mjs", "./phase59-56-cross-repository-global-quota.test.mjs", "./mission-dispatcher-runtime.test.mjs"],
     testTimeout: 60000,
     hookTimeout: 60000
   }

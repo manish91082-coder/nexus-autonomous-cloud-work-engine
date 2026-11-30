@@ -1,4 +1,75 @@
-# CURRENT CONTINUITY CHECKPOINT — PHASE 59.75 GLOBAL QUOTA SCOPE AND OWNER-PREREQUISITE AUDIT
+# CURRENT CONTINUITY CHECKPOINT — PHASE 59.76 INSTALLATION-SCOPE PINNING AND CROSS-WORKER ATTRIBUTION
+
+**Checkpoint date:** 2026-11-30  
+**Canonical repository:** manish91082-coder/nexus-autonomous-cloud-work-engine  
+**Canonical master HEAD:** 8856bf908f93e265cefd5c739f7f46b3dd995b3c (unchanged)  
+**Candidate branch:** `phase59-76-installation-scope-attribution`  
+**Phase59.76 tested code head:** 363821a31c6cf5380ccc8b177cc9070250ec139f  
+**Phase59.76 evidence/control checkpoint before this continuity update:** 3471b8c365258034523d7ff8e740f3398c67a4b7  
+**PR #62:** [OPEN / DRAFT / UNMERGED](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/pull/62), stacked on PR #61  
+**Parent PR #61:** [OPEN / DRAFT / UNMERGED](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/pull/61)  
+**Current task:** P59-003, sole active P0, IN_PROGRESS  
+**P59-001:** PAUSED  
+**P59-002:** BLOCKED  
+**Spend:** ₹0; **PCNE:** ₹0; **AI inference:** disabled; **live provider calls:** 0; **production flags:** OFF
+
+## Latest canonical master verification
+
+- Master ref: `8856bf908f93e265cefd5c739f7f46b3dd995b3c`.
+- Master Worker #638: [run #46319065905 SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46319065905), exact master SHA. Log reports `POLL_OK`, selects P59-003, returns `WAITING_FOR_OWNER_CONFIGURATION`, and makes zero inference requests.
+- Master Continuity Guard #443: [run #46254840018 SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46254840018), 111 checks, zero errors.
+- Master branch API currently reports `protected=false`; visible rulesets list is empty. Branch protection must be configured and owner-verified before production.
+- The V5 plan's Section 11 records the 14-Nov adoption snapshot P59-001; the dated owner execution directive at the end of V5 supersedes that stale pointer for current sequencing and requires P59-003 sole active P0, P59-001 PAUSED and P59-002 BLOCKED.
+
+## Phase59.76 implementation and exact-head CI
+
+- Scope pinning and reservation attribution implementation: `33d87add0094d86feecf08bfbcdb44df81f8dacf`.
+- Pinned Workerd tests: `f314da29660c58e747747975f50ff1f0a0ddfff5`.
+- Pinned namespace host registration correction: `9d76caec3de8dd08bc08e43048836d2d652b4daf`.
+- Auxiliary pinned caller and independent worker fixture: `0eefba35559d2db47da3eb893a0b89168122a3e9`, `b4274478500383ef9b080bf2266cadbdb093a572`.
+- Final isolated cross-worker test head: `363821a31c6cf5380ccc8b177cc9070250ec139f`.
+- Exact-head Phase59.35 CI: [run #46348181502 SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46348181502).
+- Test evidence: 32/32 independent-host offline tests; Python 20 + 57 + 22 + 26 = 125; Workers/workerd 87/87 across five files; Phase59.63 cross-run test 1/1; workflow YAML 5/5; npm lockfile integrity 165 packages. Total enumerated test cases: 245.
+- Pinned-scope Workerd tests now cover alternate-scope/window rejection, caller-policy project/repository/task/run attribution, persisted attribution across two synthetic repositories, two independently authenticated Worker callers, two workflow-run identities and duplicate replay suppression. One synthetic installation-wide Durable Object recorded 20 reserved search units.
+- Superseded failures were retained: run #46346586540 lacked the pinned DO namespace in the host; #46347858066 and #46348146725 used a test fixture that tried to advance a provider reset window before it elapsed. The host registration and isolated search-bucket fixture corrected these. Final code head passed.
+
+## Phase59.76 artifacts
+
+- Report: `research/PHASE_59_76_INSTALLATION_SCOPE_AND_CROSS_WORKER_ATTRIBUTION_2026-11-30.md`.
+- Machine-readable manifest: `governance/P59-003_PHASE59_76_INSTALLATION_SCOPE_ATTRIBUTION_MANIFEST_2026-11-30.json`.
+- Owner packet addendum: `governance/P59-003_GITHUB_APP_LEAST_PRIVILEGE_OWNER_APPROVAL_PACKET_2026-11-16.md`.
+- Updated mission state, queue and federation registry with P59-003-only status and residual blockers. Each modified file was fetched back from GitHub after its write.
+- PR #62 is draft and unmerged. Do not merge it or any parent PR automatically.
+
+## Production blockers and evidence boundary
+
+1. The pinned Durable Object is currently exercised only by the Workerd test configuration. The production quota client still resolves legacy `env.QUOTA_LEDGER`; no dedicated pinned production client exists yet.
+2. The test installation scope is synthetic (`github-app-installation:p10cr-test)); no real GitHub App installation identity has been owner-verified/configured.
+3. Workflow-run IDs are syntactically validated but are not yet bound to server-verified GitHub OIDC claims for repository, workflow identity, run ID, run attempt and commit SHA.
+4. Reservation attribution is stored, but per-project fair-share caps are not implemented.
+5. Workerd cross-worker proof is not physical multi-host or hosted production cross-run proof.
+6. Dedicated Compute/Publisher Apps are not created/installed/approved. No App token was minted.
+7. Master branch is unprotected and no visible ruleset is configured.
+8. PR #51 exact-head runtime remains cancelled without a fresh PASS.
+9. PRs #44–#62 remain a sequential unmerged candidate stack. Master compute is still write-capable; candidate read-only compute/single constrained publisher changes are not canonical.
+10. Independent physical multi-host tests and 7-day/30-day soak have not started.
+
+Phase59.76 is therefore **candidate code/test PASS, production NO-GO**. No deployment, provider request, AI inference, public release, KYC, legal acceptance, billing, payment, wallet signing or money movement occurred. Other projects remain isolated/read-only.
+
+## Next engineering step — Phase59.77
+
+1. Wire a dedicated P10CR client to the pinned installation-scope binding and remove the legacy unpinned fallback from the P10CR execution path.
+2. Bind workflow/run attribution to server-verified GitHub OIDC claims.
+3. Implement per-project fair-share caps and a protected global reserve inside the same atomic installation-wide admission transaction.
+4. Add synthetic cross-project contention and project-isolation tests while keeping other projects read-only.
+5. Run exact-head CI and fetch back all writes.
+6. Keep real App installation, deployment, inference, live provider calls, physical multi-host tests and 7/30-day soak owner-gated.
+
+P59-001 remains PAUSED. P59-002 remains BLOCKED. Do not resume revenue-source/product research or unrelated asset work until P59-003 acceptance gates pass.
+
+---
+
+## Historical checkpoint — Phase 59.75 global quota scope and owner-prerequisite audit
 
 **Checkpoint date:** 2026-11-29  
 **Canonical repository:** manish91082-coder/nexus-autonomous-cloud-work-engine  

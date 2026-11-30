@@ -2,7 +2,7 @@
   "schema_version": "2.5",
   "mission": "INR_10_CR_AUTONOMOUS_REVENUE",
   "status": "ACTIVE",
-  "phase": "PHASE_59_75_GLOBAL_QUOTA_SCOPE_AND_OWNER_PREREQUISITE_AUDIT",
+  "phase": "PHASE_59_76_INSTALLATION_SCOPE_AND_CROSS_WORKER_ATTRIBUTION",
   "canonical_branch": "master",
   "master_plan": "MASTER_PLAN_10CR_AUTONOMOUS_REVENUE_ECOSYSTEM_V5.md",
   "continuity": "PROJECT_CONTINUITY.md",
@@ -11,7 +11,7 @@
   "active_build_limit": 1,
   "execution_mode": "SWARM_FOUNDATION_FIRST; P59-003_ONLY; CLOUD_ONLY; ZERO_SPEND_DEFAULT; AI_INFERENCE_DISABLED; OWNER_GATES_FAIL_CLOSED; NO_OTHER_PROJECT_EXECUTION",
   "last_verified_head": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
-  "current_focus": "Phase59.75 audited the global quota path. Synthetic cross-repository and cross-run Workerd proofs pass, but production installation-wide enforcement is NOT READY: quota-ledger DO identity is derived from caller-provided credentialScope without a server-pinned installation-scope allowlist, and quota reservations do not persist project/repository/workflow-run attribution. Master remains 8856bf908f93e265cefd5c739f7f46b3dd995b3c; latest bounded worker #638 succeeded and made zero inference requests. P59-001 remains PAUSED; P59-002 BLOCKED. No provider calls, deployment, App token, public release or spend. Candidate PR #60 remains draft/unmerged; Phase59.75 is a child candidate only. Phase59.75 candidate branch exact-head Worker #639 and Guard #444 both passed on bcb0747290dbd0df27779af41e1be52f51e52b72; worker reported POLL_OK, P59-003 sole eligible task, WAITING_FOR_OWNER_CONFIGURATION and inference 0. PR #61 is open/draft/mergeable, 6 files, unmerged. Final evidence update commit 5076c9c54c277f8e971b35a2512798f300547de3 was independently checked by Worker #640 SUCCESS and Guard #445 SUCCESS on that exact head; P59-003 remained the sole eligible task and inference remained 0.",
+  "current_focus": "Phase59.76 candidate code now pins the quota installation scope, binds callers to project/repository/task policy, persists project/repository/workflow-run/task attribution, and passes a Workerd test with two independently authenticated Worker callers across two synthetic repositories and run IDs sharing one pinned Durable Object. Production remains NO-GO: the P10CR client still uses legacy QUOTA_LEDGER, no real GitHub App installation identity or OIDC run attestation is configured, per-project fair-share caps are absent, and physical multi-host/soak proof has not started. Master HEAD 8856bf908f93e265cefd5c739f7f46b3dd995b3c is unchanged; master Worker #638 selected P59-003 and made zero inference requests. P59-001 remains PAUSED; P59-002 remains BLOCKED. Spend and PCNE remain ₹0.",
   "owner_gates": [
     "account_creation_if_required",
     "KYC_if_required",
@@ -23,7 +23,7 @@
     "spend",
     "AI_provider_account_and_secret_setup"
   ],
-  "updated_at": "2026-11-29",
+  "updated_at": "2026-11-30",
   "latest_verified_workflow_run": {
     "name": "Mission Autonomous AI Worker (bounded, fail-closed)",
     "run_number": 638,
@@ -2384,7 +2384,7 @@
     "independent_physical_hosts_proven": false,
     "live_deployment": false
   },
-  "candidate_branch": "phase59-70-offline-publisher-dry-run",
+  "candidate_branch": "phase59-76-installation-scope-attribution",
   "phase59_57": {
     "report": "research/PHASE_59_57_CONSTRAINED_PUBLISHER_SEPARATION_2026-11-17.md",
     "branch": "phase59-57-constrained-publisher-separation",
@@ -2444,8 +2444,8 @@
     "candidate_tested_head": "17584db552c559cdb9d44d46aee004303ccdec25"
   },
   "last_updated": "2026-11-24",
-  "candidate_code_head": "5a2637561da42c68d891a60e7a3b53964a1d836b",
-  "candidate_tested_head": "70f876788e125ba7cc4a5032f571d2bd848da9d9",
+  "candidate_code_head": "363821a31c6cf5380ccc8b177cc9070250ec139f",
+  "candidate_tested_head": "363821a31c6cf5380ccc8b177cc9070250ec139f",
   "phase59_58": {
     "report": "research/PHASE_59_58_DURABLE_DISPATCHER_SPECIALIST_GRAPH_INTEGRATION_2026-11-18.md",
     "branch": "phase59-58-durable-dispatcher-shadow-integration",
@@ -2899,7 +2899,7 @@
   },
   "candidate_head": "603d293f4eee1fbd6d13dc195a4e55b7e6f71479",
   "master_head": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
-  "next": "Phase59.72: add exact-head regression tests for read-only compute and the single constrained publisher; then owner-gated six independent workflow-run proof.",
+  "next": "Phase59.77: wire the pinned ledger into a dedicated production client without legacy fallback; verify GitHub OIDC run identity; implement per-project fair-share caps inside the installation-wide transaction; add multi-project contention/isolation tests. Keep production and owner gates disabled.",
   "ai_inference_enabled": false,
   "phase59_63_1": {
     "phase": "P59.63.1_ENDPOINT_HOST_PIN_HARDENING",
@@ -4517,6 +4517,110 @@
         "head_sha": "5076c9c54c277f8e971b35a2512798f300547de3",
         "conclusion": "success"
       }
+    }
+  },
+  "phase59_76": {
+    "status": "CANDIDATE_CODE_AND_WORKERD_TESTS_PASS_PRODUCTION_NOT_INTEGRATED",
+    "report": "research/PHASE_59_76_INSTALLATION_SCOPE_AND_CROSS_WORKER_ATTRIBUTION_2026-11-30.md",
+    "manifest": "governance/P59-003_PHASE59_76_INSTALLATION_SCOPE_ATTRIBUTION_MANIFEST_2026-11-30.json",
+    "branch": "phase59-76-installation-scope-attribution",
+    "parent_branch": "phase59-75-global-quota-scope-audit",
+    "parent_head": "01c53e3d981b78629e2f27bc985e8c08a7ad05ed",
+    "tested_code_head": "363821a31c6cf5380ccc8b177cc9070250ec139f",
+    "implementation_commits": [
+      "33d87add0094d86feecf08bfbcdb44df81f8dacf",
+      "f314da29660c58e747747975f50ff1f0a0ddfff5",
+      "9d76caec3de8dd08bc08e43048836d2d652b4daf",
+      "0eefba35559d2db47da3eb893a0b89168122a3e9",
+      "b4274478500383ef9b080bf2266cadbdb093a572",
+      "703a22e8eda793293849e9d221510f113af85d5a",
+      "c369268522073cc43701539beffbe750cd17d5bf",
+      "363821a31c6cf5380ccc8b177cc9070250ec139f"
+    ],
+    "exact_head_ci": {
+      "run_id": 46348181502,
+      "run_number": 585,
+      "status": "SUCCESS",
+      "head_sha": "363821a31c6cf5380ccc8b177cc9070250ec139f",
+      "independent_host_offline_tests": "32/32",
+      "python_tests": {
+        "ai_task_guard": 20,
+        "publisher": 57,
+        "summary_schema": 22,
+        "artifact_provenance": 26,
+        "total": 125
+      },
+      "workers_runtime": "87/87 across 5 files",
+      "phase59_63_cross_run": "1/1",
+      "workflow_yaml": "5/5",
+      "lockfile_packages": 165,
+      "total_enumerated_tests": 245
+    },
+    "pinned_scope": {
+      "missing_scope_fails_closed": true,
+      "alternate_scope_rejected": true,
+      "alternate_window_rejected": true,
+      "structured_caller_policy": true,
+      "attribution_fields": [
+        "project_id",
+        "repository",
+        "workflow_run_id",
+        "task_id"
+      ],
+      "independent_worker_callers": 2,
+      "synthetic_repositories": 2,
+      "workflow_run_identities": 2,
+      "duplicate_replay_suppressed": true,
+      "shared_bucket_reserved_units": 20,
+      "workerd_only": true
+    },
+    "superseded_failures": [
+      {
+        "run_id": 46346586540,
+        "reason": "Pinned Durable Object namespace missing from Workerd host; corrected in 9d76caec."
+      },
+      {
+        "run_id": 46347858066,
+        "reason": "Test reset-window fixture attempted a future window before current reset; corrected by isolated search bucket."
+      },
+      {
+        "run_id": 46348146725,
+        "reason": "Same superseded test-fixture isolation failure; corrected in 363821a3."
+      }
+    ],
+    "production_integrated": false,
+    "production_client_uses_pinned_binding": false,
+    "github_app_installation_verified": false,
+    "github_oidc_run_attestation": false,
+    "project_fair_share_caps": false,
+    "physical_multi_host_proven": false,
+    "soak_7_day_started": false,
+    "soak_30_day_started": false,
+    "ai_inference_enabled": false,
+    "live_provider_calls": 0,
+    "publisher_tokens_minted": 0,
+    "cloudflare_deployed": false,
+    "authorized_spend_inr": 0,
+    "verified_realized_net_receipts_inr": 0,
+    "pr_number": 62,
+    "pr_state": "OPEN_DRAFT_MERGEABLE_UNMERGED",
+    "pr_head_at_checkpoint": "ee96fa78af4b92dcbadf2312a15168670b898bd2",
+    "candidate_worker_run": {
+      "run_id": 46349051971,
+      "head_sha": "20c8c7def03b138316af11198b8254794e9d9ba5",
+      "conclusion": "success",
+      "queue_poll": "POLL_OK",
+      "selected_task": "P59-003",
+      "ai_executor": "WAITING_FOR_OWNER_CONFIGURATION",
+      "inference_requests": 0,
+      "authorized_spend_inr": 0
+    },
+    "candidate_guard_run": {
+      "run_id": 46349223804,
+      "head_sha": "ee96fa78af4b92dcbadf2312a15168670b898bd2",
+      "conclusion": "success",
+      "checks": 111,
+      "errors": 0
     }
   }
 }

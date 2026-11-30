@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0",
+  "phase": "59.76",
+  "task_id": "P59-003",
+  "status": "CANDIDATE_CODE_AND_WORKERD_TESTS_PASS_PRODUCTION_NO_GO",
+  "date": "2026-11-30",
+  "canonical_repository": "manish91082-coder/nexus-autonomous-cloud-work-engine",
+  "canonical_master_head": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
+  "candidate_branch": "phase59-76-installation-scope-attribution",
+  "parent_branch": "phase59-75-global-quota-scope-audit",
+  "parent_head": "01c53e3d981b78629e2f27bc985e8c08a7ad05ed",
+  "tested_code_head": "363821a31c6cf5380ccc8b177cc9070250ec139f",
+  "commits": [
+    "33d87add0094d86feecf08bfbcdb44df81f8dacf",
+    "f314da29660c58e747747975f50ff1f0a0ddfff5",
+    "9d76caec3de8dd08bc08e43048836d2d652b4daf",
+    "0eefba35559d2db47da3eb893a0b89168122a3e9",
+    "b4274478500383ef9b080bf2266cadbdb093a572",
+    "703a22e8eda793293849e9d221510f113af85d5a",
+    "c369268522073cc43701539beffbe750cd17d5bf",
+    "363821a31c6cf5380ccc8b177cc9070250ec139f"
+  ],
+  "exact_head_ci": {
+    "workflow": "Phase 59.35 Cloudflare Workers SQLite Durable Object Runtime Tests",
+    "run_id": 46348181502,
+    "run_number": 585,
+    "conclusion": "success",
+    "head_sha": "363821a31c6cf5380ccc8b177cc9070250ec139f",
+    "independent_host_offline_tests": 32,
+    "python_tests": {
+      "ai_task_guard": 20,
+      "constrained_publisher": 57,
+      "summary_schema": 22,
+      "artifact_provenance": 26,
+      "total": 125
+    },
+    "workers_runtime": {
+      "files": 5,
+      "tests": 87
+    },
+    "phase59_63_cross_run_tests": 1,
+    "workflow_yaml_files": 5,
+    "lockfile_packages": 165,
+    "total_enumerated_tests": 245
+  },
+  "pinned_scope_proof": {
+    "enabled_by_server_environment": true,
+    "synthetic_test_scope": "github-app-installation:p10cr-test",
+    "rejects_alternate_scope": true,
+    "rejects_alternate_window": true,
+    "structured_caller_policy": true,
+    "persisted_attribution_fields": [
+      "project_id",
+      "repository",
+      "workflow_run_id",
+      "task_id"
+    ],
+    "independent_worker_callers": 2,
+    "synthetic_repositories": 2,
+    "workflow_run_identities": 2,
+    "duplicate_replay_suppressed": true,
+    "global_bucket_reserved_units": 20,
+    "workerd_only": true
+  },
+  "superseded_failures": [
+    {
+      "run_id": 46346586540,
+      "reason": "Pinned Durable Object namespace missing from Workerd host service; corrected in commit 9d76caec."
+    },
+    {
+      "run_id": 46347858066,
+      "reason": "Test attempted a new provider reset window before current window elapsed; corrected by isolating search bucket."
+    },
+    {
+      "run_id": 46348146725,
+      "reason": "Same test-fixture reset-window isolation issue on superseded head; corrected in commit 363821a3."
+    }
+  ],
+  "production_limitations": [
+    "Production quota-ledger client still binds env.QUOTA_LEDGER, not the pinned binding.",
+    "No real GitHub App installation ID has been owner-verified or configured.",
+    "Workflow run ID is syntactically validated, not GitHub OIDC-attested.",
+    "Per-project fair-share caps are not implemented.",
+    "No physical multi-host proof or deployed shared Durable Object.",
+    "Branch protection/rulesets and owner App approval remain unresolved.",
+    "PR #51 exact-head runtime remains cancelled without fresh PASS.",
+    "7-day and 30-day soak not started."
+  ],
+  "production_integrated": false,
+  "ai_inference_enabled": false,
+  "live_provider_calls": 0,
+  "publisher_tokens_minted": 0,
+  "cloudflare_deployed": false,
+  "authorized_spend_inr": 0,
+  "verified_pcne_inr": 0,
+  "other_projects": "ISOLATED_READ_ONLY",
+  "next": "Phase59.77: production pinned-client integration, OIDC run attestation, project fair-share enforcement and pinned multi-project tests."
+}
