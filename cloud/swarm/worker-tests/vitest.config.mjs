@@ -226,21 +226,27 @@ export default defineConfig({
               }),
               NEXUS_QUOTA_BUCKET_POLICIES: JSON.stringify({
                 core: {safetyReserveUnits:5,recoveryReserveUnits:5,globalProtectedReserveUnits:10,maxTelemetryAgeSeconds:300},
-                search: {safetyReserveUnits:5,recoveryReserveUnits:5,globalProtectedReserveUnits:10,maxTelemetryAgeSeconds:300}
+                search: {safetyReserveUnits:5,recoveryReserveUnits:5,globalProtectedReserveUnits:10,maxTelemetryAgeSeconds:300},
+                graphql: {safetyReserveUnits:5,recoveryReserveUnits:5,globalProtectedReserveUnits:10,maxTelemetryAgeSeconds:300},
+                integration_manifest: {safetyReserveUnits:5,recoveryReserveUnits:5,globalProtectedReserveUnits:10,maxTelemetryAgeSeconds:300}
               }),
               NEXUS_QUOTA_PROJECT_POLICIES: JSON.stringify({
-                P10CR: {maxUnitsByBucket:{core:1000,search:1000}},
-                "P10CR-CAP-TEST": {maxUnitsByBucket:{core:12}},
-                "SYNTHETIC-READONLY": {maxUnitsByBucket:{core:10}},
-                "SYNTHETIC-OVERFLOW": {maxUnitsByBucket:{core:100}},
-                "SYNTHETIC-CONCURRENT": {maxUnitsByBucket:{search:3}}
+                P10CR: {maxUnitsByBucket:{core:1000,search:1000,graphql:1000,integration_manifest:1000}},
+                "P10CR-CAP-TEST": {maxUnitsByBucket:{graphql:12}},
+                "SYNTHETIC-READONLY": {maxUnitsByBucket:{graphql:10}},
+                "SYNTHETIC-OVERFLOW": {maxUnitsByBucket:{graphql:100}},
+                "SYNTHETIC-CONCURRENT": {maxUnitsByBucket:{integration_manifest:3}}
               }),
               NEXUS_QUOTA_OPERATION_COSTS: JSON.stringify({
                 core10:{core:10},
                 core3:{core:3},
                 core1:{core:1},
                 search10:{search:10},
-                search1:{search:1}
+                search1:{search:1},
+                graphql10:{graphql:10},
+                graphql3:{graphql:3},
+                graphql1:{graphql:1},
+                integration1:{integration_manifest:1}
               })
             },
             durableObjects: {
