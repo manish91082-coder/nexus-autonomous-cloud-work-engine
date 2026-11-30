@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "federation_id": "MANISH-AI-PROJECT-FEDERATION-2026",
-  "updated_at": "2026-11-29",
+  "updated_at": "2026-11-30",
   "purpose": "Cross-project coordination only; never merge missions, budgets, data, revenue ledgers or safety boundaries.",
   "authority": {
     "federation_controller": "manish91082-coder/nexus-autonomous-cloud-work-engine",
@@ -33,7 +33,7 @@
       "queue": "control/automation_queue.json",
       "scope": "₹10Cr cumulative PCNE portfolio; V5 revenue rules",
       "role": "FEDERATION_CONTROLLER_AND_PROJECT",
-      "status": "P59-003 IN_PROGRESS; Phase59.75 synthetic global cross-repository/cross-run quota proofs re-verified. Production quota enforcement NOT READY: credentialScope is caller-derived without owner-pinned allowlist; quota reservation rows omit project/repository/workflow-run attribution. Master HEAD 8856bf908f93e265cefd5c739f7f46b3dd995b3c unchanged; latest Worker #638 SUCCESS, AI inference 0. P59-001 PAUSED; P59-002 BLOCKED. PR #60 remains draft/unmerged; Phase59.75 candidate branch is separate and unmerged. Dedicated P10CR Apps and branch ruleset not verified; PR #51 runtime remains cancelled; physical multi-host and 7/30-day soak not started.",
+      "status": "P59-003 IN_PROGRESS; Phase59.76 candidate pins installation scope, persists project/repository/workflow-run/task attribution and passes Workerd cross-worker tests across two synthetic repositories/run IDs. Production remains NOT READY: P10CR quota client still uses legacy QUOTA_LEDGER; real GitHub App installation identity and OIDC run attestation are not verified; project fair-share caps are not implemented; master PR stack, branch protection, App approval, PR #51 fresh runtime, physical multi-host proof and 7/30-day soak remain pending. Master HEAD 8856bf908f93e265cefd5c739f7f46b3dd995b3c unchanged. P59-001 PAUSED; P59-002 BLOCKED. AI inference, provider calls and spend remain zero.",
       "last_observed_head": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
       "latest_b4_test_commit": "eda24e43232ec7732c9cf4956eebca522a1543b0",
       "latest_b4_report": "research/PHASE_59_12_B4_DURABLE_EXECUTION_PROTOTYPE_2026-11-15.md",
@@ -243,7 +243,7 @@
         "continuity_guard_run_id": 44009214414,
         "continuity_guard_checks": 111
       },
-      "next": "Phase59.72: add exact-head regression tests for read-only compute and the single constrained publisher; then owner-gated six independent workflow-run proof and 7/30-day soak after owner prerequisites.",
+      "next": "Phase59.77: wire the pinned quota ledger into a dedicated production client without legacy fallback; verify GitHub OIDC run identity; implement project fair-share caps inside the installation-wide transaction; add cross-project synthetic contention/isolation tests. Keep production and owner gates disabled.",
       "production_integrated": false,
       "ai_inference_enabled": false,
       "authorized_spend_inr": 0,
@@ -1830,7 +1830,33 @@
       "phase59_75_evidence_update_commit": "5076c9c54c277f8e971b35a2512798f300547de3",
       "phase59_75_final_worker_run_id": 46219218684,
       "phase59_75_final_guard_run_id": 46219218677,
-      "phase59_75_final_ci_status": "SUCCESS"
+      "phase59_75_final_ci_status": "SUCCESS",
+      "phase59_76": {
+        "report": "research/PHASE_59_76_INSTALLATION_SCOPE_AND_CROSS_WORKER_ATTRIBUTION_2026-11-30.md",
+        "manifest": "governance/P59-003_PHASE59_76_INSTALLATION_SCOPE_ATTRIBUTION_MANIFEST_2026-11-30.json",
+        "branch": "phase59-76-installation-scope-attribution",
+        "tested_head": "363821a31c6cf5380ccc8b177cc9070250ec139f",
+        "ci_run_id": 46348181502,
+        "ci_status": "SUCCESS",
+        "test_summary": "32 offline host tests; 125 Python tests; 87 Workers runtime tests; 1 Phase59.63 cross-run test; YAML 5/5; lockfile 165 packages",
+        "pinned_scope": "WORKERD_TEST_ONLY",
+        "cross_worker_repositories": 2,
+        "cross_worker_run_identities": 2,
+        "duplicate_replay_suppressed": true,
+        "production_integrated": false,
+        "production_client_uses_pinned_binding": false,
+        "oidc_run_attestation": false,
+        "project_fair_share_caps": false,
+        "real_github_app_installation_verified": false,
+        "physical_multi_host_proven": false,
+        "soak_7_day_started": false,
+        "soak_30_day_started": false,
+        "ai_inference_enabled": false,
+        "live_provider_calls": 0,
+        "authorized_spend_inr": 0,
+        "verified_realized_net_receipts_inr": 0,
+        "next": "Phase59.77: pinned production client integration, OIDC run attestation, project fair-share enforcement and cross-project synthetic contention tests."
+      }
     },
     {
       "project_id": "FLASHLOAN-RESEARCH",
@@ -1952,8 +1978,8 @@
     "This registry is a coordination contract, not proof other repos currently enforce locks."
   ],
   "next_actions": [
-    "P10CR: Phase59.73 sequential PR-stack reconciliation preflight; preserve P59-003 as sole active P0.",
-    "P10CR: keep physical six-run proof, GitHub App installation, branch protection and 7/30-day soak owner-gated.",
+    "P10CR: Phase59.77 pinned-client integration, OIDC run attestation, project fair-share enforcement and cross-project synthetic tests; preserve P59-003 as sole active P0.",
+    "P10CR: keep GitHub App installation, branch protection, PR #51 exact-head runtime recovery, physical multi-host proof and 7/30-day soak owner-gated.",
     "Other project repositories remain isolated/read-only; do not import their queues or execute their missions."
   ]
 }
