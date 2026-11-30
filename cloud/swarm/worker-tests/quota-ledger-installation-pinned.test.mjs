@@ -49,4 +49,31 @@ describe("P59-003 Phase59.76 pinned installation scope and attribution",()=>{
   expect(snap.body.reservations.map(x=>x.workflow_run_id).sort()).toEqual(["9001","9002"]);
   expect(snap.body.reservations.every(x=>x.project_id==="P10CR" && x.task_id==="P59-003")).toBe(true);
  });
+ it("shares one pinned installation quota across independent callers, repositories and workflow runs",async()=>{
+  const now=Math.floor(Date.now()/1000), reset=now+7200;
+  const telemetry=parseGitHubRateLimitHeaders({headers:{"x-ratelimit-limit":"100","x-ratelimit-remaining":"40","x-ratelimit-used":"60","x-ratelimit-reset":String(reset),"x-ratelimit-resource":"core"},credentialScope:SCOPE,observedAtEpoch:now,endpoint:"GET /repos/fixture-a/repo",method:"GET",status:200});
+  const seeded=await call(stub,"recordTelemetry",{provider:"github",credentialScope:SCOPE,windowId:WINDOW,telemetry});
+  expect(seeded.body.status).toBe("RECORDED");
+  const primaryInput=base("multi-primary","fixture-a/repo",{workflowRunId:"9101"});
+  expect((await call(stub,"reserve",primaryInput)).body.status).toBe("RESERVED");
+  const secondaryInput=base("multi-secondary","fixture-b/repo",{workflowRunId:"9102"});
+  const invokeSecondary=()=>env.PINNED_SECONDARY_CALLER.fetch(new Request(
+   "https://pinned-secondary/reserve",
+   {method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"reserve",input:secondaryInput})}
+  ));
+  const secondResponse=await invokeSecondary();
+  expect(secondResponse.status).toBe(200);
+  expect((await secondResponse.json()).status).toBe("RESERVED");
+  const replayResponse=await invokeSecondary();
+  expect((await replayResponse.json()).status).toBe("DUPLICATE_RESERVATION");
+  const snap=await call(stub,"snapshot",{provider:"github",credentialScope:SCOPE,windowId:WINDOW});
+  const ids=["p59-76-multi-primary","p59-76-multi-secondary"];
+  const rows=snap.body.reservations.filter(x=>ids.includes(x.reservation_id));
+  expect(rows).toHaveLength(2);
+  expect(rows.map(x=>x.repository).sort()).toEqual(["fixture-a/repo","fixture-b/repo"]);
+  expect(rows.map(x=>x.workflow_run_id).sort()).toEqual(["9101","9102"]);
+  expect(rows.every(x=>x.project_id==="P10CR" && x.task_id==="P59-003")).toBe(true);
+  const counter=snap.body.buckets.find(x=>x.bucket_id==="core" && x.provider_window_id===telemetry.window_id);
+  expect(counter.reserved_units).toBe(20);
+ });
 });
