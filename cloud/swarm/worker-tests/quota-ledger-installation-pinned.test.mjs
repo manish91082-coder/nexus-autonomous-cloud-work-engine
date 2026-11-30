@@ -121,11 +121,11 @@ describe("P59-003 Phase59.76 pinned installation scope and attribution",()=>{
     expect(concurrentResults.filter(x=>x.body.reason==="PROJECT_FAIR_SHARE_CAP")).toHaveLength(7);
 
     const settled=await callAs("p10cr-cap-test","p10cr-cap-test-secret-0123456789abcdef","settle",{
-      ...p10,actualByBucket:{core:10}
+      ...p10,actualByBucket:{graphql:10}
     });
     expect(settled.body.status).toBe("SETTLED");
     const settledReplay=await callAs("p10cr-cap-test","p10cr-cap-test-secret-0123456789abcdef","settle",{
-      ...p10,actualByBucket:{core:10}
+      ...p10,actualByBucket:{graphql:10}
     });
     expect(settledReplay.body.status).toBe("SETTLEMENT_ALREADY_APPLIED");
     const uncertain=await callAs("synthetic-project-b","synthetic-project-b-secret-0123456789abcdef","markUncertain",other);
