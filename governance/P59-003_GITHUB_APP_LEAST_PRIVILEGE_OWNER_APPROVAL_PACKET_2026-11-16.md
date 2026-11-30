@@ -173,3 +173,19 @@ The constrained publisher job now declares the exact GitHub Environment `p10cr-p
 5. Keep the Publisher App installed only on `manish91082-coder/nexus-autonomous-cloud-work-engine`, with Metadata: read, Contents: write and Pull requests: write only. Do not grant Actions, Workflows, Administration, Secrets, Deployments or bypass permissions.
 
 The workflow's environment declaration is a fail-closed gate, not proof that the environment is configured. Until the owner verifies required reviewers, branch policy and secrets placement in GitHub Settings, the publisher remains NOT APPROVED and must not be activated. This addendum does not authorize App creation/installation or secret creation.
+
+
+## Phase59.76 installation-scope and attribution addendum (30-Nov-2026)
+
+The candidate quota ledger now has a server-enforced configuration boundary and structured caller attribution, tested only in Cloudflare Workerd:
+
+- The pinned ledger requires server-controlled `NEXUS_QUOTA_INSTALLATION_SCOPE` and `NEXUS_QUOTA_LEDGER_WINDOW_ID`. Requests with a different scope/window fail closed.
+- `NEXUS_QUOTA_CALLER_POLICIES` must map each caller ID to the approved installation scope, one project ID, repository allowlist and task allowlist.
+- Reservation records persist project ID, repository, workflow-run ID and task ID. The candidate Workerd test uses only the synthetic fixture scope `github-app-installation:p10cr-test`; it is not a real installation.
+- Before any future deployment, the owner must supply the exact verified GitHub App installation identity through server-controlled configuration. Do not accept a credential scope from a workflow input or model output.
+- The current P10CR quota client still resolves the legacy `QUOTA_LEDGER` binding. The pinned binding is currently exercised only in the test harness. Do not install an App, configure production secrets or activate a provider until a dedicated production client is wired to the pinned host and the legacy bypass is removed from the P10CR path.
+- Workflow-run IDs are currently shape-checked as numeric strings; they are not yet verified against GitHub OIDC claims. Phase59.77 must bind repository, workflow identity, run ID, run attempt and commit SHA to a server-verified OIDC attestation.
+- Per-project fair-share caps are not implemented. Attribution is not equivalent to a fairness guarantee; no project may claim a reserved quota allowance until a deterministic cap policy is implemented and tested.
+- The final Phase59.76 Workerd test passed two authenticated Worker callers across two synthetic repositories and two run IDs against one synthetic pinned Durable Object. This is not physical multi-host proof or hosted production evidence.
+
+This addendum changes no permissions and authorizes no App creation, installation, private-key generation, secret storage, deployment, inference, provider request, publication, KYC, legal acceptance, billing, payment or money movement. Status remains **PREPARED — NOT APPROVED, NOT CREATED, NOT INSTALLED**.
