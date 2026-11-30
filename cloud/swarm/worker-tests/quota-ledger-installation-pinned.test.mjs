@@ -76,4 +76,85 @@ describe("P59-003 Phase59.76 pinned installation scope and attribution",()=>{
   const counter=snap.body.buckets.find(x=>x.bucket_id==="search" && x.provider_window_id===telemetry.window_id);
   expect(counter.reserved_units).toBe(20);
  });
+  it("enforces project fair-share caps and a protected installation reserve atomically",async()=>{
+    const now=Math.floor(Date.now()/1000), reset=now+7200;
+    const coreTelemetry=parseGitHubRateLimitHeaders({headers:{
+      "x-ratelimit-limit":"100","x-ratelimit-remaining":"40","x-ratelimit-used":"60",
+      "x-ratelimit-reset":String(reset),"x-ratelimit-resource":"core"
+    },credentialScope:SCOPE,observedAtEpoch:now,endpoint:"GET /repos/fixture-e/repo",method:"GET",status:200});
+    const searchTelemetry=parseGitHubRateLimitHeaders({headers:{
+      "x-ratelimit-limit":"100","x-ratelimit-remaining":"40","x-ratelimit-used":"60",
+      "x-ratelimit-reset":String(reset),"x-ratelimit-resource":"search"
+    },credentialScope:SCOPE,observedAtEpoch:now,endpoint:"GET /search/repositories",method:"GET",status:200});
+    expect((await call(stub,"recordTelemetry",{provider:"github",credentialScope:SCOPE,windowId:WINDOW,telemetry:coreTelemetry})).body.status).toBe("RECORDED");
+    expect((await call(stub,"recordTelemetry",{provider:"github",credentialScope:SCOPE,windowId:WINDOW,telemetry:searchTelemetry})).body.status).toBe("RECORDED");
+
+    const callAs=async(callerId,secret,action,input)=>{
+      const request=await createSignedRequest(env,action,input,{callerId,secret});
+      const response=await stub.fetch(request);
+      return {status:response.status,body:await response.json()};
+    };
+    const p10=base("fair-p10","fixture-e/repo",{projectId:"P10CR-CAP-TEST",workflowRunId:"9201",taskId:"P59-003",operation:"core10"});
+    const p10Reserved=await callAs("p10cr-cap-test","p10cr-cap-test-secret-0123456789abcdef","reserve",p10);
+    expect(p10Reserved.body.status).toBe("RESERVED");
+    const p10Over=base("fair-p10-over","fixture-e/repo",{projectId:"P10CR-CAP-TEST",workflowRunId:"9201",taskId:"P59-003",operation:"core3"});
+    const p10Denied=await callAs("p10cr-cap-test","p10cr-cap-test-secret-0123456789abcdef","reserve",p10Over);
+    expect(p10Denied.body.status).toBe("WAITING_FOR_QUOTA");
+    expect(p10Denied.body.reason).toBe("PROJECT_FAIR_SHARE_CAP");
+
+    const other=base("fair-other","fixture-c/repo",{projectId:"SYNTHETIC-READONLY",workflowRunId:"9202",taskId:"TEST-ONLY",operation:"core10"});
+    const otherReserved=await callAs("synthetic-project-b","synthetic-project-b-secret-0123456789abcdef","reserve",other);
+    expect(otherReserved.body.status).toBe("RESERVED");
+
+    const overflow=base("fair-overflow","fixture-d/repo",{projectId:"SYNTHETIC-OVERFLOW",workflowRunId:"9203",taskId:"TEST-ONLY",operation:"core1"});
+    const overflowDenied=await callAs("synthetic-project-c","synthetic-project-c-secret-0123456789abcdef","reserve",overflow);
+    expect(overflowDenied.body.status).toBe("WAITING_FOR_QUOTA");
+    expect(overflowDenied.body.reason).toBe("provider capacity or protected local reserve exhausted");
+
+    const concurrentInputs=Array.from({length:10},(_,i)=>base("fair-concurrent-"+i,"fixture-f/repo",{
+      projectId:"SYNTHETIC-CONCURRENT",workflowRunId:String(9300+i),taskId:"TEST-ONLY",operation:"search1"
+    }));
+    const concurrentResults=await Promise.all(concurrentInputs.map(input=>
+      callAs("synthetic-concurrent","synthetic-concurrent-secret-0123456789abcdef","reserve",input)
+    ));
+    expect(concurrentResults.filter(x=>x.body.status==="RESERVED")).toHaveLength(3);
+    expect(concurrentResults.filter(x=>x.body.reason==="PROJECT_FAIR_SHARE_CAP")).toHaveLength(7);
+
+    const settled=await callAs("p10cr-cap-test","p10cr-cap-test-secret-0123456789abcdef","settle",{
+      ...p10,actualByBucket:{core:10}
+    });
+    expect(settled.body.status).toBe("SETTLED");
+    const settledReplay=await callAs("p10cr-cap-test","p10cr-cap-test-secret-0123456789abcdef","settle",{
+      ...p10,actualByBucket:{core:10}
+    });
+    expect(settledReplay.body.status).toBe("SETTLEMENT_ALREADY_APPLIED");
+    const uncertain=await callAs("synthetic-project-b","synthetic-project-b-secret-0123456789abcdef","markUncertain",other);
+    expect(uncertain.body.status).toBe("UNCERTAIN_BUDGET_RETAINED");
+
+    const p10Snapshot=await callAs("p10cr-cap-test","p10cr-cap-test-secret-0123456789abcdef","snapshot",{
+      provider:"github",credentialScope:SCOPE,windowId:WINDOW
+    });
+    expect(p10Snapshot.body.projectBucketCounters.find(x=>x.bucket_id==="core" && x.provider_window_id===coreTelemetry.window_id)).toMatchObject({
+      project_id:"P10CR-CAP-TEST",reserved_units:0,committed_units:10,uncertain_units:0
+    });
+    const otherSnapshot=await callAs("synthetic-project-b","synthetic-project-b-secret-0123456789abcdef","snapshot",{
+      provider:"github",credentialScope:SCOPE,windowId:WINDOW
+    });
+    expect(otherSnapshot.body.projectBucketCounters.find(x=>x.bucket_id==="core" && x.provider_window_id===coreTelemetry.window_id)).toMatchObject({
+      project_id:"SYNTHETIC-READONLY",reserved_units:0,committed_units:0,uncertain_units:10
+    });
+    const globalSnapshot=await call(stub,"snapshot",{provider:"github",credentialScope:SCOPE,windowId:WINDOW});
+    const globalCore=globalSnapshot.body.buckets.find(x=>x.bucket_id==="core" && x.provider_window_id===coreTelemetry.window_id);
+    expect(globalCore.global_protected_reserve_units).toBe(10);
+    expect(globalCore.reserved_units).toBe(0);
+    expect(globalCore.committed_units).toBe(10);
+    expect(globalCore.uncertain_units).toBe(10);
+    const concurrentSnapshot=await callAs("synthetic-concurrent","synthetic-concurrent-secret-0123456789abcdef","snapshot",{
+      provider:"github",credentialScope:SCOPE,windowId:WINDOW
+    });
+    expect(concurrentSnapshot.body.projectBucketCounters.find(x=>x.bucket_id==="search" && x.provider_window_id===searchTelemetry.window_id)).toMatchObject({
+      project_id:"SYNTHETIC-CONCURRENT",reserved_units:3,committed_units:0,uncertain_units:0
+    });
+  });
+
 });

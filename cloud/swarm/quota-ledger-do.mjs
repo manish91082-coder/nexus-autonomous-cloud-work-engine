@@ -18,6 +18,35 @@ const encoder = new TextEncoder();
 const MAX_CLOCK_SKEW_SECONDS = 30;
 const NONCE_TTL_SECONDS = 120;
 
+function adjustProjectBucketCounter(sql, {
+  projectId, bucketId, providerWindowId,
+  reservedDelta = 0, committedDelta = 0, uncertainDelta = 0,
+  nowEpoch = Math.floor(Date.now() / 1000)
+}) {
+  const prior = sql.exec(
+    "SELECT * FROM quota_project_bucket_counters WHERE project_id=? AND bucket_id=? AND provider_window_id=?",
+    projectId, bucketId, providerWindowId
+  ).toArray()[0];
+  const next = {
+    reserved: (prior?.reserved_units ?? 0) + reservedDelta,
+    committed: (prior?.committed_units ?? 0) + committedDelta,
+    uncertain: (prior?.uncertain_units ?? 0) + uncertainDelta
+  };
+  if (Object.values(next).some(value => !Number.isSafeInteger(value) || value < 0)) {
+    throw new QuotaLedgerError("project quota counter would become negative or unsafe");
+  }
+  sql.exec(`INSERT INTO quota_project_bucket_counters
+    (project_id,bucket_id,provider_window_id,reserved_units,committed_units,uncertain_units,updated_at_epoch)
+    VALUES (?,?,?,?,?,?,?)
+    ON CONFLICT(project_id,bucket_id,provider_window_id) DO UPDATE SET
+      reserved_units=excluded.reserved_units,
+      committed_units=excluded.committed_units,
+      uncertain_units=excluded.uncertain_units,
+      updated_at_epoch=excluded.updated_at_epoch`,
+    projectId,bucketId,providerWindowId,next.reserved,next.committed,next.uncertain,nowEpoch);
+  return next;
+}
+
 function bytesToHex(bytes) {
   return Array.from(new Uint8Array(bytes), value => value.toString(16).padStart(2, "0")).join("");
 }
@@ -51,6 +80,7 @@ export class QuotaLedgerDO extends DurableObject {
       partition_window_id TEXT NOT NULL,
       safety_reserve_units INTEGER NOT NULL,
       recovery_reserve_units INTEGER NOT NULL,
+      global_protected_reserve_units INTEGER NOT NULL DEFAULT 0,
       reserved_units INTEGER NOT NULL DEFAULT 0,
       committed_units INTEGER NOT NULL DEFAULT 0,
       committed_since_observation_units INTEGER NOT NULL DEFAULT 0,
@@ -108,6 +138,58 @@ export class QuotaLedgerDO extends DurableObject {
     if (!reservationColumns.some(column => column.name === "workflow_run_id")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN workflow_run_id TEXT NOT NULL DEFAULT ''");
     if (!reservationColumns.some(column => column.name === "task_id")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN task_id TEXT NOT NULL DEFAULT ''");
     sql.exec("CREATE INDEX IF NOT EXISTS quota_reservations_project_status ON quota_reservations(project_id,status,created_at_epoch)");
+    const bucketColumns = sql.exec("PRAGMA table_info(quota_bucket_counters)").toArray();
+    if (!bucketColumns.some(column => column.name === "global_protected_reserve_units")) {
+      sql.exec("ALTER TABLE quota_bucket_counters ADD COLUMN global_protected_reserve_units INTEGER NOT NULL DEFAULT 0");
+    }
+    sql.exec(`CREATE TABLE IF NOT EXISTS quota_project_bucket_counters (
+      project_id TEXT NOT NULL,
+      bucket_id TEXT NOT NULL,
+      provider_window_id TEXT NOT NULL,
+      reserved_units INTEGER NOT NULL DEFAULT 0,
+      committed_units INTEGER NOT NULL DEFAULT 0,
+      uncertain_units INTEGER NOT NULL DEFAULT 0,
+      updated_at_epoch INTEGER NOT NULL,
+      PRIMARY KEY(project_id,bucket_id,provider_window_id)
+    )`);
+    sql.exec("CREATE INDEX IF NOT EXISTS quota_project_bucket_window ON quota_project_bucket_counters(project_id,provider_window_id,bucket_id)");
+    sql.exec(`CREATE TABLE IF NOT EXISTS quota_project_counter_migrations (
+      version TEXT PRIMARY KEY,
+      applied_at_epoch INTEGER NOT NULL
+    )`);
+    const projectCounterMigration = sql.exec(
+      "SELECT version FROM quota_project_counter_migrations WHERE version='v1'"
+    ).toArray()[0];
+    if (!projectCounterMigration) {
+      this.ctx.storage.transactionSync(() => {
+        const rows = sql.exec("SELECT * FROM quota_reservations WHERE project_id <> 'UNATTRIBUTED_LEGACY'").toArray();
+        const now = Math.floor(Date.now() / 1000);
+        for (const row of rows) {
+          const reserved = JSON.parse(row.reserved_by_bucket_json || "{}");
+          const actual = JSON.parse(row.actual_by_bucket_json || "{}");
+          const reconciled = JSON.parse(row.reconciled_by_bucket_json || "{}");
+          for (const [bucketId, reservation] of Object.entries(reserved)) {
+            if (!reservation || !Number.isSafeInteger(reservation.units) || reservation.units < 1) continue;
+            let reservedDelta = 0, committedDelta = 0, uncertainDelta = 0;
+            if (row.status === "RESERVED") reservedDelta = reservation.units;
+            else if (row.status === "UNCERTAIN_BUDGET_RETAINED") uncertainDelta = reservation.units;
+            else if (row.status === "PARTIALLY_RECONCILED") {
+              if (reconciled[bucketId]) committedDelta = reconciled[bucketId].chargedUpperBoundUnits ?? reservation.units;
+              else uncertainDelta = reservation.units;
+            } else if (row.status === "RECONCILED_TELEMETRY_LINKED") {
+              committedDelta = reconciled[bucketId]?.chargedUpperBoundUnits ?? reservation.units;
+            } else if (row.status === "SETTLED") committedDelta = actual[bucketId] ?? 0;
+            if (reservedDelta || committedDelta || uncertainDelta) {
+              adjustProjectBucketCounter(sql, {
+                projectId:row.project_id,bucketId,providerWindowId:reservation.providerWindowId,
+                reservedDelta,committedDelta,uncertainDelta,nowEpoch:now
+              });
+            }
+          }
+        }
+        sql.exec("INSERT INTO quota_project_counter_migrations(version,applied_at_epoch) VALUES('v1',?)", now);
+      });
+    }
     sql.exec(`CREATE TABLE IF NOT EXISTS quota_auth_nonces (
       caller_id TEXT NOT NULL,
       nonce TEXT NOT NULL,
@@ -404,11 +486,20 @@ export class QuotaLedgerDO extends DurableObject {
     if (this.requirePinnedScope && !callerPolicy) throw new QuotaLedgerError("owner-approved caller/project policy required");
     let operationCosts;
     let bucketPolicies;
+    let projectPolicies = {};
     try {
       operationCosts = JSON.parse(this.env?.NEXUS_QUOTA_OPERATION_COSTS || "{}");
       bucketPolicies = JSON.parse(this.env?.NEXUS_QUOTA_BUCKET_POLICIES || "{}");
+      if (this.requirePinnedScope) {
+        projectPolicies = JSON.parse(this.env?.NEXUS_QUOTA_PROJECT_POLICIES || "{}");
+      }
     } catch {
       throw new QuotaLedgerError("server-side quota policy registry invalid");
+    }
+    const projectPolicy = this.requirePinnedScope ? projectPolicies?.[input.projectId] : null;
+    if (this.requirePinnedScope && (!projectPolicy || !projectPolicy.maxUnitsByBucket
+      || typeof projectPolicy.maxUnitsByBucket !== "object" || Array.isArray(projectPolicy.maxUnitsByBucket))) {
+      return {reservationId:input.reservationId,status:"WAITING_FOR_QUOTA",reason:"PROJECT_QUOTA_POLICY_MISSING"};
     }
     const costs = operationCosts?.[input.operation];
     if (!costs || typeof costs !== "object" || Array.isArray(costs)
@@ -439,6 +530,13 @@ export class QuotaLedgerDO extends DurableObject {
       }
       integer(policy.safetyReserveUnits, `policy.${bucketId}.safetyReserveUnits`);
       integer(policy.recoveryReserveUnits, `policy.${bucketId}.recoveryReserveUnits`);
+      if (this.requirePinnedScope) {
+        integer(policy.globalProtectedReserveUnits, `policy.${bucketId}.globalProtectedReserveUnits`);
+        const projectCap = projectPolicy?.maxUnitsByBucket?.[bucketId];
+        if (!Number.isSafeInteger(projectCap) || projectCap < 1) {
+          throw new QuotaLedgerError(`project fair-share cap missing or invalid: ${bucketId}`);
+        }
+      }
       integer(policy.maxTelemetryAgeSeconds, `policy.${bucketId}.maxTelemetryAgeSeconds`, 1);
       if (policy.maxTelemetryAgeSeconds > 300) {
         throw new QuotaLedgerError("local telemetry age policy exceeds hard 300-second ceiling");
@@ -564,6 +662,21 @@ export class QuotaLedgerDO extends DurableObject {
             || existing.partition_window_id !== input.windowId)) {
             throw new QuotaLedgerError("bucket counter identity collision");
           }
+          if (this.requirePinnedScope) {
+            const projectCap = projectPolicy.maxUnitsByBucket[bucketId];
+            const projectCounter = sql.exec(
+              "SELECT * FROM quota_project_bucket_counters WHERE project_id=? AND bucket_id=? AND provider_window_id=?",
+              input.projectId,bucketId,providerWindowId
+            ).toArray()[0] ?? null;
+            const projectUsed = (projectCounter?.reserved_units ?? 0)
+              + (projectCounter?.committed_units ?? 0)
+              + (projectCounter?.uncertain_units ?? 0);
+            if (projectUsed + units > projectCap) {
+              return {reservationId:input.reservationId,status:"WAITING_FOR_QUOTA",
+                reason:"PROJECT_FAIR_SHARE_CAP",projectId:input.projectId,bucketId,
+                projectCapUnits:projectCap,projectUsedUnits:projectUsed,requestedUnits:units};
+            }
+          }
           if (existing && telemetry.observed_at_epoch < existing.last_observed_at_epoch) {
             return {reservationId:input.reservationId,status:"WAITING_FOR_QUOTA",
               reason:"telemetry observation older than accounting checkpoint",bucketId};
@@ -574,17 +687,21 @@ export class QuotaLedgerDO extends DurableObject {
             : 0;
           const safety = Math.max(existing?.safety_reserve_units ?? 0, policy.safetyReserveUnits);
           const recovery = Math.max(existing?.recovery_reserve_units ?? 0, policy.recoveryReserveUnits);
+          const globalProtectedReserve = Math.max(
+            existing?.global_protected_reserve_units ?? 0,
+            this.requirePinnedScope ? policy.globalProtectedReserveUnits : 0
+          );
           const reserved = existing?.reserved_units ?? 0;
           const uncertain = existing?.uncertain_units ?? 0;
           const available = telemetry.observed_remaining_units
-            - safety - recovery - reserved - committedSince - uncertain;
+            - safety - recovery - globalProtectedReserve - reserved - committedSince - uncertain;
           if (units > available) {
             return {reservationId:input.reservationId,status:"WAITING_FOR_QUOTA",
               reason:"provider capacity or protected local reserve exhausted",bucketId};
           }
           plans.push({
             bucketId, units, providerWindowId, telemetryObservedAt:telemetry.observed_at_epoch,
-            safety, recovery, existing, committedSince, reserved, uncertain
+            safety, recovery, globalProtectedReserve, existing, committedSince, reserved, uncertain
           });
         }
 
@@ -593,18 +710,24 @@ export class QuotaLedgerDO extends DurableObject {
           if (!plan.existing) {
             sql.exec(`INSERT INTO quota_bucket_counters
               (bucket_id,provider_window_id,provider,credential_scope,partition_window_id,
-               safety_reserve_units,recovery_reserve_units,reserved_units,committed_units,
-               committed_since_observation_units,uncertain_units,last_observed_at_epoch)
-              VALUES (?,?,?,?,?,?,?, ?,0,0,0,?)`,
+               safety_reserve_units,recovery_reserve_units,global_protected_reserve_units,
+               reserved_units,committed_units,committed_since_observation_units,uncertain_units,last_observed_at_epoch)
+              VALUES (?,?,?,?,?,?,?,?,?,0,0,0,?)`,
               plan.bucketId,plan.providerWindowId,input.provider,input.credentialScope,
-              input.windowId,plan.safety,plan.recovery,plan.units,plan.telemetryObservedAt);
+              input.windowId,plan.safety,plan.recovery,plan.globalProtectedReserve,plan.units,plan.telemetryObservedAt);
           } else {
             sql.exec(`UPDATE quota_bucket_counters SET
-              safety_reserve_units=?,recovery_reserve_units=?,reserved_units=reserved_units+?,
-              committed_since_observation_units=?,last_observed_at_epoch=?
+              safety_reserve_units=?,recovery_reserve_units=?,global_protected_reserve_units=?,
+              reserved_units=reserved_units+?,committed_since_observation_units=?,last_observed_at_epoch=?
               WHERE bucket_id=? AND provider_window_id=?`,
-              plan.safety,plan.recovery,plan.units,plan.committedSince,
+              plan.safety,plan.recovery,plan.globalProtectedReserve,plan.units,plan.committedSince,
               plan.telemetryObservedAt,plan.bucketId,plan.providerWindowId);
+          }
+          if (this.requirePinnedScope) {
+            adjustProjectBucketCounter(sql, {
+              projectId:input.projectId,bucketId:plan.bucketId,providerWindowId:plan.providerWindowId,
+              reservedDelta:plan.units,nowEpoch:now
+            });
           }
           reservedByBucket[plan.bucketId] = {
             units:plan.units,
@@ -729,11 +852,26 @@ export class QuotaLedgerDO extends DurableObject {
         if (!counter || counter.reserved_units < reservation.units) {
           throw new QuotaLedgerError("expired reservation counter missing or inconsistent");
         }
+        if (this.requirePinnedScope && row.project_id !== "UNATTRIBUTED_LEGACY") {
+          const projectCounter = sql.exec(
+            "SELECT * FROM quota_project_bucket_counters WHERE project_id=? AND bucket_id=? AND provider_window_id=?",
+            row.project_id,bucketId,reservation.providerWindowId
+          ).toArray()[0];
+          if (!projectCounter || projectCounter.reserved_units < reservation.units) {
+            throw new QuotaLedgerError("project reserved counter missing or inconsistent during lease expiry");
+          }
+        }
         updates.push({bucketId,reservation});
       }
       for (const {bucketId,reservation} of updates) {
         sql.exec("UPDATE quota_bucket_counters SET reserved_units=reserved_units-?, uncertain_units=uncertain_units+? WHERE bucket_id=? AND provider_window_id=?",
           reservation.units,reservation.units,bucketId,reservation.providerWindowId);
+        if (this.requirePinnedScope && row.project_id !== "UNATTRIBUTED_LEGACY") {
+          adjustProjectBucketCounter(sql, {
+            projectId:row.project_id,bucketId,providerWindowId:reservation.providerWindowId,
+            reservedDelta:-reservation.units,uncertainDelta:reservation.units,nowEpoch:now
+          });
+        }
       }
       sql.exec("UPDATE quota_reservations SET status='UNCERTAIN_BUDGET_RETAINED', settled_at_epoch=? WHERE reservation_id=? AND status='RESERVED'",
         now,row.reservation_id);
@@ -809,6 +947,15 @@ export class QuotaLedgerDO extends DurableObject {
           LIMIT 1`,
           input.reservationId,bucketId,reservation.providerWindowId
         ).toArray()[0];
+        if (this.requirePinnedScope && rec.project_id !== "UNATTRIBUTED_LEGACY") {
+          const projectCounter = sql.exec(
+            "SELECT * FROM quota_project_bucket_counters WHERE project_id=? AND bucket_id=? AND provider_window_id=?",
+            rec.project_id,bucketId,reservation.providerWindowId
+          ).toArray()[0];
+          if (!projectCounter || projectCounter.reserved_units < reservation.units) {
+            throw new QuotaLedgerError("project reserved counter missing or inconsistent during settlement");
+          }
+        }
         updates.push({
           bucketId,actualUnits,reservation,
           committedSinceDelta:linkedObservation ? 0 : actualUnits
@@ -822,6 +969,12 @@ export class QuotaLedgerDO extends DurableObject {
           WHERE bucket_id=? AND provider_window_id=?`,
           update.reservation.units,update.actualUnits,update.committedSinceDelta,
           update.bucketId,update.reservation.providerWindowId);
+        if (this.requirePinnedScope && rec.project_id !== "UNATTRIBUTED_LEGACY") {
+          adjustProjectBucketCounter(sql, {
+            projectId:rec.project_id,bucketId:update.bucketId,providerWindowId:update.reservation.providerWindowId,
+            reservedDelta:-update.reservation.units,committedDelta:update.actualUnits
+          });
+        }
       }
       sql.exec(`UPDATE quota_reservations SET actual_by_bucket_json=?,status='SETTLED',
         settled_at_epoch=? WHERE reservation_id=?`,
@@ -857,12 +1010,27 @@ export class QuotaLedgerDO extends DurableObject {
         if (!counter || counter.reserved_units < reservation.units) {
           throw new QuotaLedgerError("reserved bucket-window counter missing or inconsistent");
         }
+        if (this.requirePinnedScope && rec.project_id !== "UNATTRIBUTED_LEGACY") {
+          const projectCounter = sql.exec(
+            "SELECT * FROM quota_project_bucket_counters WHERE project_id=? AND bucket_id=? AND provider_window_id=?",
+            rec.project_id,bucketId,reservation.providerWindowId
+          ).toArray()[0];
+          if (!projectCounter || projectCounter.reserved_units < reservation.units) {
+            throw new QuotaLedgerError("project reserved counter missing or inconsistent during uncertainty transition");
+          }
+        }
       }
       for (const [bucketId, reservation] of Object.entries(reserved)) {
         sql.exec(`UPDATE quota_bucket_counters SET
           reserved_units=reserved_units-?,uncertain_units=uncertain_units+?
           WHERE bucket_id=? AND provider_window_id=?`,
           reservation.units,reservation.units,bucketId,reservation.providerWindowId);
+        if (this.requirePinnedScope && rec.project_id !== "UNATTRIBUTED_LEGACY") {
+          adjustProjectBucketCounter(sql, {
+            projectId:rec.project_id,bucketId,providerWindowId:reservation.providerWindowId,
+            reservedDelta:-reservation.units,uncertainDelta:reservation.units
+          });
+        }
       }
       sql.exec("UPDATE quota_reservations SET status='UNCERTAIN_BUDGET_RETAINED' WHERE reservation_id=?",
         input.reservationId);
@@ -989,6 +1157,12 @@ export class QuotaLedgerDO extends DurableObject {
           uncertain_units=uncertain_units-?,committed_units=committed_units+?
           WHERE bucket_id=? AND provider_window_id=?`,
           reservation.units,reservation.units,bucketId,reservation.providerWindowId);
+        if (this.requirePinnedScope && row.project_id !== "UNATTRIBUTED_LEGACY") {
+          adjustProjectBucketCounter(sql, {
+            projectId:row.project_id,bucketId,providerWindowId:reservation.providerWindowId,
+            uncertainDelta:-reservation.units,committedDelta:reservation.units,nowEpoch:now
+          });
+        }
         const evidence = {
           chargedUpperBoundUnits:reservation.units,
           observationId:observation.observation_id,
@@ -1261,6 +1435,9 @@ export class QuotaLedgerDO extends DurableObject {
       identity: sql.exec("SELECT * FROM quota_meta WHERE singleton=1").toArray()[0] ?? null,
       buckets: sql.exec("SELECT * FROM quota_bucket_counters ORDER BY bucket_id,provider_window_id").toArray(),
       reservations,
+      projectBucketCounters: projectId
+        ? sql.exec("SELECT * FROM quota_project_bucket_counters WHERE project_id=? ORDER BY provider_window_id,bucket_id",projectId).toArray()
+        : sql.exec("SELECT * FROM quota_project_bucket_counters ORDER BY project_id,provider_window_id,bucket_id").toArray(),
       telemetryCurrent: sql.exec("SELECT * FROM quota_telemetry_current ORDER BY bucket_id").toArray(),
       telemetryObservations: sql.exec("SELECT * FROM quota_telemetry_observations ORDER BY observed_at_epoch").toArray(),
       providerResponseJournal: sql.exec("SELECT * FROM quota_provider_response_journal ORDER BY recorded_at_epoch").toArray(),

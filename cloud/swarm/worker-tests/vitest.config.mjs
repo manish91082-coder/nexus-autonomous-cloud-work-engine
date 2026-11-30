@@ -13,6 +13,10 @@ const dispatcherIngressSecret = "dispatcher-ingress-test-secret-0123456789abcdef
 const platformDispatcherSecret = "platform-dispatcher-test-secret-0123456789abcdef";
 const phase59_56ProjectASecret = "p59-56-project-a-test-secret-0123456789abcdef";
 const phase59_56ProjectBSecret = "p59-56-project-b-test-secret-0123456789abcdef";
+const p10crCapTestSecret = "p10cr-cap-test-secret-0123456789abcdef";
+const syntheticProjectBSecret = "synthetic-project-b-secret-0123456789abcdef";
+const syntheticProjectCSecret = "synthetic-project-c-secret-0123456789abcdef";
+const syntheticConcurrentSecret = "synthetic-concurrent-secret-0123456789abcdef";
 const sharedQuotaNamespace = {
   className: "LegacyQuotaLedgerDO",
   scriptName: "p10cr-quota-ledger-host",
@@ -170,7 +174,11 @@ export default defineConfig({
               NEXUS_QUOTA_LEDGER_WINDOW_ID: "github-rate-limit-ledger",
               NEXUS_QUOTA_CALLER_KEYS: JSON.stringify({
                 primary: primaryTestSecret,
-                secondary: pinnedSecondaryTestSecret
+                secondary: pinnedSecondaryTestSecret,
+                "p10cr-cap-test": p10crCapTestSecret,
+                "synthetic-project-b": syntheticProjectBSecret,
+                "synthetic-project-c": syntheticProjectCSecret,
+                "synthetic-concurrent": syntheticConcurrentSecret
               }),
               NEXUS_QUOTA_CALLER_POLICIES: JSON.stringify({
                 primary: {
@@ -186,15 +194,53 @@ export default defineConfig({
                   projectId: "P10CR",
                   repositories: ["fixture-a/repo","fixture-b/repo"],
                   taskIds: ["P59-003"]
+                },
+                "p10cr-cap-test": {
+                  actions: ["reserve","settle","snapshot"],
+                  installationScope: "github-app-installation:p10cr-test",
+                  projectId: "P10CR-CAP-TEST",
+                  repositories: ["fixture-e/repo"],
+                  taskIds: ["P59-003"]
+                },
+                "synthetic-project-b": {
+                  actions: ["reserve","markUncertain","snapshot"],
+                  installationScope: "github-app-installation:p10cr-test",
+                  projectId: "SYNTHETIC-READONLY",
+                  repositories: ["fixture-c/repo"],
+                  taskIds: ["TEST-ONLY"]
+                },
+                "synthetic-project-c": {
+                  actions: ["reserve"],
+                  installationScope: "github-app-installation:p10cr-test",
+                  projectId: "SYNTHETIC-OVERFLOW",
+                  repositories: ["fixture-d/repo"],
+                  taskIds: ["TEST-ONLY"]
+                },
+                "synthetic-concurrent": {
+                  actions: ["reserve","snapshot"],
+                  installationScope: "github-app-installation:p10cr-test",
+                  projectId: "SYNTHETIC-CONCURRENT",
+                  repositories: ["fixture-f/repo"],
+                  taskIds: ["TEST-ONLY"]
                 }
               }),
               NEXUS_QUOTA_BUCKET_POLICIES: JSON.stringify({
-                core: {safetyReserveUnits:5,recoveryReserveUnits:5,maxTelemetryAgeSeconds:300},
-                search: {safetyReserveUnits:5,recoveryReserveUnits:5,maxTelemetryAgeSeconds:300}
+                core: {safetyReserveUnits:5,recoveryReserveUnits:5,globalProtectedReserveUnits:10,maxTelemetryAgeSeconds:300},
+                search: {safetyReserveUnits:5,recoveryReserveUnits:5,globalProtectedReserveUnits:10,maxTelemetryAgeSeconds:300}
+              }),
+              NEXUS_QUOTA_PROJECT_POLICIES: JSON.stringify({
+                P10CR: {maxUnitsByBucket:{core:1000,search:1000}},
+                "P10CR-CAP-TEST": {maxUnitsByBucket:{core:12}},
+                "SYNTHETIC-READONLY": {maxUnitsByBucket:{core:10}},
+                "SYNTHETIC-OVERFLOW": {maxUnitsByBucket:{core:100}},
+                "SYNTHETIC-CONCURRENT": {maxUnitsByBucket:{search:3}}
               }),
               NEXUS_QUOTA_OPERATION_COSTS: JSON.stringify({
                 core10:{core:10},
-                search10:{search:10}
+                core3:{core:3},
+                core1:{core:1},
+                search10:{search:10},
+                search1:{search:1}
               })
             },
             durableObjects: {
