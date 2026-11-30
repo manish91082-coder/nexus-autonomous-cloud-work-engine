@@ -2,6 +2,7 @@ import { cloudflareTest } from "@cloudflare/vitest-plugin";
 import { defineConfig } from "vitest/config";
 
 const primaryTestSecret = "primary-test-secret-0123456789abcdef";
+const pinnedSecondaryTestSecret = "pinned-secondary-test-secret-0123456789abcdef";
 const secondaryTestSecret = "secondary-test-secret-0123456789abcdef";
 const shadowWorkerTestSecret = "shadow-worker-test-secret-0123456789abcdef";
 const shadowWorkerSecondaryTestSecret = "shadow-secondary-test-secret-0123456789abcdef";
@@ -57,6 +58,7 @@ export default defineConfig({
         },
         serviceBindings: {
           SECOND_CALLER: "p10cr-secondary-caller",
+          PINNED_SECONDARY_CALLER: "p10cr-pinned-secondary-caller",
           SHADOW_WORKER: "p10cr-read-only-shadow-worker",
           SECOND_SHADOW_WORKER: "p10cr-read-only-shadow-worker-secondary",
           PHASE_59_44_SHADOW_WORKER: "p10cr-read-only-shadow-worker-phase-59-44",
@@ -166,10 +168,20 @@ export default defineConfig({
               NEXUS_QUOTA_STORE_ENABLED: "true",
               NEXUS_QUOTA_INSTALLATION_SCOPE: "github-app-installation:p10cr-test",
               NEXUS_QUOTA_LEDGER_WINDOW_ID: "github-rate-limit-ledger",
-              NEXUS_QUOTA_CALLER_KEYS: JSON.stringify({ primary: primaryTestSecret }),
+              NEXUS_QUOTA_CALLER_KEYS: JSON.stringify({
+                primary: primaryTestSecret,
+                secondary: pinnedSecondaryTestSecret
+              }),
               NEXUS_QUOTA_CALLER_POLICIES: JSON.stringify({
                 primary: {
                   actions: ["reserve","settle","markUncertain","expireReservations","renewReservation","reconcileUncertain","snapshot","recordTelemetry","recordSecondaryLimit"],
+                  installationScope: "github-app-installation:p10cr-test",
+                  projectId: "P10CR",
+                  repositories: ["fixture-a/repo","fixture-b/repo"],
+                  taskIds: ["P59-003"]
+                },
+                secondary: {
+                  actions: ["reserve","settle","markUncertain","renewReservation","snapshot"],
                   installationScope: "github-app-installation:p10cr-test",
                   projectId: "P10CR",
                   repositories: ["fixture-a/repo","fixture-b/repo"],
@@ -180,6 +192,20 @@ export default defineConfig({
                 core: {safetyReserveUnits:5,recoveryReserveUnits:5,maxTelemetryAgeSeconds:300}
               }),
               NEXUS_QUOTA_OPERATION_COSTS: JSON.stringify({core10:{core:10}})
+            },
+            durableObjects: {
+              PINNED_QUOTA_LEDGER: pinnedQuotaNamespace
+            }
+          },
+          {
+            name: "p10cr-pinned-secondary-caller",
+            modules: [
+              { type: "ESModule", path: "./second-caller.mjs" },
+              { type: "ESModule", path: "./quota-auth-test-helper.mjs" }
+            ],
+            bindings: {
+              NEXUS_QUOTA_CALLER_ID: "secondary",
+              NEXUS_QUOTA_CALLER_SECRET: pinnedSecondaryTestSecret
             },
             durableObjects: {
               PINNED_QUOTA_LEDGER: pinnedQuotaNamespace
