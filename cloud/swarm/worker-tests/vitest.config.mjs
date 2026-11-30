@@ -180,6 +180,9 @@ export default defineConfig({
                 core: {safetyReserveUnits:5,recoveryReserveUnits:5,maxTelemetryAgeSeconds:300}
               }),
               NEXUS_QUOTA_OPERATION_COSTS: JSON.stringify({core10:{core:10}})
+            },
+            durableObjects: {
+              PINNED_QUOTA_LEDGER: pinnedQuotaNamespace
             }
           },
           {
