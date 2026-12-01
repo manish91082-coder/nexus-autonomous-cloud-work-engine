@@ -12,6 +12,7 @@ import {
 import { reconcileGitHubQuotaTelemetry } from "./github-quota-telemetry.mjs";
 import { getGitHubOperationDefinition } from "./github-operation-registry.mjs";
 import { secondaryBackoffSeconds } from "./github-secondary-rate-limit.mjs";
+import { verifyGitHubOidcRunToken, sha256Hex } from "./github-oidc-attestation.mjs";
 export { QuotaLedgerError, QuotaLedgerExhausted, validateQuotaRequest, requireQuotaStoreEnabled };
 
 const encoder = new TextEncoder();
@@ -108,7 +109,13 @@ export class QuotaLedgerDO extends DurableObject {
       project_id TEXT NOT NULL DEFAULT 'UNATTRIBUTED_LEGACY',
       repository TEXT NOT NULL DEFAULT '',
       workflow_run_id TEXT NOT NULL DEFAULT '',
-      task_id TEXT NOT NULL DEFAULT ''
+      task_id TEXT NOT NULL DEFAULT '',
+      workflow_run_attempt TEXT NOT NULL DEFAULT '',
+      workflow_sha TEXT NOT NULL DEFAULT '',
+      workflow_ref TEXT NOT NULL DEFAULT '',
+      attestation_jti_hash TEXT NOT NULL DEFAULT '',
+      attestation_issued_at_epoch INTEGER NOT NULL DEFAULT 0,
+      attestation_expires_at_epoch INTEGER NOT NULL DEFAULT 0
     )`);
     const reservationColumns = sql.exec("PRAGMA table_info(quota_reservations)").toArray();
     if (!reservationColumns.some(column => column.name === "request_fingerprint")) {
@@ -137,6 +144,12 @@ export class QuotaLedgerDO extends DurableObject {
     if (!reservationColumns.some(column => column.name === "repository")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN repository TEXT NOT NULL DEFAULT ''");
     if (!reservationColumns.some(column => column.name === "workflow_run_id")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN workflow_run_id TEXT NOT NULL DEFAULT ''");
     if (!reservationColumns.some(column => column.name === "task_id")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN task_id TEXT NOT NULL DEFAULT ''");
+    if (!reservationColumns.some(column => column.name === "workflow_run_attempt")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN workflow_run_attempt TEXT NOT NULL DEFAULT ''");
+    if (!reservationColumns.some(column => column.name === "workflow_sha")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN workflow_sha TEXT NOT NULL DEFAULT ''");
+    if (!reservationColumns.some(column => column.name === "workflow_ref")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN workflow_ref TEXT NOT NULL DEFAULT ''");
+    if (!reservationColumns.some(column => column.name === "attestation_jti_hash")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN attestation_jti_hash TEXT NOT NULL DEFAULT ''");
+    if (!reservationColumns.some(column => column.name === "attestation_issued_at_epoch")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN attestation_issued_at_epoch INTEGER NOT NULL DEFAULT 0");
+    if (!reservationColumns.some(column => column.name === "attestation_expires_at_epoch")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN attestation_expires_at_epoch INTEGER NOT NULL DEFAULT 0");
     sql.exec("CREATE INDEX IF NOT EXISTS quota_reservations_project_status ON quota_reservations(project_id,status,created_at_epoch)");
     const bucketColumns = sql.exec("PRAGMA table_info(quota_bucket_counters)").toArray();
     if (!bucketColumns.some(column => column.name === "global_protected_reserve_units")) {
@@ -157,6 +170,18 @@ export class QuotaLedgerDO extends DurableObject {
       version TEXT PRIMARY KEY,
       applied_at_epoch INTEGER NOT NULL
     )`);
+    sql.exec(\`CREATE TABLE IF NOT EXISTS quota_project_counter_expiry_audit (
+      audit_id TEXT PRIMARY KEY,
+      project_id TEXT NOT NULL,
+      bucket_id TEXT NOT NULL,
+      provider_window_id TEXT NOT NULL,
+      reserved_units INTEGER NOT NULL,
+      committed_units INTEGER NOT NULL,
+      uncertain_units INTEGER NOT NULL,
+      reset_at_epoch INTEGER NOT NULL,
+      expired_at_epoch INTEGER NOT NULL,
+      reason TEXT NOT NULL
+    )\`);
     const projectCounterMigration = sql.exec(
       "SELECT version FROM quota_project_counter_migrations WHERE version='v1'"
     ).toArray()[0];
@@ -188,6 +213,13 @@ export class QuotaLedgerDO extends DurableObject {
           }
         }
         sql.exec("INSERT INTO quota_project_counter_migrations(version,applied_at_epoch) VALUES('v1',?)", now);
+      });
+    }
+    const projectCounterMigrationV2 = sql.exec("SELECT version FROM quota_project_counter_migrations WHERE version='v2'").toArray()[0];
+    if (!projectCounterMigrationV2) {
+      this.ctx.storage.transactionSync(() => {
+        sql.exec("CREATE INDEX IF NOT EXISTS quota_project_counter_updated ON quota_project_bucket_counters(updated_at_epoch)");
+        sql.exec("INSERT OR IGNORE INTO quota_project_counter_migrations(version,applied_at_epoch) VALUES('v2',?)", Math.floor(Date.now()/1000));
       });
     }
     sql.exec(`CREATE TABLE IF NOT EXISTS quota_auth_nonces (
@@ -279,6 +311,14 @@ export class QuotaLedgerDO extends DurableObject {
 
   }
 
+  #nowEpoch(input = null) {
+    if (this.env?.NEXUS_QUOTA_TEST_MODE === "true"
+      && Number.isSafeInteger(input?.testNowEpoch) && input.testNowEpoch > 0) {
+      return input.testNowEpoch;
+    }
+    return Math.floor(Date.now() / 1000);
+  }
+
   async fetch(request) {
     if (request.method !== "POST") {
       return Response.json({ status: "REJECTED", error: "POST required" }, { status: 405 });
@@ -345,13 +385,25 @@ export class QuotaLedgerDO extends DurableObject {
       }
     }
 
+    let runAttestation = null;
+    if (this.requirePinnedScope && body.action === "reserve") {
+      const verified = await this.#verifyRunAttestation(input, callerPolicy);
+      if (!verified.ok) {
+        return Response.json({status:verified.status,reason:verified.reason}, {status:verified.httpStatus});
+      }
+      runAttestation = verified.attestation;
+    }
+
     try {
       this.#assertIdentity(input, body.action === "reserve" || body.action === "snapshot" || body.action === "recordTelemetry");
       let result;
       switch (body.action) {
-        case "reserve":
-          result = this.#reserve(input, auth.callerId, this.requirePinnedScope ? callerPolicy : null);
+        case "reserve": {
+          const reserveInput = {...input};
+          delete reserveInput.runAttestationToken;
+          result = this.#reserve(reserveInput, auth.callerId, this.requirePinnedScope ? callerPolicy : null, runAttestation);
           break;
+        }
         case "settle":
           result = this.#settle(input, auth.callerId);
           break;
@@ -462,6 +514,58 @@ export class QuotaLedgerDO extends DurableObject {
       return { ok: false, status: 503, reason: "AUTH_NONCE_STORE_UNAVAILABLE" };
     }
     return { ok: true, callerId };
+  }
+
+  async #verifyRunAttestation(input, callerPolicy) {
+    const token = input?.runAttestationToken;
+    if (typeof token !== "string" || token.length < 100) {
+      return {ok:false,status:"WAITING_FOR_OWNER_CONFIGURATION",httpStatus:503,reason:"GITHUB_OIDC_RUN_TOKEN_REQUIRED"};
+    }
+    const testMode = this.env?.NEXUS_QUOTA_OIDC_TEST_MODE === "true";
+    let repositoryIdentity = callerPolicy?.repositoryIdentities?.[input.repository] ?? null;
+    if (!repositoryIdentity && testMode) {
+      try {
+        const identities = JSON.parse(this.env?.NEXUS_QUOTA_OIDC_TEST_REPOSITORY_IDENTITIES || "{}");
+        repositoryIdentity = identities?.[input.repository] ?? null;
+      } catch {
+        return {ok:false,status:"WAITING_FOR_OWNER_CONFIGURATION",httpStatus:503,reason:"OIDC_TEST_REPOSITORY_IDENTITIES_INVALID"};
+      }
+    }
+    const audience = this.env?.NEXUS_QUOTA_OIDC_AUDIENCE;
+    const workflowPath = this.env?.NEXUS_QUOTA_OIDC_WORKFLOW_PATH;
+    const ref = this.env?.NEXUS_QUOTA_OIDC_EXPECTED_REF;
+    const workflowRef = callerPolicy?.workflowRef
+      || (testMode && typeof workflowPath === "string" && typeof ref === "string"
+        ? input.repository + "/" + workflowPath + "@" + ref : null);
+    if (!repositoryIdentity || typeof repositoryIdentity.repositoryId !== "string"
+      || typeof repositoryIdentity.owner !== "string" || typeof repositoryIdentity.ownerId !== "string"
+      || typeof workflowRef !== "string" || typeof audience !== "string"
+      || typeof workflowPath !== "string" || typeof ref !== "string") {
+      return {ok:false,status:"WAITING_FOR_OWNER_CONFIGURATION",httpStatus:503,reason:"OIDC_REPOSITORY_AND_WORKFLOW_IDENTITY_NOT_PINNED"};
+    }
+    const verified = await verifyGitHubOidcRunToken(token, {
+      audience, repository:input.repository,
+      repositoryId:repositoryIdentity.repositoryId,
+      owner:repositoryIdentity.owner, ownerId:repositoryIdentity.ownerId,
+      workflowRef, workflowPath, ref
+    }, {env:this.env});
+    if (!verified.ok) return verified;
+    if (verified.claims.run_id !== input.workflowRunId) {
+      return {ok:false,status:"REJECTED",httpStatus:403,reason:"OIDC_RUN_ID_MISMATCH"};
+    }
+    if (!Array.isArray(callerPolicy?.taskIds) || !callerPolicy.taskIds.includes(input.taskId)) {
+      return {ok:false,status:"REJECTED",httpStatus:403,reason:"OIDC_TASK_POLICY_MISMATCH"};
+    }
+    return {ok:true,attestation:{
+      runId:verified.claims.run_id,
+      runAttempt:verified.claims.run_attempt,
+      repository:verified.claims.repository,
+      sha:verified.claims.sha,
+      workflowRef:verified.claims.workflow_ref,
+      issuedAtEpoch:verified.claims.iat,
+      expiresAtEpoch:verified.claims.exp,
+      jtiHash:await sha256Hex(verified.claims.jti)
+    }};
   }
 
   #assertIdentity(input, allowUninitialized) {
