@@ -12,19 +12,21 @@ function toBase64(bytes) {
 }
 
 export async function createTestOidcToken(env,overrides={}) {
- const repository=overrides.repository||"fixture-a/repo";
+ const {signingRepository,...claimOverrides}=overrides;
+ const repository=claimOverrides.repository||"fixture-a/repo";
+ const policyRepository=signingRepository||repository;
  const repos=JSON.parse(env.NEXUS_GITHUB_OIDC_REPOSITORIES_JSON||"{}");
- const policy=repos[repository]; if(!policy)throw new TypeError("test repository not registered");
- const ref=overrides.ref||"refs/heads/master";
- const sha=overrides.sha||"a".repeat(40);
- const workflowRef=overrides.workflow_ref||repository+"/.github/workflows/mission-autonomous-worker.yml@"+ref;
+ const policy=repos[policyRepository]; if(!policy)throw new TypeError("test signing repository not registered");
+ const ref=claimOverrides.ref||"refs/heads/master";
+ const sha=claimOverrides.sha||"a".repeat(40);
+ const workflowRef=claimOverrides.workflow_ref||repository+"/.github/workflows/mission-autonomous-worker.yml@"+ref;
  const now=Math.floor(Date.now()/1000);
  const claims={iss:"https://token.actions.githubusercontent.com",aud:env.NEXUS_GITHUB_OIDC_AUDIENCE,
   sub:"repo:"+repository+":ref:"+ref,repository,repository_id:String(policy.repositoryId),
   repository_owner:policy.owner,repository_owner_id:String(policy.ownerId),workflow_ref:workflowRef,job_workflow_ref:workflowRef,
-  ref,ref_type:"branch",event_name:"schedule",run_id:overrides.run_id||"9001",run_attempt:overrides.run_attempt||"1",
-  sha,workflow_sha:sha,iat:now-2,nbf:now-2,exp:now+300,jti:"test-jti-"+crypto.randomUUID()};
- Object.assign(claims,overrides);
+  ref,ref_type:"branch",event_name:"schedule",run_id:claimOverrides.run_id||"9001",run_attempt:claimOverrides.run_attempt||"1",
+  sha,workflow_sha:claimOverrides.workflow_sha||sha,iat:now-2,nbf:now-2,exp:now+300,jti:"test-jti-"+crypto.randomUUID()};
+ Object.assign(claims,claimOverrides);
  const encode=value=>{const bytes=new TextEncoder().encode(JSON.stringify(value));let binary="";
   for(const byte of bytes)binary+=String.fromCharCode(byte);
   return btoa(binary).replace(/=/g,"").replaceAll("+","-").replaceAll("/","_");};
