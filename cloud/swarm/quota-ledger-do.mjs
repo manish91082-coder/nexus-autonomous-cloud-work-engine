@@ -359,6 +359,8 @@ export class QuotaLedgerDO extends DurableObject {
       const boundActions=["settle","markUncertain","renewReservation","recordSecondaryLimit","reconcileUncertain","recordTelemetry"];
       if(boundActions.includes(body.action)&&input.reservationId){
         const row=this.ctx.storage.sql.exec("SELECT * FROM quota_reservations WHERE reservation_id=?",input.reservationId).toArray()[0];
+        // Bind every reservation mutation to the exact repository run and approved workflow definition.
+        // workflow_sha prevents a same-branch workflow replacement from settling an older reservation.
         const sameRun=row&&row.caller_id===auth.callerId&&row.project_id===callerPolicy.projectId
           &&row.repository===claims.repository&&row.workflow_run_id===claims.runId
           &&row.workflow_run_attempt===claims.runAttempt&&row.commit_sha===claims.sha
