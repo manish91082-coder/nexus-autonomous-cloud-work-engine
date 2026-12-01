@@ -11,7 +11,8 @@ function claimsFor(input,overrides={}) {
  const repository=overrides.repository||input.repository||"fixture-a/repo";
  const ref=overrides.ref||input.ref||"refs/heads/master";
  return {repository,run_id:overrides.run_id||(/^\d+$/.test(input.workflowRunId||"")?input.workflowRunId:"9001"),
-  run_attempt:overrides.run_attempt||input.workflowRunAttempt||"1",sha:overrides.sha||input.commitSha||"a".repeat(40),ref,
+  run_attempt:overrides.run_attempt||input.workflowRunAttempt||"1",sha:overrides.sha||input.commitSha||"a".repeat(40),
+  workflow_sha:overrides.workflow_sha||input.workflowSha||input.commitSha||"a".repeat(40),ref,
   workflow_ref:overrides.workflow_ref||input.workflowRef||repository+"/.github/workflows/mission-autonomous-worker.yml@"+ref,...overrides};
 }
 async function call(target,action,input,options={}) {
@@ -21,7 +22,7 @@ async function call(target,action,input,options={}) {
 }
 const base=(id,repo="fixture-a/repo",overrides={})=>({provider:"github",credentialScope:SCOPE,windowId:WINDOW,
  controlPlaneProvider:"cloudflare",reservationId:"p59-78-"+id,workerId:"worker-"+id,operation:"core10",
- projectId:"P10CR",repository:repo,workflowRunId:"9001",workflowRunAttempt:"1",commitSha:"a".repeat(40),
+ projectId:"P10CR",repository:repo,workflowRunId:"9001",workflowRunAttempt:"1",commitSha:"a".repeat(40),workflowSha:"a".repeat(40),
  ref:"refs/heads/master",workflowRef:repo+"/.github/workflows/mission-autonomous-worker.yml@refs/heads/master",
  taskId:"P59-003",...overrides});
 describe("P59-003 Phase59.78A OIDC-attested pinned installation scope and attribution",()=>{
@@ -188,7 +189,7 @@ describe("P59-003 Phase59.78A OIDC-attested pinned installation scope and attrib
   expect(wrongRepo.status).toBe(403);expect(wrongRepo.body.reason).toBe("OIDC_REPOSITORY_IDENTITY_MISMATCH");
   const wrongWorkflow=await call(stub,"reserve",base("oidc-workflow"),{oidcClaims:{workflow_ref:"fixture-a/repo/.github/workflows/unapproved.yml@refs/heads/master"}});
   expect(wrongWorkflow.status).toBe(403);expect(wrongWorkflow.body.reason).toBe("OIDC_WORKFLOW_NOT_ALLOWLISTED");
-  const wrongWorkflowSha=await call(stub,"reserve",base("oidc-workflow-sha"),{oidcClaims:{workflow_sha:"b".repeat(40)}});
+  const wrongWorkflowSha=await call(stub,"reserve",base("oidc-workflow-sha"),{oidcClaims:{workflow_sha:"c".repeat(40)}});
   expect(wrongWorkflowSha.status).toBe(403);expect(wrongWorkflowSha.body.reason).toBe("OIDC_WORKFLOW_SHA_NOT_ALLOWLISTED");
   const wrongRef=await call(stub,"reserve",base("oidc-ref"),{oidcClaims:{ref:"refs/heads/feature"}});
   expect(wrongRef.status).toBe(403);expect(wrongRef.body.reason).toBe("OIDC_REF_NOT_ALLOWLISTED");
@@ -207,6 +208,8 @@ describe("P59-003 Phase59.78A OIDC-attested pinned installation scope and attrib
   expect(wrongAttempt.status).toBe(403);expect(wrongAttempt.body.reason).toBe("RESERVATION_ATTESTATION_MISMATCH");
   const wrongSha=await call(stub,"settle",{...input,actualByBucket:{core:10}},{oidcClaims:{sha:"c".repeat(40)}});
   expect(wrongSha.status).toBe(403);expect(wrongSha.body.reason).toBe("RESERVATION_ATTESTATION_MISMATCH");
+  const wrongWorkflowSha=await call(stub,"settle",{...input,actualByBucket:{core:10}},{oidcClaims:{workflow_sha:"b".repeat(40)}});
+  expect(wrongWorkflowSha.status).toBe(403);expect(wrongWorkflowSha.body.reason).toBe("RESERVATION_ATTESTATION_MISMATCH");
   const settled=await call(stub,"settle",{...input,actualByBucket:{core:10}});
   expect(settled.body.status).toBe("SETTLED");
  });
