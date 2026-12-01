@@ -311,4 +311,30 @@ describe("P59-003 Phase59.76 pinned installation scope and attribution",()=>{
   });
 
 
+
+  it("never expires unresolved uncertain quota even after the retention horizon",async()=>{
+    const now=Math.floor(Date.now()/1000);
+    const oldNow=now-31*86400;
+    const reset=oldNow+3600;
+    const telemetry=parseGitHubRateLimitHeaders({headers:{
+      "x-ratelimit-limit":"100","x-ratelimit-remaining":"40","x-ratelimit-used":"60",
+      "x-ratelimit-reset":String(reset),"x-ratelimit-resource":"search"
+    },credentialScope:SCOPE,observedAtEpoch:oldNow,endpoint:"GET /search/repositories",method:"GET",status:200});
+    await call(stub,"recordTelemetry",{provider:"github",credentialScope:SCOPE,windowId:WINDOW,telemetry,testNowEpoch:oldNow});
+    const reservation=base("old-expired-uncertain","fixture-a/repo",{
+      workflowRunId:"9751",operation:"search1",testNowEpoch:oldNow
+    });
+    expect((await call(stub,"reserve",reservation)).body.status).toBe("RESERVED");
+    const sweep=await call(stub,"expireReservations",{
+      provider:"github",credentialScope:SCOPE,windowId:WINDOW,
+      testNowEpoch:oldNow+3600+31*86400
+    });
+    expect(sweep.body.expiredCount).toBeGreaterThanOrEqual(1);
+    const snapshot=await call(stub,"snapshot",{provider:"github",credentialScope:SCOPE,windowId:WINDOW});
+    const counter=snapshot.body.projectBucketCounters.find(x=>x.project_id==="P10CR" && x.bucket_id==="search" && x.provider_window_id===telemetry.window_id);
+    expect(counter).toMatchObject({reserved_units:0,uncertain_units:1});
+    expect(snapshot.body.projectCounterExpiryAudit.some(x=>x.project_id==="P10CR" && x.bucket_id==="search" && x.provider_window_id===telemetry.window_id)).toBe(false);
+  });
+
+
 });
