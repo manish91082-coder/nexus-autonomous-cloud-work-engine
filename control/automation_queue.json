@@ -15,8 +15,8 @@
     "mission_authority": "MASTER_PLAN_10CR_AUTONOMOUS_REVENUE_ECOSYSTEM_V5.md",
     "current_task": "P59-003",
     "portfolio_ranking_file": "PORTFOLIO_REVENUE_SOURCE_RANKING_V5.md",
-    "last_reconciled_from_mission_state": "2026-11-30 Phase59.77 candidate checkpoint; master HEAD 8856bf908f93e265cefd5c739f7f46b3dd995b3c remains unchanged.",
-    "reconciliation_note": "Master Worker #645 (run 46348778855) succeeded on exact master HEAD, selected P59-003, returned WAITING_FOR_OWNER_CONFIGURATION and made zero inference requests. Master Guard #447 (run 46254840018) passed 111 checks. Phase59.77 code head 8a4937fd0a30556493416e56b921245c17c7cae1 passed exact-head push run #46353955748 and PR run #46353960730. Tests: 32 offline host, 125 Python, 88 Workers/workerd across 5 files, 1 cross-run, YAML 5/5, lockfile 165 packages. Project fair-share caps and protected global reserve are atomically enforced in the synthetic pinned Workerd ledger. Production remains disabled: P10CR production client still uses legacy QUOTA_LEDGER; no real App installation identity or OIDC run attestation; master branch protection is absent; sequential PR stack and owner approval remain pending; PR #51 runtime still lacks fresh PASS; physical multi-host and 7/30-day soak not started. Three superseded fair-share test-fixture failures were corrected; final exact-head push and PR runs both passed.",
+    "last_reconciled_from_mission_state": "2026-12-01 Phase59.78A candidate checkpoint; master HEAD 8856bf908f93e265cefd5c739f7f46b3dd995b3c unchanged. Master Worker #652 (46439783825) selected P59-003, WAITING_FOR_OWNER_CONFIGURATION, zero inference; Guard #456 (46417252586) passed 111 checks. PR #64 exact-head #645 (46576234562) passed at d1f6b5337ed8e8838277bfbfbf0399cc5d8f82d5: 91 Workers, 1 cross-run, 32 offline host, 125 Python, YAML 5/5. Server-side OIDC verifier and workflow_sha reservation fencing pass synthetic Workerd tests; production client remains on legacy QUOTA_LEDGER.",
+    "reconciliation_note": "2026-12-01 Phase59.78A candidate checkpoint; master HEAD 8856bf908f93e265cefd5c739f7f46b3dd995b3c unchanged. Master Worker #652 (46439783825) selected P59-003, WAITING_FOR_OWNER_CONFIGURATION, zero inference; Guard #456 (46417252586) passed 111 checks. PR #64 exact-head #645 (46576234562) passed at d1f6b5337ed8e8838277bfbfbf0399cc5d8f82d5: 91 Workers, 1 cross-run, 32 offline host, 125 Python, YAML 5/5. Server-side OIDC verifier and workflow_sha reservation fencing pass synthetic Workerd tests; production client remains on legacy QUOTA_LEDGER. Production remains NO-GO: no real App installation, no owner-approved JWKS/workflow SHA configuration, no pinned client integration, no production id-token workflow, no branch protection verification, no physical multi-host tests, no 7/30-day soak.",
     "execution_override": {
       "date": "2026-11-30",
       "authority": "Latest explicit owner instruction for current mission sequencing",
@@ -4956,11 +4956,11 @@
     }
   ],
   "dead_letter": [],
-  "updated_at": "2026-11-30",
+  "updated_at": "2026-12-01",
   "current_task": "P59-003",
-  "last_updated": "2026-11-30",
+  "last_updated": "2026-12-01",
   "sequence_note": "Owner-directed swarm-first sequence remains authoritative: P59-003 is the sole active P0; P59-001 remains PAUSED; P59-002 remains BLOCKED. Phase59.76 verified installation-scope pinning and attribution in Workerd only. No revenue-source ranking, product discovery, unrelated asset work or other project execution until all P59-003 acceptance gates pass.",
-  "last_reconciled_from_mission_state": "2026-11-25: Phase59.71 reconciled against master HEAD 8856bf908f93e265cefd5c739f7f46b3dd995b3c and candidate code head 686c4926db7bda702ba56713cd6c82b0211cb590. Master Worker #612 selected P59-003 with inference disabled; Guard #424 passed 111/111. Candidate Phase59.71 CI #45325920285 passed publisher recovery/race tests 57/57 and full Workers runtime 83/83. PR #57 draft/unmerged, child of PR #56.",
+  "last_reconciled_from_mission_state": "2026-12-01 Phase59.78A candidate checkpoint; master HEAD 8856bf908f93e265cefd5c739f7f46b3dd995b3c unchanged. Master Worker #652 (46439783825) selected P59-003, WAITING_FOR_OWNER_CONFIGURATION, zero inference; Guard #456 (46417252586) passed 111 checks. PR #64 exact-head #645 (46576234562) passed at d1f6b5337ed8e8838277bfbfbf0399cc5d8f82d5: 91 Workers, 1 cross-run, 32 offline host, 125 Python, YAML 5/5. Server-side OIDC verifier and workflow_sha reservation fencing pass synthetic Workerd tests; production client remains on legacy QUOTA_LEDGER.",
   "phase59_46": {
     "report": "research/PHASE_59_46_CONCURRENT_INSTALLATION_QUOTA_ARBITRATION_2026-11-16.md",
     "pr_number": 27,
@@ -6596,5 +6596,75 @@
       "checks": 111,
       "errors": 0
     }
+  },
+  "phase59_78A": {
+    "status": "CANDIDATE_CODE_AND_EXACT_HEAD_CI_PASS_PRODUCTION_NOT_INTEGRATED",
+    "report": "research/PHASE_59_78A_OIDC_ATTESTED_PINNED_QUOTA_CALLERS_2026-12-01.md",
+    "manifest": "governance/P59-003_PHASE59_78A_OIDC_ATTESTATION_MANIFEST_2026-12-01.json",
+    "branch": "phase59-78-oidc-attested-quota-client",
+    "pr_number": 64,
+    "pr_state": "OPEN_DRAFT_MERGEABLE_UNMERGED",
+    "parent_pr": 63,
+    "tested_code_head": "d1f6b5337ed8e8838277bfbfbf0399cc5d8f82d5",
+    "exact_head_ci": {
+      "run_number": 645,
+      "run_id": 46576234562,
+      "status": "SUCCESS",
+      "head_sha": "d1f6b5337ed8e8838277bfbfbf0399cc5d8f82d5",
+      "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46576234562"
+    },
+    "tests": {
+      "offline_host": "32/32",
+      "python": "125/125",
+      "workers_runtime": "91/91 across 5 files",
+      "phase59_63_cross_run": "1/1",
+      "workflow_yaml": "5/5",
+      "lockfile_packages": 165,
+      "enumerated_test_cases": 249
+    },
+    "implementation": {
+      "oidc_signature_verification": true,
+      "workflow_sha_allowlist": true,
+      "workflow_sha_persisted_and_fenced": true,
+      "oidc_token_hash_in_hmac": true,
+      "client_integrated": false,
+      "production_integrated": false
+    },
+    "superseded_failure_run_ids": [
+      46572864830,
+      46574139786,
+      46575368137,
+      46575540816,
+      46575984245,
+      46575991938
+    ],
+    "latest_master_worker_run": {
+      "run_number": 652,
+      "run_id": 46439783825,
+      "status": "SUCCESS",
+      "head_sha": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
+      "selected_task": "P59-003",
+      "ai_executor": "WAITING_FOR_OWNER_CONFIGURATION",
+      "inference_requests": 0
+    },
+    "latest_master_guard_run": {
+      "run_number": 456,
+      "run_id": 46417252586,
+      "status": "SUCCESS",
+      "head_sha": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
+      "checks": 111,
+      "errors": 0
+    },
+    "production_client_uses_pinned_binding": false,
+    "github_app_installation_verified": false,
+    "physical_multi_host": false,
+    "soak_7d": false,
+    "soak_30d": false,
+    "ai_inference_enabled": false,
+    "live_provider_calls": 0,
+    "publisher_tokens_minted": 0,
+    "authorized_spend_inr": 0,
+    "verified_pcne_inr": 0,
+    "next": "Phase59.78B: pinned client integration, GitHub-hosted OIDC token, no legacy fallback, cloud-only runner claim and exact attribution tests."
   }
 }
