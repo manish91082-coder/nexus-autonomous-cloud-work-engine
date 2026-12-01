@@ -225,6 +225,8 @@ describe("P59-003 Phase59.76 pinned installation scope and attribution",()=>{
     const row=snap.body.reservations.find(x=>x.reservation_id==="p59-76-oidc-persist");
     expect(row).toMatchObject({
       workflow_run_id:"9401",workflow_run_attempt:"1",
+      run_sha:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      workflow_sha:"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       workflow_ref:"fixture-a/repo/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"
     });
     expect(row.attestation_jti_hash).toMatch(/^[a-f0-9]{64}$/);
