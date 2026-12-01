@@ -8,10 +8,11 @@ const ns=env.PINNED_QUOTA_LEDGER;
 const stubFor=(scope=SCOPE,windowId=WINDOW)=>ns.get(ns.idFromName(quotaLedgerObjectName("github",scope,windowId)));
 const stub=stubFor();
 function claimsFor(input,overrides={}) {
- const repository=input.repository||"fixture-a/repo",ref=input.ref||"refs/heads/master";
- return {repository,run_id:/^\d+$/.test(input.workflowRunId||"")?input.workflowRunId:"9001",
-  run_attempt:input.workflowRunAttempt||"1",sha:input.commitSha||"a".repeat(40),ref,
-  workflow_ref:input.workflowRef||repository+"/.github/workflows/mission-autonomous-worker.yml@"+ref,...overrides};
+ const repository=overrides.repository||input.repository||"fixture-a/repo";
+ const ref=overrides.ref||input.ref||"refs/heads/master";
+ return {repository,run_id:overrides.run_id||(/^\d+$/.test(input.workflowRunId||"")?input.workflowRunId:"9001"),
+  run_attempt:overrides.run_attempt||input.workflowRunAttempt||"1",sha:overrides.sha||input.commitSha||"a".repeat(40),ref,
+  workflow_ref:overrides.workflow_ref||input.workflowRef||repository+"/.github/workflows/mission-autonomous-worker.yml@"+ref,...overrides};
 }
 async function call(target,action,input,options={}) {
  const oidcToken=options.noOidc?undefined:(options.oidcToken||await createTestOidcToken(env,{...claimsFor(input),...(options.oidcClaims||{})}));
@@ -23,7 +24,7 @@ const base=(id,repo="fixture-a/repo",overrides={})=>({provider:"github",credenti
  projectId:"P10CR",repository:repo,workflowRunId:"9001",workflowRunAttempt:"1",commitSha:"a".repeat(40),
  ref:"refs/heads/master",workflowRef:repo+"/.github/workflows/mission-autonomous-worker.yml@refs/heads/master",
  taskId:"P59-003",...overrides});
-describe("P59-003 Phase59.76 pinned installation scope and attribution",()=>{
+describe("P59-003 Phase59.78A OIDC-attested pinned installation scope and attribution",()=>{
  it("rejects alternate installation scope and ledger window",async()=>{
   const badScope=base("scope","fixture-a/repo",{credentialScope:"attacker-installation"});
   const a=await call(stubFor("attacker-installation"),"reserve",badScope);
@@ -38,7 +39,7 @@ describe("P59-003 Phase59.76 pinned installation scope and attribution",()=>{
   const p=await call(stub,"reserve",base("wrong-project","fixture-a/repo",{projectId:"ZCIRA"}));
   expect(p.status).toBe(403); expect(p.body.reason).toBe("QUOTA_ATTRIBUTION_NOT_AUTHORIZED");
   const r=await call(stub,"reserve",base("wrong-repo","unlisted/repo"));
-  expect(r.status).toBe(403); expect(r.body.reason).toBe("QUOTA_ATTRIBUTION_NOT_AUTHORIZED");
+  expect(r.status).toBe(403); expect(r.body.reason).toBe("OIDC_REPOSITORY_NOT_ALLOWLISTED");
   const t=await call(stub,"reserve",base("wrong-task","fixture-a/repo",{taskId:"P59-001"}));
   expect(t.status).toBe(403); expect(t.body.reason).toBe("QUOTA_ATTRIBUTION_NOT_AUTHORIZED");
   const run=await call(stub,"reserve",base("wrong-run","fixture-a/repo",{workflowRunId:"run-9001"}),{oidcClaims:{run_id:"9001"}});
@@ -78,7 +79,7 @@ describe("P59-003 Phase59.76 pinned installation scope and attribution",()=>{
   const replayResponse=await invokeSecondary();
   expect((await replayResponse.json()).status).toBe("DUPLICATE_RESERVATION");
   const snap=await call(stub,"snapshot",{provider:"github",credentialScope:SCOPE,windowId:WINDOW});
-  const ids=["p59-76-multi-primary","p59-76-multi-secondary"];
+  const ids=["p59-78-multi-primary","p59-78-multi-secondary"];
   const rows=snap.body.reservations.filter(x=>ids.includes(x.reservation_id));
   expect(rows).toHaveLength(2);
   expect(rows.map(x=>x.repository).sort()).toEqual(["fixture-a/repo","fixture-b/repo"]);
