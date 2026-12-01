@@ -2,7 +2,7 @@
   "schema_version": "2.5",
   "mission": "INR_10_CR_AUTONOMOUS_REVENUE",
   "status": "ACTIVE",
-  "phase": "PHASE_59_77_ATOMIC_PROJECT_FAIRSHARE_AND_PROTECTED_RESERVE",
+  "phase": "PHASE_59_78A_OIDC_ATTESTED_PINNED_QUOTA_CALLERS",
   "canonical_branch": "master",
   "master_plan": "MASTER_PLAN_10CR_AUTONOMOUS_REVENUE_ECOSYSTEM_V5.md",
   "continuity": "PROJECT_CONTINUITY.md",
@@ -11,7 +11,7 @@
   "active_build_limit": 1,
   "execution_mode": "SWARM_FOUNDATION_FIRST; P59-003_ONLY; CLOUD_ONLY; ZERO_SPEND_DEFAULT; AI_INFERENCE_DISABLED; OWNER_GATES_FAIL_CLOSED; NO_OTHER_PROJECT_EXECUTION",
   "last_verified_head": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
-  "current_focus": "Phase59.77 candidate code head 8a4937fd0a30556493416e56b921245c17c7cae1 implements atomic per-project/bucket counters and a protected installation-wide reserve in the pinned quota Durable Object. Exact-head push and PR runtime runs #46353955748 and #46353960730 both passed. This is Workerd/synthetic evidence only: production client still uses legacy QUOTA_LEDGER, GitHub OIDC run attestation and a real owner-approved App installation are absent, and physical multi-host plus 7/30-day soak remain unstarted. P59-003 remains sole active P0; P59-001 PAUSED; P59-002 BLOCKED. Master remains 8856bf908f93e265cefd5c739f7f46b3dd995b3c; spend and PCNE ₹0; AI inference disabled.",
+  "current_focus": "Phase59.78A tested code head d1f6b5337ed8e8838277bfbfbf0399cc5d8f82d5 adds server-side GitHub Actions OIDC verification, immutable workflow SHA allowlisting, token-digest binding in HMAC, and workflow_sha persistence/fencing in pinned quota reservations. Exact-head PR run #645 (46576234562) passed: 91 Workers, 1 cross-run, 32 offline host, 125 Python, YAML 5/5. Production client remains legacy QUOTA_LEDGER and is not integrated. Master HEAD 8856bf... unchanged; P59-003 sole active P0; P59-001 PAUSED; P59-002 BLOCKED; spend/inference/provider calls remain zero.",
   "owner_gates": [
     "account_creation_if_required",
     "KYC_if_required",
@@ -23,20 +23,20 @@
     "spend",
     "AI_provider_account_and_secret_setup"
   ],
-  "updated_at": "2026-11-30",
+  "updated_at": "2026-12-01",
   "latest_verified_workflow_run": {
     "name": "Mission Autonomous AI Worker (bounded, fail-closed)",
-    "run_number": 645,
-    "run_id": 46348778855,
+    "run_number": 652,
+    "run_id": 46439783825,
     "conclusion": "success",
     "head_sha": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
-    "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46348778855",
-    "completed_at": "2026-11-30T03:43:03Z",
+    "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46439783825",
     "trigger": "schedule",
-    "queue_poll": "POLL_OK",
-    "selected_task": "P59-003",
-    "ai_executor": "WAITING_FOR_OWNER_CONFIGURATION",
-    "inference_requests": 0
+    "checks": [
+      "POLL_OK selected P59-003",
+      "AI executor WAITING_FOR_OWNER_CONFIGURATION",
+      "zero inference requests"
+    ]
   },
   "verified_platform_credited_net_earnings_inr": 0,
   "verified_bank_settled_net_receipts_inr": 0,
@@ -60,20 +60,18 @@
   ],
   "last_exact_head_ci_status": {
     "status": "SUCCESS",
-    "run_id": 45324208218,
-    "head_sha": "70f876788e125ba7cc4a5032f571d2bd848da9d9",
-    "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/45324208218",
+    "run_id": 46576234562,
+    "run_number": 645,
+    "head_sha": "d1f6b5337ed8e8838277bfbfbf0399cc5d8f82d5",
+    "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46576234562",
     "tests": {
-      "host_client": "32/32",
-      "ai_task_guard": "20/20",
-      "publisher": "53/53",
-      "summary_schema": "22/22",
-      "artifact_provenance": "26/26",
-      "workers_runtime": "83/83",
-      "workerd_integration": "1/1",
+      "offline_host": "32/32",
+      "python": "125/125",
+      "workers_runtime": "91/91",
+      "cross_run": "1/1",
       "workflow_yaml": "5/5",
       "lockfile_packages": 165,
-      "final_steps": "15/15 SUCCESS"
+      "enumerated_cases": 249
     }
   },
   "phase46_control_commits": [
@@ -149,7 +147,7 @@
     "disposition": "Private frozen prototype; no submission; no latest-source game CI evidence"
   },
   "phase52_plan": "research/PHASE_52_CREATOR_IP_DISTRIBUTION_QUALIFICATION_PLAN_2026-11-13.md",
-  "next_focus": "Phase59.71: offline publisher ambiguous-write recovery and replay-race injection. Simulate lost acknowledgements after branch creation, Contents PUT and draft-PR creation; prove retry/readback reuses one deterministic branch/file/PR without duplicate writes. Physical six-independent-workflow-run proof remains owner-gated.",
+  "next_focus": "Phase59.78B pinned quota client integration with GitHub-hosted OIDC; no legacy fallback; no provider calls or inference.",
   "phase52_control_commits": [
     "584696dbcda999ab162a4031525eb28d40fff32d",
     "a13d9084d44a7e3da6c3a8c70905ecf1539cd8de",
@@ -953,28 +951,27 @@
   "latest_master_head": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
   "latest_control_plane_worker_run": {
     "name": "Mission Autonomous AI Worker (bounded, fail-closed)",
-    "run_number": 588,
-    "run_id": 45276398411,
+    "run_number": 652,
+    "run_id": 46439783825,
     "conclusion": "success",
     "head_sha": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
-    "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/45276398411",
-    "completed_at": "2026-11-23T22:06:30Z",
+    "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46439783825",
     "trigger": "schedule",
     "checks": [
       "POLL_OK selected P59-003",
       "AI executor WAITING_FOR_OWNER_CONFIGURATION",
-      "zero inference requests",
-      "no productive publisher action"
+      "zero inference requests"
     ]
   },
   "latest_control_plane_guard_run": {
     "name": "Mission Continuity Guard",
-    "run_number": 394,
-    "run_id": 45163468164,
+    "run_number": 456,
+    "run_id": 46417252586,
     "conclusion": "success",
     "head_sha": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
-    "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/45163468164",
-    "completed_at": "2026-11-23T11:15:05Z"
+    "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46417252586",
+    "checks": 111,
+    "errors": 0
   },
   "phase59_19_report": "research/PHASE_59_19_FEDERATION_QUOTA_ARBITER_PROTOTYPE_2026-11-15.md",
   "phase59_19_pr_number": 3,
@@ -4714,5 +4711,75 @@
     "pr_number": 63,
     "pr_state": "OPEN_DRAFT_MERGEABLE_UNMERGED",
     "next": "Phase59.78: production pinned-client adapter with no legacy fallback; cryptographic GitHub OIDC run attestation; project-counter expiry/recovery/migration tests; then owner-gated installation and independent-host plan."
+  },
+  "phase59_78A": {
+    "status": "CANDIDATE_CODE_AND_EXACT_HEAD_CI_PASS_PRODUCTION_NOT_INTEGRATED",
+    "report": "research/PHASE_59_78A_OIDC_ATTESTED_PINNED_QUOTA_CALLERS_2026-12-01.md",
+    "manifest": "governance/P59-003_PHASE59_78A_OIDC_ATTESTATION_MANIFEST_2026-12-01.json",
+    "branch": "phase59-78-oidc-attested-quota-client",
+    "pr_number": 64,
+    "pr_state": "OPEN_DRAFT_MERGEABLE_UNMERGED",
+    "parent_pr": 63,
+    "tested_code_head": "d1f6b5337ed8e8838277bfbfbf0399cc5d8f82d5",
+    "exact_head_ci": {
+      "run_number": 645,
+      "run_id": 46576234562,
+      "status": "SUCCESS",
+      "head_sha": "d1f6b5337ed8e8838277bfbfbf0399cc5d8f82d5",
+      "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46576234562"
+    },
+    "tests": {
+      "offline_host": "32/32",
+      "python": "125/125",
+      "workers_runtime": "91/91 across 5 files",
+      "phase59_63_cross_run": "1/1",
+      "workflow_yaml": "5/5",
+      "lockfile_packages": 165,
+      "enumerated_test_cases": 249
+    },
+    "implementation": {
+      "oidc_signature_verification": true,
+      "workflow_sha_allowlist": true,
+      "workflow_sha_persisted_and_fenced": true,
+      "oidc_token_hash_in_hmac": true,
+      "client_integrated": false,
+      "production_integrated": false
+    },
+    "superseded_failure_run_ids": [
+      46572864830,
+      46574139786,
+      46575368137,
+      46575540816,
+      46575984245,
+      46575991938
+    ],
+    "latest_master_worker_run": {
+      "run_number": 652,
+      "run_id": 46439783825,
+      "status": "SUCCESS",
+      "head_sha": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
+      "selected_task": "P59-003",
+      "ai_executor": "WAITING_FOR_OWNER_CONFIGURATION",
+      "inference_requests": 0
+    },
+    "latest_master_guard_run": {
+      "run_number": 456,
+      "run_id": 46417252586,
+      "status": "SUCCESS",
+      "head_sha": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
+      "checks": 111,
+      "errors": 0
+    },
+    "production_client_uses_pinned_binding": false,
+    "github_app_installation_verified": false,
+    "physical_multi_host": false,
+    "soak_7d": false,
+    "soak_30d": false,
+    "ai_inference_enabled": false,
+    "live_provider_calls": 0,
+    "publisher_tokens_minted": 0,
+    "authorized_spend_inr": 0,
+    "verified_pcne_inr": 0,
+    "next": "Phase59.78B: pinned client integration, GitHub-hosted OIDC token, no legacy fallback, cloud-only runner claim and exact attribution tests."
   }
 }

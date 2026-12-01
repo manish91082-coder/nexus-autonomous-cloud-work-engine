@@ -12,6 +12,7 @@ import {
 import { reconcileGitHubQuotaTelemetry } from "./github-quota-telemetry.mjs";
 import { getGitHubOperationDefinition } from "./github-operation-registry.mjs";
 import { secondaryBackoffSeconds } from "./github-secondary-rate-limit.mjs";
+import { verifyGitHubActionsOidcToken } from "./github-actions-oidc.mjs";
 export { QuotaLedgerError, QuotaLedgerExhausted, validateQuotaRequest, requireQuotaStoreEnabled };
 
 const encoder = new TextEncoder();
@@ -108,7 +109,12 @@ export class QuotaLedgerDO extends DurableObject {
       project_id TEXT NOT NULL DEFAULT 'UNATTRIBUTED_LEGACY',
       repository TEXT NOT NULL DEFAULT '',
       workflow_run_id TEXT NOT NULL DEFAULT '',
-      task_id TEXT NOT NULL DEFAULT ''
+      task_id TEXT NOT NULL DEFAULT '',
+      workflow_run_attempt TEXT NOT NULL DEFAULT '',
+      commit_sha TEXT NOT NULL DEFAULT '',
+      ref TEXT NOT NULL DEFAULT '',
+      workflow_ref TEXT NOT NULL DEFAULT '',
+      workflow_sha TEXT NOT NULL DEFAULT ''
     )`);
     const reservationColumns = sql.exec("PRAGMA table_info(quota_reservations)").toArray();
     if (!reservationColumns.some(column => column.name === "request_fingerprint")) {
@@ -137,6 +143,11 @@ export class QuotaLedgerDO extends DurableObject {
     if (!reservationColumns.some(column => column.name === "repository")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN repository TEXT NOT NULL DEFAULT ''");
     if (!reservationColumns.some(column => column.name === "workflow_run_id")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN workflow_run_id TEXT NOT NULL DEFAULT ''");
     if (!reservationColumns.some(column => column.name === "task_id")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN task_id TEXT NOT NULL DEFAULT ''");
+    if (!reservationColumns.some(column => column.name === "workflow_run_attempt")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN workflow_run_attempt TEXT NOT NULL DEFAULT ''");
+    if (!reservationColumns.some(column => column.name === "commit_sha")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN commit_sha TEXT NOT NULL DEFAULT ''");
+    if (!reservationColumns.some(column => column.name === "ref")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN ref TEXT NOT NULL DEFAULT ''");
+    if (!reservationColumns.some(column => column.name === "workflow_ref")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN workflow_ref TEXT NOT NULL DEFAULT ''");
+    if (!reservationColumns.some(column => column.name === "workflow_sha")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN workflow_sha TEXT NOT NULL DEFAULT ''");
     sql.exec("CREATE INDEX IF NOT EXISTS quota_reservations_project_status ON quota_reservations(project_id,status,created_at_epoch)");
     const bucketColumns = sql.exec("PRAGMA table_info(quota_bucket_counters)").toArray();
     if (!bucketColumns.some(column => column.name === "global_protected_reserve_units")) {
@@ -323,25 +334,53 @@ export class QuotaLedgerDO extends DurableObject {
       return Response.json({ status: "REJECTED", reason: "CALLER_ACTION_FORBIDDEN" }, { status: 403 });
     }
     if (this.requirePinnedScope) {
-      const pinnedScope = this.env?.NEXUS_QUOTA_INSTALLATION_SCOPE;
-      const pinnedWindow = this.env?.NEXUS_QUOTA_LEDGER_WINDOW_ID;
-      if (typeof pinnedScope !== "string" || pinnedScope.length < 8 || pinnedScope.length > 256
-        || typeof pinnedWindow !== "string" || pinnedWindow.length < 1 || pinnedWindow.length > 256) {
-        return Response.json({status:"WAITING_FOR_OWNER_CONFIGURATION",reason:"INSTALLATION_SCOPE_NOT_PINNED"}, {status:503});
+      const pinnedScope=this.env?.NEXUS_QUOTA_INSTALLATION_SCOPE;
+      const pinnedWindow=this.env?.NEXUS_QUOTA_LEDGER_WINDOW_ID;
+      const claims=auth.githubClaims;
+      if(typeof pinnedScope!=="string"||pinnedScope.length<8||pinnedScope.length>256
+        ||typeof pinnedWindow!=="string"||pinnedWindow.length<1||pinnedWindow.length>256)
+        return Response.json({status:"WAITING_FOR_OWNER_CONFIGURATION",reason:"INSTALLATION_SCOPE_NOT_PINNED"},{status:503});
+      if(input.credentialScope!==pinnedScope)return Response.json({status:"REJECTED",reason:"INSTALLATION_SCOPE_MISMATCH"},{status:403});
+      if(input.windowId!==pinnedWindow)return Response.json({status:"REJECTED",reason:"LEDGER_WINDOW_MISMATCH"},{status:403});
+      if(!callerPolicy||Array.isArray(callerPolicy)||callerPolicy.installationScope!==pinnedScope
+        ||typeof callerPolicy.projectId!=="string"||!/^[A-Z0-9][A-Z0-9._-]{0,63}$/.test(callerPolicy.projectId)
+        ||!Array.isArray(callerPolicy.repositories)||!Array.isArray(callerPolicy.taskIds))
+        return Response.json({status:"WAITING_FOR_OWNER_CONFIGURATION",reason:"STRUCTURED_CALLER_POLICY_REQUIRED"},{status:503});
+      if(!claims||!callerPolicy.repositories.includes(claims.repository))
+        return Response.json({status:"REJECTED",reason:"OIDC_CALLER_REPOSITORY_NOT_AUTHORIZED"},{status:403});
+      if(body.action==="reserve"){
+        if(input.projectId!==callerPolicy.projectId||input.repository!==claims.repository
+          ||input.workflowRunId!==claims.runId||input.workflowRunAttempt!==claims.runAttempt
+          ||input.commitSha!==claims.sha||input.ref!==claims.ref||input.workflowRef!==claims.workflowRef
+          ||input.workflowSha!==claims.workflowSha
+          ||typeof input.taskId!=="string"||!callerPolicy.taskIds.includes(input.taskId))
+          return Response.json({status:"REJECTED",reason:"QUOTA_ATTRIBUTION_NOT_AUTHORIZED"},{status:403});
       }
-      if (input.credentialScope !== pinnedScope) return Response.json({status:"REJECTED",reason:"INSTALLATION_SCOPE_MISMATCH"}, {status:403});
-      if (input.windowId !== pinnedWindow) return Response.json({status:"REJECTED",reason:"LEDGER_WINDOW_MISMATCH"}, {status:403});
-      if (!callerPolicy || Array.isArray(callerPolicy) || callerPolicy.installationScope !== pinnedScope
-        || typeof callerPolicy.projectId !== "string" || !/^[A-Z0-9][A-Z0-9._-]{0,63}$/.test(callerPolicy.projectId)) {
-        return Response.json({status:"WAITING_FOR_OWNER_CONFIGURATION",reason:"STRUCTURED_CALLER_POLICY_REQUIRED"}, {status:503});
-      }
-      if (body.action === "reserve") {
-        if (typeof input.projectId !== "string" || input.projectId !== callerPolicy.projectId
-          || typeof input.repository !== "string" || !Array.isArray(callerPolicy.repositories) || !callerPolicy.repositories.includes(input.repository)
-          || typeof input.workflowRunId !== "string" || !/^\d{1,20}$/.test(input.workflowRunId)
-          || typeof input.taskId !== "string" || !Array.isArray(callerPolicy.taskIds) || !callerPolicy.taskIds.includes(input.taskId)) {
-          return Response.json({status:"REJECTED",reason:"QUOTA_ATTRIBUTION_NOT_AUTHORIZED"}, {status:403});
+      const boundActions=["settle","markUncertain","renewReservation","recordSecondaryLimit","reconcileUncertain","recordTelemetry"];
+      if(boundActions.includes(body.action)&&input.reservationId){
+        const row=this.ctx.storage.sql.exec("SELECT * FROM quota_reservations WHERE reservation_id=?",input.reservationId).toArray()[0];
+        // Bind every reservation mutation to the exact repository run and approved workflow definition.
+        // workflow_sha prevents a same-branch workflow replacement from settling an older reservation.
+        const mismatchFields=[];
+        if(!row)mismatchFields.push("reservation_missing");
+        else{
+          const checks=[
+            ["caller_id",row.caller_id===auth.callerId],
+            ["project_id",row.project_id===callerPolicy.projectId],
+            ["repository",row.repository===claims.repository],
+            ["workflow_run_id",row.workflow_run_id===claims.runId],
+            ["workflow_run_attempt",row.workflow_run_attempt===claims.runAttempt],
+            ["commit_sha",row.commit_sha===claims.sha],
+            ["ref",row.ref===claims.ref],
+            ["workflow_ref",row.workflow_ref===claims.workflowRef],
+            ["workflow_sha",row.workflow_sha===claims.workflowSha],
+            ["task_id",row.task_id===input.taskId]
+          ];
+          for(const [field,ok] of checks)if(!ok)mismatchFields.push(field);
         }
+        if(mismatchFields.length)return Response.json({status:"REJECTED",reason:"RESERVATION_ATTESTATION_MISMATCH",mismatchFields},{status:403});
+      }else if(body.action==="recordTelemetry"&&auth.callerId!=="primary"){
+        return Response.json({status:"REJECTED",reason:"UNBOUND_TELEMETRY_REQUIRES_PRIMARY"},{status:403});
       }
     }
 
@@ -402,6 +441,7 @@ export class QuotaLedgerDO extends DurableObject {
     const timestampText = request.headers.get("x-nexus-timestamp") || "";
     const nonce = request.headers.get("x-nexus-nonce") || "";
     const signatureText = request.headers.get("x-nexus-signature") || "";
+    const oidcToken = request.headers.get("x-nexus-github-oidc-token") || "";
     if (!/^[A-Za-z0-9._-]{1,64}$/.test(callerId)) {
       return { ok: false, status: 401, reason: "UNAUTHENTICATED_CALLER" };
     }
@@ -432,7 +472,12 @@ export class QuotaLedgerDO extends DurableObject {
       const bodyHash = bytesToHex(digest);
       const method = request.method.toUpperCase();
       const path = new URL(request.url).pathname;
-      const canonical = [callerId, timestampText, nonce, method, path, bodyHash].join("\n");
+      const canonicalParts=[callerId,timestampText,nonce,method,path,bodyHash];
+      if(oidcToken){
+        const oidcDigest=await crypto.subtle.digest("SHA-256",encoder.encode(oidcToken));
+        canonicalParts.push(bytesToHex(oidcDigest));
+      }
+      const canonical=canonicalParts.join("\n");
       const key = await crypto.subtle.importKey(
         "raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]
       );
@@ -443,8 +488,14 @@ export class QuotaLedgerDO extends DurableObject {
       return { ok: false, status: 401, reason: "SIGNATURE_INVALID" };
     }
 
-    // Consume the nonce only after the HMAC and clock checks pass. The unique
-    // key is per caller; expired entries are pruned in the same SQLite transaction.
+    let githubClaims=null;
+    if(this.requirePinnedScope){
+      if(!oidcToken)return {ok:false,status:401,reason:"GITHUB_OIDC_TOKEN_REQUIRED"};
+      const verified=await verifyGitHubActionsOidcToken(oidcToken,this.env,now);
+      if(!verified.ok)return {ok:false,status:verified.status,reason:verified.reason};
+      githubClaims=verified.claims;
+    }
+    // Consume the nonce only after HMAC and OIDC checks pass.
     try {
       this.ctx.storage.transactionSync(() => {
         this.ctx.storage.sql.exec(
@@ -461,7 +512,7 @@ export class QuotaLedgerDO extends DurableObject {
       }
       return { ok: false, status: 503, reason: "AUTH_NONCE_STORE_UNAVAILABLE" };
     }
-    return { ok: true, callerId };
+    return {ok:true,callerId,githubClaims};
   }
 
   #assertIdentity(input, allowUninitialized) {
@@ -737,14 +788,20 @@ export class QuotaLedgerDO extends DurableObject {
         }
         sql.exec(`INSERT INTO quota_reservations
           (reservation_id,worker_id,caller_id,operation,request_fingerprint,expires_at_epoch,
-           reserved_by_bucket_json,status,created_at_epoch,project_id,repository,workflow_run_id,task_id)
-          VALUES (?,?,?,?,?,?,?, 'RESERVED', ?,?,?,?,?)`,
+           reserved_by_bucket_json,status,created_at_epoch,project_id,repository,workflow_run_id,task_id,
+           workflow_run_attempt,commit_sha,ref,workflow_ref,workflow_sha)
+          VALUES (?,?,?,?,?,?,?, 'RESERVED', ?,?,?,?,?,?,?,?,?,?)`,
           input.reservationId,input.workerId,callerId,input.operation,
           input.requestFingerprint ?? "",now+ttlSeconds,JSON.stringify(reservedByBucket),now,
           this.requirePinnedScope ? input.projectId : "UNATTRIBUTED_LEGACY",
           this.requirePinnedScope ? input.repository : "",
           this.requirePinnedScope ? input.workflowRunId : "",
-          this.requirePinnedScope ? input.taskId : "");
+          this.requirePinnedScope ? input.taskId : "",
+          this.requirePinnedScope ? input.workflowRunAttempt : "",
+          this.requirePinnedScope ? input.commitSha : "",
+          this.requirePinnedScope ? input.ref : "",
+          this.requirePinnedScope ? input.workflowRef : "",
+          this.requirePinnedScope ? input.workflowSha : "");
         if (reviewedOperation) {
           sql.exec("INSERT INTO quota_secondary_inflight(reservation_id,credential_scope,endpoint_key,expires_at_epoch) VALUES(?,?,?,?)",
             input.reservationId,input.credentialScope,secondaryEndpoint,now+ttlSeconds);

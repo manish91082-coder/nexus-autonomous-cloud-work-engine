@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "federation_id": "MANISH-AI-PROJECT-FEDERATION-2026",
-  "updated_at": "2026-11-30",
+  "updated_at": "2026-12-01",
   "purpose": "Cross-project coordination only; never merge missions, budgets, data, revenue ledgers or safety boundaries.",
   "authority": {
     "federation_controller": "manish91082-coder/nexus-autonomous-cloud-work-engine",
@@ -33,7 +33,7 @@
       "queue": "control/automation_queue.json",
       "scope": "₹10Cr cumulative PCNE portfolio; V5 revenue rules",
       "role": "FEDERATION_CONTROLLER_AND_PROJECT",
-      "status": "P59-003 IN_PROGRESS; Phase59.77 candidate code head 8a4937fd0a30556493416e56b921245c17c7cae1 passed exact-head push #46353955748 and PR #46353960730. The pinned Durable Object now maintains project/bucket/window reserved, committed and uncertain counters atomically with installation-wide quota state, enforces server-side project caps and protects a global reserve; synthetic Workerd contention, settlement replay and uncertain-accounting tests pass. Production remains NOT READY: P10CR production client still uses legacy QUOTA_LEDGER; no owner-verified GitHub App installation ID or GitHub OIDC run attestation; master branch protection/rulesets absent; sequential PR stack and App approval pending; PR #51 runtime lacks fresh PASS; physical multi-host proof and 7/30-day soak not started. Master HEAD 8856bf908f93e265cefd5c739f7f46b3dd995b3c unchanged. P59-001 PAUSED; P59-002 BLOCKED. AI inference, provider calls and spend remain zero.",
+      "status": "P59-003 IN_PROGRESS; Phase59.78A candidate code head d1f6b5337ed8e8838277bfbfbf0399cc5d8f82d5 passed exact-head PR run #645 (46576234562). Server-side GitHub Actions OIDC verification now pins issuer/audience, repository/owner IDs, workflow path and workflow SHA allowlists, ref/event/run identity; OIDC token digest is HMAC-bound; workflow_sha is persisted and checked on reservation mutations. Synthetic Workerd only. Production remains NOT READY: quota client still uses legacy QUOTA_LEDGER; no OIDC token acquisition in dedicated read-only compute workflow; no real App installation or owner-approved JWKS; master worker remains write-capable; branch protection owner verification, physical multi-host and 7/30-day soak remain pending. Master HEAD 8856bf908f93e265cefd5c739f7f46b3dd995b3c unchanged. P59-001 PAUSED; P59-002 BLOCKED. AI inference, provider calls and spend remain zero.",
       "last_observed_head": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
       "latest_b4_test_commit": "eda24e43232ec7732c9cf4956eebca522a1543b0",
       "latest_b4_report": "research/PHASE_59_12_B4_DURABLE_EXECUTION_PROTOTYPE_2026-11-15.md",
@@ -1893,6 +1893,76 @@
         "external_provider_calls": 0,
         "spend_inr": 0,
         "pcne_inr": 0
+      },
+      "phase59_78A": {
+        "status": "CANDIDATE_CODE_AND_EXACT_HEAD_CI_PASS_PRODUCTION_NOT_INTEGRATED",
+        "report": "research/PHASE_59_78A_OIDC_ATTESTED_PINNED_QUOTA_CALLERS_2026-12-01.md",
+        "manifest": "governance/P59-003_PHASE59_78A_OIDC_ATTESTATION_MANIFEST_2026-12-01.json",
+        "branch": "phase59-78-oidc-attested-quota-client",
+        "pr_number": 64,
+        "pr_state": "OPEN_DRAFT_MERGEABLE_UNMERGED",
+        "parent_pr": 63,
+        "tested_code_head": "d1f6b5337ed8e8838277bfbfbf0399cc5d8f82d5",
+        "exact_head_ci": {
+          "run_number": 645,
+          "run_id": 46576234562,
+          "status": "SUCCESS",
+          "head_sha": "d1f6b5337ed8e8838277bfbfbf0399cc5d8f82d5",
+          "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46576234562"
+        },
+        "tests": {
+          "offline_host": "32/32",
+          "python": "125/125",
+          "workers_runtime": "91/91 across 5 files",
+          "phase59_63_cross_run": "1/1",
+          "workflow_yaml": "5/5",
+          "lockfile_packages": 165,
+          "enumerated_test_cases": 249
+        },
+        "implementation": {
+          "oidc_signature_verification": true,
+          "workflow_sha_allowlist": true,
+          "workflow_sha_persisted_and_fenced": true,
+          "oidc_token_hash_in_hmac": true,
+          "client_integrated": false,
+          "production_integrated": false
+        },
+        "superseded_failure_run_ids": [
+          46572864830,
+          46574139786,
+          46575368137,
+          46575540816,
+          46575984245,
+          46575991938
+        ],
+        "latest_master_worker_run": {
+          "run_number": 652,
+          "run_id": 46439783825,
+          "status": "SUCCESS",
+          "head_sha": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
+          "selected_task": "P59-003",
+          "ai_executor": "WAITING_FOR_OWNER_CONFIGURATION",
+          "inference_requests": 0
+        },
+        "latest_master_guard_run": {
+          "run_number": 456,
+          "run_id": 46417252586,
+          "status": "SUCCESS",
+          "head_sha": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
+          "checks": 111,
+          "errors": 0
+        },
+        "production_client_uses_pinned_binding": false,
+        "github_app_installation_verified": false,
+        "physical_multi_host": false,
+        "soak_7d": false,
+        "soak_30d": false,
+        "ai_inference_enabled": false,
+        "live_provider_calls": 0,
+        "publisher_tokens_minted": 0,
+        "authorized_spend_inr": 0,
+        "verified_pcne_inr": 0,
+        "next": "Phase59.78B: pinned client integration, GitHub-hosted OIDC token, no legacy fallback, cloud-only runner claim and exact attribution tests."
       }
     },
     {

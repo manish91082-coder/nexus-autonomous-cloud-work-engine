@@ -1,4 +1,44 @@
-# CURRENT CONTINUITY CHECKPOINT — PHASE 59.77 ATOMIC PROJECT FAIR-SHARE AND PROTECTED RESERVE
+# CURRENT CONTINUITY CHECKPOINT — PHASE 59.78A OIDC-ATTESTED PINNED QUOTA CALLERS
+
+**Checkpoint date:** 2026-12-01  
+**Canonical repository:** manish91082-coder/nexus-autonomous-cloud-work-engine  
+**Canonical master HEAD:** 8856bf908f93e265cefd5c739f7f46b3dd995b3c (unchanged)  
+**Candidate branch:** `phase59-78-oidc-attested-quota-client`  
+**Tested code head:** d1f6b5337ed8e8838277bfbfbf0399cc5d8f82d5  
+**PR #64:** [OPEN / DRAFT / MERGEABLE / UNMERGED](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/pull/64), stacked on PR #63  
+**Exact-head CI:** [PR run #645 SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46576234562)  
+**Master Worker #652:** [SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46439783825)  
+**Master Guard #456:** [SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46417252586)  
+**Current task:** P59-003, sole active P0, IN_PROGRESS  
+**P59-001:** PAUSED  
+**P59-002:** BLOCKED  
+**Spend:** ₹0; **PCNE:** ₹0; **AI inference:** disabled; **live provider calls:** 0; **publisher tokens:** 0; **production flags:** OFF
+
+## Phase59.78A result
+
+- Server-side GitHub Actions OIDC JWT verification uses owner-supplied static public JWKS and fails closed; no JWKS network fetch.
+- Claims verified include issuer, audience, time, repository/owner identity, ref, workflow path, immutable workflow SHA, event, subject, run ID/attempt, commit SHA and JTI.
+- OIDC token digest is included in the HMAC request envelope.
+- The pinned quota ledger persists workflow_sha and fences settlement, uncertainty, renewal, reconciliation and reservation-linked telemetry to the exact repository run and workflow definition.
+- Exact-head PR run #645 passed: 91 Workers tests across five files, 1 cross-run test, 32 offline host tests, 125 Python tests, five workflow YAML checks, 165 candidate lockfile packages.
+- Superseded test failures were fixture defects: invalid test-only RSA CRT coefficient, negative repository/workflow fixture mismatch, stale reservation prefix/window assumptions and settlement bucket mismatch. Final exact-head run passed.
+- Current master inventory remains 441 tree entries and 29 workflows (Phase59.55 current-head inventory); Phase59.31's 376 entries / 23 workflows is historical.
+- Master still has 6 mutable-action workflows, 3 contents-write workflows, 2 missing timeouts, one package manifest and no lockfile. Master worker remains contents:write.
+- Master quota client still uses legacy QUOTA_LEDGER. Pinned client/OIDC token acquisition is not integrated. Durable specialist dispatcher is not connected to the scheduled worker.
+
+## Production boundary
+
+PR #64 is unmerged and has zero reviews. PRs #61–#63 remain unmerged predecessors. No GitHub App installation, owner-approved JWKS/workflow SHA configuration, production deployment, provider API call, inference, billing, KYC, legal acceptance, public release or money movement occurred. Physical multi-host tests and 7/30-day soak remain NOT STARTED. Other project repositories remain unchanged/read-only.
+
+## Next engineering step — Phase59.78B
+
+Integrate `quota-ledger-client.mjs` with `PINNED_QUOTA_LEDGER` and no legacy fallback. Obtain GitHub OIDC only inside a dedicated GitHub-hosted, contents-read compute workflow with narrowly scoped id-token:write. Enforce runner_environment=github-hosted and exact workflow SHA policy. Bind all quota mutations to the same project/repository/task/run/attempt/commit/ref/workflow identity. Add client-to-DO and cross-run/cross-repository regression tests. Keep inference, provider calls and deployment disabled until owner configuration and zero-billing gates are verified.
+
+P59-001 must remain PAUSED and P59-002 BLOCKED until P59-003 acceptance gates pass.
+
+---
+
+## HISTORICAL CHECKPOINT — PHASE 59.77 ATOMIC PROJECT FAIR-SHARE AND PROTECTED RESERVE
 
 **Checkpoint date:** 2026-11-30  
 **Canonical repository:** manish91082-coder/nexus-autonomous-cloud-work-engine  
