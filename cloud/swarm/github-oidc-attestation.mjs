@@ -43,7 +43,7 @@ function validJwks(value) {
 }
 
 async function loadJwks(env, fetchImpl = fetch, forceRefresh = false) {
-  if (env?.NEXUS_QUOTA_OIDC_TEST_MODE === "true") {
+  if (env?.NEXUS_QUOTA_TEST_MODE === "true" && env?.NEXUS_QUOTA_OIDC_TEST_MODE === "true") {
     let parsed;
     try {
       parsed = JSON.parse(env.NEXUS_QUOTA_OIDC_TEST_JWKS_JSON || "null");
@@ -155,7 +155,7 @@ export async function verifyGitHubOidcRunToken(token, expected, options = {}) {
     const fetchImpl = options.fetchImpl || fetch;
     let jwks = await loadJwks(options.env, fetchImpl, false);
     let jwk = jwks.keys.find(key => key.kid === header.kid && key.alg !== "HS256");
-    if (!jwk && options.env?.NEXUS_QUOTA_OIDC_TEST_MODE !== "true") {
+    if (!jwk && !(options.env?.NEXUS_QUOTA_TEST_MODE === "true" && options.env?.NEXUS_QUOTA_OIDC_TEST_MODE === "true")) {
       jwks = await loadJwks(options.env, fetchImpl, true);
       jwk = jwks.keys.find(key => key.kid === header.kid && key.alg !== "HS256");
     }
