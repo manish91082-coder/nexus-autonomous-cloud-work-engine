@@ -197,14 +197,14 @@ describe("P59-003 Phase59.78A OIDC-attested pinned installation scope and attrib
   expect(wrongEvent.status).toBe(403);expect(wrongEvent.body.reason).toBe("OIDC_EVENT_NOT_ALLOWLISTED");
  });
  it("binds settlement to the exact run attempt and commit SHA",async()=>{
-  const input=base("run-attempt-bound","fixture-a/repo",{workflowRunId:"9401",workflowRunAttempt:"1",commitSha:"b".repeat(40)});
+  const input=base("run-attempt-bound","fixture-a/repo",{workflowRunId:"9401",workflowRunAttempt:"1",commitSha:"b".repeat(40),operation:"codeSearch10"});
   const now=Math.floor(Date.now()/1000),reset=now+10800;
   const telemetry=parseGitHubRateLimitHeaders({headers:{"x-ratelimit-limit":"100","x-ratelimit-remaining":"40","x-ratelimit-used":"60",
-   "x-ratelimit-reset":String(reset),"x-ratelimit-resource":"core"},credentialScope:SCOPE,observedAtEpoch:now,
-   endpoint:"GET /repos/fixture-a/repo",method:"GET",status:200});
+   "x-ratelimit-reset":String(reset),"x-ratelimit-resource":"code_search"},credentialScope:SCOPE,observedAtEpoch:now,
+   endpoint:"GET /search/code",method:"GET",status:200});
   expect((await call(stub,"recordTelemetry",{provider:"github",credentialScope:SCOPE,windowId:WINDOW,telemetry})).body.status).toBe("RECORDED");
   expect((await call(stub,"reserve",input)).body.status).toBe("RESERVED");
-  const wrongAttempt=await call(stub,"settle",{...input,actualByBucket:{core:10}},{oidcClaims:{run_attempt:"2"}});
+  const wrongAttempt=await call(stub,"settle",{...input,actualByBucket:{code_search:10}},{oidcClaims:{run_attempt:"2"}});
   expect(wrongAttempt.status).toBe(403);expect(wrongAttempt.body.reason).toBe("RESERVATION_ATTESTATION_MISMATCH");
   const wrongSha=await call(stub,"settle",{...input,actualByBucket:{core:10}},{oidcClaims:{sha:"c".repeat(40)}});
   expect(wrongSha.status).toBe(403);expect(wrongSha.body.reason).toBe("RESERVATION_ATTESTATION_MISMATCH");
