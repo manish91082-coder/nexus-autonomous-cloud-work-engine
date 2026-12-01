@@ -361,12 +361,24 @@ export class QuotaLedgerDO extends DurableObject {
         const row=this.ctx.storage.sql.exec("SELECT * FROM quota_reservations WHERE reservation_id=?",input.reservationId).toArray()[0];
         // Bind every reservation mutation to the exact repository run and approved workflow definition.
         // workflow_sha prevents a same-branch workflow replacement from settling an older reservation.
-        const sameRun=row&&row.caller_id===auth.callerId&&row.project_id===callerPolicy.projectId
-          &&row.repository===claims.repository&&row.workflow_run_id===claims.runId
-          &&row.workflow_run_attempt===claims.runAttempt&&row.commit_sha===claims.sha
-          &&row.ref===claims.ref&&row.workflow_ref===claims.workflowRef
-          &&row.workflow_sha===claims.workflowSha&&row.task_id===input.taskId;
-        if(!sameRun)return Response.json({status:"REJECTED",reason:"RESERVATION_ATTESTATION_MISMATCH"},{status:403});
+        const mismatchFields=[];
+        if(!row)mismatchFields.push("reservation_missing");
+        else{
+          const checks=[
+            ["caller_id",row.caller_id===auth.callerId],
+            ["project_id",row.project_id===callerPolicy.projectId],
+            ["repository",row.repository===claims.repository],
+            ["workflow_run_id",row.workflow_run_id===claims.runId],
+            ["workflow_run_attempt",row.workflow_run_attempt===claims.runAttempt],
+            ["commit_sha",row.commit_sha===claims.sha],
+            ["ref",row.ref===claims.ref],
+            ["workflow_ref",row.workflow_ref===claims.workflowRef],
+            ["workflow_sha",row.workflow_sha===claims.workflowSha],
+            ["task_id",row.task_id===input.taskId]
+          ];
+          for(const [field,ok] of checks)if(!ok)mismatchFields.push(field);
+        }
+        if(mismatchFields.length)return Response.json({status:"REJECTED",reason:"RESERVATION_ATTESTATION_MISMATCH",mismatchFields},{status:403});
       }else if(body.action==="recordTelemetry"&&auth.callerId!=="primary"){
         return Response.json({status:"REJECTED",reason:"UNBOUND_TELEMETRY_REQUIRES_PRIMARY"},{status:403});
       }
