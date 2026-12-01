@@ -38,7 +38,7 @@ describe("P59-003 Phase59.78A OIDC-attested pinned installation scope and attrib
  it("binds project, repository, workflow run and task attribution to caller policy",async()=>{
   const p=await call(stub,"reserve",base("wrong-project","fixture-a/repo",{projectId:"ZCIRA"}));
   expect(p.status).toBe(403); expect(p.body.reason).toBe("QUOTA_ATTRIBUTION_NOT_AUTHORIZED");
-  const r=await call(stub,"reserve",base("wrong-repo","unlisted/repo"));
+  const r=await call(stub,"reserve",base("wrong-repo","unlisted/repo"),{oidcClaims:{signingRepository:"fixture-a/repo"}});
   expect(r.status).toBe(403); expect(r.body.reason).toBe("OIDC_REPOSITORY_NOT_ALLOWLISTED");
   const t=await call(stub,"reserve",base("wrong-task","fixture-a/repo",{taskId:"P59-001"}));
   expect(t.status).toBe(403); expect(t.body.reason).toBe("QUOTA_ATTRIBUTION_NOT_AUTHORIZED");
