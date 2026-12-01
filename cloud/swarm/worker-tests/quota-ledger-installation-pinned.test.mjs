@@ -183,11 +183,13 @@ describe("P59-003 Phase59.78A OIDC-attested pinned installation scope and attrib
   const response=await stub.fetch(new Request(signed,{headers}));
   expect(response.status).toBe(401);expect((await response.json()).reason).toBe("SIGNATURE_INVALID");
  });
- it("rejects repository, workflow, ref and event claims outside the owner registry",async()=>{
+ it("rejects repository, workflow path, workflow SHA, ref and event claims outside the owner registry",async()=>{
   const wrongRepo=await call(stub,"reserve",base("oidc-repo"),{oidcClaims:{repository_id:"999999"}});
   expect(wrongRepo.status).toBe(403);expect(wrongRepo.body.reason).toBe("OIDC_REPOSITORY_IDENTITY_MISMATCH");
   const wrongWorkflow=await call(stub,"reserve",base("oidc-workflow"),{oidcClaims:{workflow_ref:"fixture-a/repo/.github/workflows/unapproved.yml@refs/heads/master"}});
   expect(wrongWorkflow.status).toBe(403);expect(wrongWorkflow.body.reason).toBe("OIDC_WORKFLOW_NOT_ALLOWLISTED");
+  const wrongWorkflowSha=await call(stub,"reserve",base("oidc-workflow-sha"),{oidcClaims:{workflow_sha:"b".repeat(40)}});
+  expect(wrongWorkflowSha.status).toBe(403);expect(wrongWorkflowSha.body.reason).toBe("OIDC_WORKFLOW_SHA_NOT_ALLOWLISTED");
   const wrongRef=await call(stub,"reserve",base("oidc-ref"),{oidcClaims:{ref:"refs/heads/feature"}});
   expect(wrongRef.status).toBe(403);expect(wrongRef.body.reason).toBe("OIDC_REF_NOT_ALLOWLISTED");
   const wrongEvent=await call(stub,"reserve",base("oidc-event"),{oidcClaims:{event_name:"pull_request"}});
