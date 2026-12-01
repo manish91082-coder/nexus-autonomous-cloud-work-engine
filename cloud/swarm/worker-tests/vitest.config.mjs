@@ -306,7 +306,7 @@ export default defineConfig({
             rootPath: "../",
             modules: [
               { type: "ESModule", path: "./read-only-swarm-worker.mjs" },
-              { type: "ESModule", path: "./quota-ledger-client.mjs" },
+              { type: "ESModule", path: "./legacy-shadow-quota-client.mjs" },
               { type: "ESModule", path: "./quota-ledger-contract.mjs" },
               { type: "ESModule", path: "./github-quota-telemetry.mjs" },
               { type: "ESModule", path: "./github-operation-registry.mjs" },
@@ -331,7 +331,7 @@ export default defineConfig({
             rootPath: "../",
             modules: [
               { type: "ESModule", path: "./read-only-swarm-worker.mjs" },
-              { type: "ESModule", path: "./quota-ledger-client.mjs" },
+              { type: "ESModule", path: "./legacy-shadow-quota-client.mjs" },
               { type: "ESModule", path: "./quota-ledger-contract.mjs" },
               { type: "ESModule", path: "./github-quota-telemetry.mjs" },
               { type: "ESModule", path: "./github-operation-registry.mjs" },
@@ -356,7 +356,7 @@ export default defineConfig({
             rootPath: "../",
             modules: [
               { type: "ESModule", path: "./read-only-swarm-worker.mjs" },
-              { type: "ESModule", path: "./quota-ledger-client.mjs" },
+              { type: "ESModule", path: "./legacy-shadow-quota-client.mjs" },
               { type: "ESModule", path: "./quota-ledger-contract.mjs" },
               { type: "ESModule", path: "./github-quota-telemetry.mjs" },
               { type: "ESModule", path: "./github-operation-registry.mjs" },
@@ -381,7 +381,7 @@ export default defineConfig({
             rootPath: "../",
             modules: [
               { type: "ESModule", path: "./read-only-swarm-worker.mjs" },
-              { type: "ESModule", path: "./quota-ledger-client.mjs" },
+              { type: "ESModule", path: "./legacy-shadow-quota-client.mjs" },
               { type: "ESModule", path: "./quota-ledger-contract.mjs" },
               { type: "ESModule", path: "./github-quota-telemetry.mjs" },
               { type: "ESModule", path: "./github-operation-registry.mjs" },
@@ -404,7 +404,7 @@ export default defineConfig({
             rootPath: "../",
             modules: [
               { type: "ESModule", path: "./read-only-swarm-worker.mjs" },
-              { type: "ESModule", path: "./quota-ledger-client.mjs" },
+              { type: "ESModule", path: "./legacy-shadow-quota-client.mjs" },
               { type: "ESModule", path: "./quota-ledger-contract.mjs" },
               { type: "ESModule", path: "./github-quota-telemetry.mjs" },
               { type: "ESModule", path: "./github-operation-registry.mjs" },
@@ -428,7 +428,7 @@ export default defineConfig({
             rootPath: "../",
             modules: [
               { type: "ESModule", path: "./cross-repository-quota-worker.mjs" },
-              { type: "ESModule", path: "./quota-ledger-client.mjs" },
+              { type: "ESModule", path: "./legacy-shadow-quota-client.mjs" },
               { type: "ESModule", path: "./quota-ledger-contract.mjs" },
               { type: "ESModule", path: "./github-quota-telemetry.mjs" },
               { type: "ESModule", path: "./github-operation-registry.mjs" },
@@ -453,7 +453,7 @@ export default defineConfig({
             rootPath: "../",
             modules: [
               { type: "ESModule", path: "./cross-repository-quota-worker.mjs" },
-              { type: "ESModule", path: "./quota-ledger-client.mjs" },
+              { type: "ESModule", path: "./legacy-shadow-quota-client.mjs" },
               { type: "ESModule", path: "./quota-ledger-contract.mjs" },
               { type: "ESModule", path: "./github-quota-telemetry.mjs" },
               { type: "ESModule", path: "./github-operation-registry.mjs" },
