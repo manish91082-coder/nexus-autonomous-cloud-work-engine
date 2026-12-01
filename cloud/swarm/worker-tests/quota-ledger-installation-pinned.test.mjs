@@ -215,8 +215,8 @@ describe("P59-003 Phase59.76 pinned installation scope and attribution",()=>{
     const now=Math.floor(Date.now()/1000),reset=now+3600;
     const telemetry=parseGitHubRateLimitHeaders({headers:{
       "x-ratelimit-limit":"100","x-ratelimit-remaining":"40","x-ratelimit-used":"60",
-      "x-ratelimit-reset":String(reset),"x-ratelimit-resource":"code_search"
-    },credentialScope:SCOPE,observedAtEpoch:now,endpoint:"GET /search/code",method:"GET",status:200});
+      "x-ratelimit-reset":String(reset),"x-ratelimit-resource":"core"
+    },credentialScope:SCOPE,observedAtEpoch:now,endpoint:"GET /repos/fixture-a/repo",method:"GET",status:200});
     await call(stub,"recordTelemetry",{provider:"github",credentialScope:SCOPE,windowId:WINDOW,telemetry});
     const input=base("oidc-persist","fixture-a/repo",{workflowRunId:"9401",operation:"core1"});
     const reserved=await call(stub,"reserve",input);
