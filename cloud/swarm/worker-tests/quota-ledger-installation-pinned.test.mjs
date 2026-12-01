@@ -3,12 +3,37 @@ import { env } from "cloudflare:workers";
 import { quotaLedgerObjectName } from "../quota-ledger-contract.mjs";
 import { parseGitHubRateLimitHeaders } from "../github-quota-telemetry.mjs";
 import { createSignedRequest } from "./quota-auth-test-helper.mjs";
+import { createGitHubOidcTestToken } from "./github-oidc-test-helper.mjs";
 const SCOPE="github-app-installation:p10cr-test", WINDOW="github-rate-limit-ledger";
 const ns=env.PINNED_QUOTA_LEDGER;
 const stubFor=(scope=SCOPE,windowId=WINDOW)=>ns.get(ns.idFromName(quotaLedgerObjectName("github",scope,windowId)));
 const stub=stubFor();
-async function call(target,action,input){
- const req=await createSignedRequest(env,action,input); const res=await target.fetch(req); return {status:res.status,body:await res.json()};
+const repositoryIdentities = {
+ "fixture-a/repo":{repositoryId:"1001",owner:"fixture-a",ownerId:"2001"},
+ "fixture-b/repo":{repositoryId:"1002",owner:"fixture-b",ownerId:"2002"},
+ "fixture-c/repo":{repositoryId:"1003",owner:"fixture-c",ownerId:"2003"},
+ "fixture-d/repo":{repositoryId:"1004",owner:"fixture-d",ownerId:"2004"},
+ "fixture-e/repo":{repositoryId:"1005",owner:"fixture-e",ownerId:"2005"},
+ "fixture-f/repo":{repositoryId:"1006",owner:"fixture-f",ownerId:"2006"}
+};
+async function withAttestation(action,input,tokenOptions={}) {
+ if (action!=="reserve") return input;
+ const identity=repositoryIdentities[input.repository];
+ if (!identity) throw new Error("test repository identity missing");
+ const token=await createGitHubOidcTestToken({
+  repository:input.repository,repositoryId:identity.repositoryId,
+  owner:identity.owner,ownerId:identity.ownerId,
+  runId:input.workflowRunId,...tokenOptions
+ });
+ return {...input,runAttestationToken:token};
+}
+async function callRaw(target,action,input,options={}) {
+ const req=await createSignedRequest(env,action,input,options);
+ const res=await target.fetch(req);
+ return {status:res.status,body:await res.json()};
+}
+async function call(target,action,input) {
+ return callRaw(target,action,await withAttestation(action,input));
 }
 const base=(id,repo="fixture-a/repo",overrides={})=>({provider:"github",credentialScope:SCOPE,windowId:WINDOW,
  controlPlaneProvider:"cloudflare",reservationId:"p59-76-"+id,workerId:"worker-"+id,operation:"core10",
@@ -56,7 +81,7 @@ describe("P59-003 Phase59.76 pinned installation scope and attribution",()=>{
   expect(seeded.body.status).toBe("RECORDED");
   const primaryInput=base("multi-primary","fixture-a/repo",{workflowRunId:"9101",operation:"search10"});
   expect((await call(stub,"reserve",primaryInput)).body.status).toBe("RESERVED");
-  const secondaryInput=base("multi-secondary","fixture-b/repo",{workflowRunId:"9102",operation:"search10"});
+  const secondaryInput=await withAttestation("reserve",base("multi-secondary","fixture-b/repo",{workflowRunId:"9102",operation:"search10"}));
   const invokeSecondary=()=>env.PINNED_SECONDARY_CALLER.fetch(new Request(
    "https://pinned-secondary/reserve",
    {method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"reserve",input:secondaryInput})}
@@ -90,7 +115,8 @@ describe("P59-003 Phase59.76 pinned installation scope and attribution",()=>{
     expect((await call(stub,"recordTelemetry",{provider:"github",credentialScope:SCOPE,windowId:WINDOW,telemetry:integrationTelemetry})).body.status).toBe("RECORDED");
 
     const callAs=async(callerId,secret,action,input)=>{
-      const request=await createSignedRequest(env,action,input,{callerId,secret});
+      const prepared=await withAttestation(action,input);
+      const request=await createSignedRequest(env,action,prepared,{callerId,secret});
       const response=await stub.fetch(request);
       return {status:response.status,body:await response.json()};
     };
@@ -156,5 +182,131 @@ describe("P59-003 Phase59.76 pinned installation scope and attribution",()=>{
       project_id:"SYNTHETIC-CONCURRENT",reserved_units:3,committed_units:0,uncertain_units:0
     });
   });
+
+
+  it("requires a signed GitHub OIDC run token and rejects forged or cross-run attribution",async()=>{
+    const missing=await callRaw(stub,"reserve",base("oidc-missing"));
+    expect(missing.status).toBe(503);
+    expect(missing.body.reason).toBe("GITHUB_OIDC_RUN_TOKEN_REQUIRED");
+
+    const wrongRunInput=base("oidc-wrong-run");
+    const wrongRun=await withAttestation("reserve",wrongRunInput,{runId:"999999"});
+    const wrongRunResult=await callRaw(stub,"reserve",wrongRun);
+    expect(wrongRunResult.status).toBe(403);
+    expect(wrongRunResult.body.reason).toBe("OIDC_RUN_ID_MISMATCH");
+
+    const crossRepoInput=base("oidc-cross-repo","fixture-b/repo");
+    const crossRepoToken=await createGitHubOidcTestToken({
+      repository:"fixture-a/repo",repositoryId:"1001",owner:"fixture-a",ownerId:"2001",runId:"9001"
+    });
+    const crossRepoResult=await callRaw(stub,"reserve",{...crossRepoInput,runAttestationToken:crossRepoToken});
+    expect(crossRepoResult.status).toBe(403);
+    expect(crossRepoResult.body.reason).toBe("OIDC_REPOSITORY_MISMATCH");
+
+    const forgedInput=base("oidc-forged");
+    const valid=await withAttestation("reserve",forgedInput);
+    const altered=valid.runAttestationToken.slice(0,-1)+(valid.runAttestationToken.endsWith("A")?"B":"A");
+    const forged=await callRaw(stub,"reserve",{...valid,runAttestationToken:altered});
+    expect(forged.status).toBe(401);
+    expect(forged.body.reason).toBe("OIDC_SIGNATURE_INVALID");
+  });
+
+  it("persists verified run metadata without persisting the raw OIDC token",async()=>{
+    const now=Math.floor(Date.now()/1000),reset=now+3600;
+    const telemetry=parseGitHubRateLimitHeaders({headers:{
+      "x-ratelimit-limit":"100","x-ratelimit-remaining":"40","x-ratelimit-used":"60",
+      "x-ratelimit-reset":String(reset),"x-ratelimit-resource":"code_search"
+    },credentialScope:SCOPE,observedAtEpoch:now,endpoint:"GET /search/code",method:"GET",status:200});
+    await call(stub,"recordTelemetry",{provider:"github",credentialScope:SCOPE,windowId:WINDOW,telemetry});
+    const input=base("oidc-persist","fixture-a/repo",{workflowRunId:"9401",operation:"core1"});
+    const reserved=await call(stub,"reserve",input);
+    expect(reserved.body.status).toBe("RESERVED");
+    const snap=await call(stub,"snapshot",{provider:"github",credentialScope:SCOPE,windowId:WINDOW});
+    const row=snap.body.reservations.find(x=>x.reservation_id==="p59-76-oidc-persist");
+    expect(row).toMatchObject({
+      workflow_run_id:"9401",workflow_run_attempt:"1",
+      workflow_ref:"fixture-a/repo/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"
+    });
+    expect(row.attestation_jti_hash).toMatch(/^[a-f0-9]{64}$/);
+    expect(row.attestation_issued_at_epoch).toBeGreaterThan(0);
+    expect(row.attestation_expires_at_epoch).toBeGreaterThan(row.attestation_issued_at_epoch);
+    expect(row.runAttestationToken).toBeUndefined();
+    expect(snap.body.projectCounterMigrations.map(x=>x.version)).toEqual(expect.arrayContaining(["v1","v2"]));
+  });
+
+  it("moves expired leases from reserved to uncertain atomically and rejects late settlement",async()=>{
+    const now=Math.floor(Date.now()/1000),reset=now+3600;
+    const telemetry=parseGitHubRateLimitHeaders({headers:{
+      "x-ratelimit-limit":"100","x-ratelimit-remaining":"40","x-ratelimit-used":"60",
+      "x-ratelimit-reset":String(reset),"x-ratelimit-resource":"core"
+    },credentialScope:SCOPE,observedAtEpoch:now,endpoint:"GET /repos/fixture-a/repo",method:"GET",status:200});
+    await call(stub,"recordTelemetry",{provider:"github",credentialScope:SCOPE,windowId:WINDOW,telemetry,testNowEpoch:now});
+    const reservation=base("stale-lease","fixture-a/repo",{workflowRunId:"9501",testNowEpoch:now});
+    expect((await call(stub,"reserve",reservation)).body.status).toBe("RESERVED");
+    const sweep=await call(stub,"expireReservations",{provider:"github",credentialScope:SCOPE,windowId:WINDOW,testNowEpoch:now+31});
+    expect(sweep.body.status).toBe("EXPIRY_SWEEP_COMPLETE");
+    expect(sweep.body.expiredCount).toBeGreaterThanOrEqual(1);
+    const snapshot=await call(stub,"snapshot",{provider:"github",credentialScope:SCOPE,windowId:WINDOW});
+    const row=snapshot.body.reservations.find(x=>x.reservation_id==="p59-76-stale-lease");
+    expect(row.status).toBe("UNCERTAIN_BUDGET_RETAINED");
+    const counter=snapshot.body.projectBucketCounters.find(x=>x.project_id==="P10CR" && x.bucket_id==="core" && x.provider_window_id===telemetry.window_id);
+    expect(counter).toMatchObject({reserved_units:0,uncertain_units:10});
+    const late=await call(stub,"settle",{...reservation,actualByBucket:{core:10},testNowEpoch:now+32});
+    expect(late.status).toBe(400);
+  });
+
+  it("reconciles uncertain project counters only from linked authoritative response evidence",async()=>{
+    const now=Math.floor(Date.now()/1000),reset=now+3600;
+    const initial=parseGitHubRateLimitHeaders({headers:{
+      "x-ratelimit-limit":"100","x-ratelimit-remaining":"40","x-ratelimit-used":"60",
+      "x-ratelimit-reset":String(reset),"x-ratelimit-resource":"graphql"
+    },credentialScope:SCOPE,observedAtEpoch:now,endpoint:"POST /graphql",method:"POST",status:200});
+    await call(stub,"recordTelemetry",{provider:"github",credentialScope:SCOPE,windowId:WINDOW,telemetry:initial});
+    const reservation=base("uncertain-reconcile","fixture-a/repo",{workflowRunId:"9601",operation:"graphql10"});
+    expect((await call(stub,"reserve",reservation)).body.status).toBe("RESERVED");
+    const linked=parseGitHubRateLimitHeaders({headers:{
+      "x-ratelimit-limit":"100","x-ratelimit-remaining":"30","x-ratelimit-used":"70",
+      "x-ratelimit-reset":String(reset),"x-ratelimit-resource":"graphql"
+    },credentialScope:SCOPE,observedAtEpoch:now+1,endpoint:"POST /graphql",method:"POST",status:200});
+    const recorded=await call(stub,"recordTelemetry",{
+      provider:"github",credentialScope:SCOPE,windowId:WINDOW,
+      reservationId:"p59-76-uncertain-reconcile",telemetry:linked
+    });
+    expect(recorded.body.status).toBe("RECORDED");
+    expect((await call(stub,"markUncertain",reservation)).body.status).toBe("UNCERTAIN_BUDGET_RETAINED");
+    const reconciled=await call(stub,"reconcileUncertain",reservation);
+    expect(reconciled.body.status).toBe("RECONCILED_TELEMETRY_LINKED");
+    const snap=await call(stub,"snapshot",{provider:"github",credentialScope:SCOPE,windowId:WINDOW});
+    const counter=snap.body.projectBucketCounters.find(x=>x.project_id==="P10CR" && x.bucket_id==="graphql" && x.provider_window_id===initial.window_id);
+    expect(counter).toMatchObject({reserved_units:0,uncertain_units:0,committed_units:10});
+    expect(snap.body.reconciliationAudit.some(x=>x.reservation_id==="p59-76-uncertain-reconcile")).toBe(true);
+  });
+
+  it("expires only old, reset, fully resolved project counters and keeps audit history",async()=>{
+    const now=Math.floor(Date.now()/1000);
+    const oldNow=now-31*86400;
+    const reset=oldNow+3600;
+    const telemetry=parseGitHubRateLimitHeaders({headers:{
+      "x-ratelimit-limit":"100","x-ratelimit-remaining":"40","x-ratelimit-used":"60",
+      "x-ratelimit-reset":String(reset),"x-ratelimit-resource":"integration_manifest"
+    },credentialScope:SCOPE,observedAtEpoch:oldNow,endpoint:"GET /integrations",method:"GET",status:200});
+    await call(stub,"recordTelemetry",{provider:"github",credentialScope:SCOPE,windowId:WINDOW,telemetry,testNowEpoch:oldNow});
+    const reservation=base("old-settled","fixture-a/repo",{
+      workflowRunId:"9701",operation:"integration1",testNowEpoch:oldNow
+    });
+    expect((await call(stub,"reserve",reservation)).body.status).toBe("RESERVED");
+    expect((await call(stub,"settle",{...reservation,actualByBucket:{integration_manifest:1},testNowEpoch:oldNow+1})).body.status).toBe("SETTLED");
+    const before=await call(stub,"snapshot",{provider:"github",credentialScope:SCOPE,windowId:WINDOW});
+    expect(before.body.projectBucketCounters.some(x=>x.project_id==="P10CR" && x.bucket_id==="integration_manifest" && x.provider_window_id===telemetry.window_id)).toBe(true);
+    const sweep=await call(stub,"expireReservations",{
+      provider:"github",credentialScope:SCOPE,windowId:WINDOW,
+      testNowEpoch:oldNow+3600+31*86400
+    });
+    expect(sweep.body.expiredProjectCounterCount).toBeGreaterThanOrEqual(1);
+    const after=await call(stub,"snapshot",{provider:"github",credentialScope:SCOPE,windowId:WINDOW});
+    expect(after.body.projectBucketCounters.some(x=>x.project_id==="P10CR" && x.bucket_id==="integration_manifest" && x.provider_window_id===telemetry.window_id)).toBe(false);
+    expect(after.body.projectCounterExpiryAudit.some(x=>x.project_id==="P10CR" && x.bucket_id==="integration_manifest" && x.provider_window_id===telemetry.window_id && x.committed_units===1)).toBe(true);
+  });
+
 
 });
