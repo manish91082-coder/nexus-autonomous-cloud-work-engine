@@ -2,7 +2,7 @@ name: Phase 59.35 Cloudflare Workers SQLite Durable Object Runtime Tests
 
 on:
   push:
-    branches: [master, phase59-35-quota-do-runtime-tests, phase59-36-cross-worker-caller, phase59-37-internal-caller-auth, phase59-39-transactional-telemetry-ingestion, phase59-40-telemetry-driven-admission, phase59-41-quota-client-lifecycle, phase59-42-secondary-rate-limit-controller, phase59-43-lease-renewal-uncertain-reconciliation, phase59-44-read-only-shadow-worker, phase59-53-project-cell-durable-swarm-ledger, phase59-58-durable-dispatcher-shadow-integration, phase59-61-budget-dispatcher-integration, phase59-62-dependency-hardening, phase59-63-independent-workflow-run-proof, phase59-64-default-branch-execution-guard, phase59-64-host-slot-run-identity-binding, phase59-65-current-task-dispatch-guard, phase59-66-publisher-api-boundary, phase59-67-sanitized-summary-schema, phase59-68-publisher-branch-integrity, phase59-69-artifact-provenance, phase59-70-offline-publisher-dry-run, phase59-71-publisher-ambiguous-write-recovery, phase59-76-installation-scope-attribution, phase59-77-atomic-project-fairshare]
+    branches: [master, phase59-35-quota-do-runtime-tests, phase59-36-cross-worker-caller, phase59-37-internal-caller-auth, phase59-39-transactional-telemetry-ingestion, phase59-40-telemetry-driven-admission, phase59-41-quota-client-lifecycle, phase59-42-secondary-rate-limit-controller, phase59-43-lease-renewal-uncertain-reconciliation, phase59-44-read-only-shadow-worker, phase59-53-project-cell-durable-swarm-ledger, phase59-58-durable-dispatcher-shadow-integration, phase59-61-budget-dispatcher-integration, phase59-62-dependency-hardening, phase59-63-independent-workflow-run-proof, phase59-64-default-branch-execution-guard, phase59-64-host-slot-run-identity-binding, phase59-65-current-task-dispatch-guard, phase59-66-publisher-api-boundary, phase59-67-sanitized-summary-schema, phase59-68-publisher-branch-integrity, phase59-69-artifact-provenance, phase59-70-offline-publisher-dry-run, phase59-71-publisher-ambiguous-write-recovery, phase59-76-installation-scope-attribution, phase59-77-atomic-project-fairshare, phase59-78-pinned-client-oidc-attestation]
     paths:
       - 'cloud/swarm/quota-ledger-do.mjs'
       - 'cloud/swarm/swarm-run-do.mjs'
@@ -17,6 +17,8 @@ on:
       - 'cloud/swarm/github-quota-telemetry.mjs'
       - 'cloud/swarm/github-operation-registry.mjs'
       - 'cloud/swarm/quota-ledger-client.mjs'
+      - 'cloud/swarm/github-oidc-attestation.mjs'
+      - 'cloud/swarm/legacy-shadow-quota-client.mjs'
       - 'cloud/swarm/read-only-swarm-worker.mjs'
       - 'cloud/swarm/github-secondary-rate-limit.mjs'
       - 'cloud/swarm/worker-tests/**'
@@ -37,7 +39,7 @@ on:
       - '.github/workflows/phase59-63-independent-workflow-run-proof.yml'
       - '.github/workflows/phase59-35-quota-do-runtime-tests.yml'
   pull_request:
-    branches: [master, phase59-57-constrained-publisher-separation, phase59-61-budget-dispatcher-integration, phase59-62-dependency-hardening, phase59-63-independent-workflow-run-proof, phase59-64-default-branch-execution-guard, phase59-64-host-slot-run-identity-binding, phase59-65-current-task-dispatch-guard, phase59-66-publisher-api-boundary, phase59-67-sanitized-summary-schema, phase59-68-publisher-branch-integrity, phase59-69-artifact-provenance, phase59-70-offline-publisher-dry-run, phase59-75-global-quota-scope-audit, phase59-76-installation-scope-attribution]
+    branches: [master, phase59-57-constrained-publisher-separation, phase59-61-budget-dispatcher-integration, phase59-62-dependency-hardening, phase59-63-independent-workflow-run-proof, phase59-64-default-branch-execution-guard, phase59-64-host-slot-run-identity-binding, phase59-65-current-task-dispatch-guard, phase59-66-publisher-api-boundary, phase59-67-sanitized-summary-schema, phase59-68-publisher-branch-integrity, phase59-69-artifact-provenance, phase59-70-offline-publisher-dry-run, phase59-75-global-quota-scope-audit, phase59-76-installation-scope-attribution, phase59-77-atomic-project-fairshare, phase59-78-pinned-client-oidc-attestation]
   workflow_dispatch:
 
 permissions:
@@ -97,7 +99,7 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Run independent-host client offline tests
-        run: node --test ../independent-host-tests/host-client.test.mjs ../independent-host-tests/cross-run-client.test.mjs ../independent-host-tests/owner-preflight.test.mjs
+        run: node --test ../independent-host-tests/host-client.test.mjs ../independent-host-tests/cross-run-client.test.mjs ../independent-host-tests/owner-preflight.test.mjs ../independent-host-tests/pinned-quota-client.test.mjs
 
       - name: Validate owner-gated independent-host workflow YAML syntax
         run: ruby -e 'require "yaml"; [".github/workflows/phase59-62-independent-host-test.yml", ".github/workflows/phase59-63-independent-workflow-run-proof.yml", ".github/workflows/p10cr-constrained-publisher.yml", ".github/workflows/mission-autonomous-worker.yml", ".github/workflows/phase59-35-quota-do-runtime-tests.yml"].each { |path| YAML.parse_file("../../../" + path) }; puts "YAML_SYNTAX_PASS"'
