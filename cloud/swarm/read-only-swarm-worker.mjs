@@ -8,7 +8,7 @@
  * - injects a deterministic provider response instead of using global fetch;
  * - has no publisher, repository-write, model, billing or account capability.
  */
-import { executeQuotaGuardedGitHubRequest } from "./quota-ledger-client.mjs";
+import { executeQuotaGuardedGitHubRequest } from "./legacy-shadow-quota-client.mjs";
 
 const CANONICAL_REPOSITORY = "manish91082-coder/nexus-autonomous-cloud-work-engine";
 const CANONICAL_URL = "https://api.github.com/repos/" + CANONICAL_REPOSITORY;
