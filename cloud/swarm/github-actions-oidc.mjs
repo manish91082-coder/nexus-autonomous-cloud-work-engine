@@ -62,11 +62,13 @@ export async function verifyGitHubActionsOidcToken(token,env,nowEpoch=Math.floor
   return fail(403,"OIDC_REF_NOT_ALLOWLISTED");
  if(typeof claims.workflow_ref!=="string"||!Array.isArray(policy.workflowRefs)||!policy.workflowRefs.includes(claims.workflow_ref))
   return fail(403,"OIDC_WORKFLOW_NOT_ALLOWLISTED");
+ if(!validSha(claims.workflow_sha)||!Array.isArray(policy.workflowShas)
+  ||!policy.workflowShas.includes(claims.workflow_sha.toLowerCase()))
+  return fail(403,"OIDC_WORKFLOW_SHA_NOT_ALLOWLISTED");
  if(typeof claims.event_name!=="string"||!Array.isArray(policy.events)||!policy.events.includes(claims.event_name))
   return fail(403,"OIDC_EVENT_NOT_ALLOWLISTED");
  if(claims.sub!=="repo:"+repository+":ref:"+ref)return fail(403,"OIDC_SUBJECT_MISMATCH");
  if(!validRun(claims.run_id)||!validRun(claims.run_attempt)||!validSha(claims.sha)
-  ||(claims.workflow_sha!==undefined&&!validSha(claims.workflow_sha))
   ||typeof claims.jti!=="string"||claims.jti.length<8||claims.jti.length>256)
   return fail(401,"OIDC_RUN_IDENTITY_INVALID");
  return {ok:true,claims:{
