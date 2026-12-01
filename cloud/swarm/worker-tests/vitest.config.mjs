@@ -173,6 +173,7 @@ export default defineConfig({
             modules: [
               { type: "ESModule", path: "./quota-ledger-host.mjs" },
               { type: "ESModule", path: "./quota-ledger-do.mjs" },
+              { type: "ESModule", path: "./github-oidc-attestation.mjs" },
               { type: "ESModule", path: "./quota-ledger-contract.mjs" },
               { type: "ESModule", path: "./github-quota-telemetry.mjs" },
               { type: "ESModule", path: "./github-operation-registry.mjs" },
