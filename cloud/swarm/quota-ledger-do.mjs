@@ -537,7 +537,7 @@ export class QuotaLedgerDO extends DurableObject {
     const audience = this.env?.NEXUS_QUOTA_OIDC_AUDIENCE;
     const workflowPath = this.env?.NEXUS_QUOTA_OIDC_WORKFLOW_PATH;
     const ref = this.env?.NEXUS_QUOTA_OIDC_EXPECTED_REF;
-    const workflowRef = callerPolicy?.workflowRef
+    const workflowRef = repositoryIdentity?.workflowRef || callerPolicy?.workflowRef
       || (testMode && typeof workflowPath === "string" && typeof ref === "string"
         ? input.repository + "/" + workflowPath + "@" + ref : null);
     if (!repositoryIdentity || typeof repositoryIdentity.repositoryId !== "string"
