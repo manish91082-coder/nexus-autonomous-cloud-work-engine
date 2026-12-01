@@ -585,9 +585,15 @@ export class QuotaLedgerDO extends DurableObject {
     return true;
   }
 
-  #reserve(input, callerId, callerPolicy = null) {
+  #reserve(input, callerId, callerPolicy = null, runAttestation = null) {
     validateQuotaRequest(input);
     if (this.requirePinnedScope && !callerPolicy) throw new QuotaLedgerError("owner-approved caller/project policy required");
+    if (this.requirePinnedScope && (!runAttestation
+      || runAttestation.repository !== input.repository
+      || runAttestation.runId !== input.workflowRunId
+      || !runAttestation.runAttempt || !runAttestation.sha || !runAttestation.workflowRef)) {
+      throw new QuotaLedgerError("cryptographically verified workflow-run attestation required");
+    }
     let operationCosts;
     let bucketPolicies;
     let projectPolicies = {};
@@ -648,7 +654,7 @@ export class QuotaLedgerDO extends DurableObject {
     }
 
     const sql = this.ctx.storage.sql;
-    const now = Math.floor(Date.now() / 1000);
+    const now = this.#nowEpoch(input);
     try {
       const ttlSeconds = Number(this.env?.NEXUS_QUOTA_RESERVATION_TTL_SECONDS ?? 300);
       if (!Number.isSafeInteger(ttlSeconds) || ttlSeconds < 30 || ttlSeconds > 900) {
@@ -667,10 +673,18 @@ export class QuotaLedgerDO extends DurableObject {
         }
         this.#expireReservations(now);
         const prior = sql.exec(
-          "SELECT reservation_id FROM quota_reservations WHERE reservation_id = ?",
+          "SELECT * FROM quota_reservations WHERE reservation_id = ?",
           input.reservationId
         ).toArray()[0];
-        if (prior) return { reservationId: input.reservationId, status: "DUPLICATE_RESERVATION" };
+        if (prior) {
+          if (this.requirePinnedScope && (prior.project_id !== input.projectId
+            || prior.repository !== input.repository || prior.workflow_run_id !== input.workflowRunId
+            || prior.workflow_run_attempt !== runAttestation.runAttempt
+            || prior.workflow_sha !== runAttestation.sha || prior.workflow_ref !== runAttestation.workflowRef)) {
+            throw new QuotaLedgerError("DUPLICATE_RESERVATION_IDENTITY_CONFLICT");
+          }
+          return { reservationId: input.reservationId, status: "DUPLICATE_RESERVATION" };
+        }
 
         const secondaryControl = sql.exec(
           "SELECT * FROM quota_secondary_control WHERE credential_scope=?",
@@ -839,16 +853,24 @@ export class QuotaLedgerDO extends DurableObject {
             telemetryObservedAt:plan.telemetryObservedAt
           };
         }
-        sql.exec(`INSERT INTO quota_reservations
+        sql.exec(\`INSERT INTO quota_reservations
           (reservation_id,worker_id,caller_id,operation,request_fingerprint,expires_at_epoch,
-           reserved_by_bucket_json,status,created_at_epoch,project_id,repository,workflow_run_id,task_id)
-          VALUES (?,?,?,?,?,?,?, 'RESERVED', ?,?,?,?,?)`,
+           reserved_by_bucket_json,status,created_at_epoch,project_id,repository,workflow_run_id,task_id,
+           workflow_run_attempt,workflow_sha,workflow_ref,attestation_jti_hash,
+           attestation_issued_at_epoch,attestation_expires_at_epoch)
+          VALUES (?,?,?,?,?,?,?, 'RESERVED', ?,?,?,?,?,?,?,?,?,?,?)\`,
           input.reservationId,input.workerId,callerId,input.operation,
           input.requestFingerprint ?? "",now+ttlSeconds,JSON.stringify(reservedByBucket),now,
           this.requirePinnedScope ? input.projectId : "UNATTRIBUTED_LEGACY",
           this.requirePinnedScope ? input.repository : "",
           this.requirePinnedScope ? input.workflowRunId : "",
-          this.requirePinnedScope ? input.taskId : "");
+          this.requirePinnedScope ? input.taskId : "",
+          this.requirePinnedScope ? runAttestation.runAttempt : "",
+          this.requirePinnedScope ? runAttestation.sha : "",
+          this.requirePinnedScope ? runAttestation.workflowRef : "",
+          this.requirePinnedScope ? runAttestation.jtiHash : "",
+          this.requirePinnedScope ? runAttestation.issuedAtEpoch : 0,
+          this.requirePinnedScope ? runAttestation.expiresAtEpoch : 0);
         if (reviewedOperation) {
           sql.exec("INSERT INTO quota_secondary_inflight(reservation_id,credential_scope,endpoint_key,expires_at_epoch) VALUES(?,?,?,?)",
             input.reservationId,input.credentialScope,secondaryEndpoint,now+ttlSeconds);
@@ -883,7 +905,7 @@ export class QuotaLedgerDO extends DurableObject {
     if (!Number.isSafeInteger(maxLifetimeSeconds) || maxLifetimeSeconds < 300 || maxLifetimeSeconds > 3600) {
       throw new QuotaLedgerError("maximum reservation lifetime must be 300–3600 seconds");
     }
-    const now = Math.floor(Date.now() / 1000);
+    const now = this.#nowEpoch(input);
     const sql = this.ctx.storage.sql;
     const result = this.ctx.storage.transactionSync(() => {
       // A heartbeat is also a lease boundary. Expiry must be committed before
@@ -983,6 +1005,43 @@ export class QuotaLedgerDO extends DurableObject {
     }
     return expired.length;
   }
+  #expireProjectCounters(now) {
+    const retentionSeconds = Number(this.env?.NEXUS_QUOTA_PROJECT_COUNTER_RETENTION_SECONDS ?? 2592000);
+    if (!Number.isSafeInteger(retentionSeconds) || retentionSeconds < 604800 || retentionSeconds > 7776000) {
+      throw new QuotaLedgerError("project counter retention must be between 7 and 90 days");
+    }
+    const sql = this.ctx.storage.sql;
+    const cutoff = now - retentionSeconds;
+    const candidates = sql.exec("SELECT * FROM quota_project_bucket_counters WHERE updated_at_epoch<=? AND reserved_units=0 AND uncertain_units=0 ORDER BY updated_at_epoch,project_id,bucket_id,provider_window_id", cutoff).toArray();
+    const unresolved = sql.exec("SELECT project_id,reserved_by_bucket_json FROM quota_reservations WHERE status IN ('RESERVED','UNCERTAIN_BUDGET_RETAINED','PARTIALLY_RECONCILED')").toArray();
+    let expiredCount = 0;
+    for (const row of candidates) {
+      const telemetry = sql.exec("SELECT MAX(reset_at_epoch) AS reset_at_epoch FROM quota_telemetry_observations WHERE bucket_id=? AND window_id=?", row.bucket_id,row.provider_window_id).toArray()[0];
+      const resetAt = telemetry?.reset_at_epoch;
+      if (!Number.isSafeInteger(resetAt) || resetAt > cutoff) continue;
+      let hasUnresolved = false;
+      for (const active of unresolved) {
+        if (active.project_id !== row.project_id) continue;
+        let reserved;
+        try { reserved = JSON.parse(active.reserved_by_bucket_json || "{}"); }
+        catch { throw new QuotaLedgerError("unresolved reservation JSON is corrupt; project counter expiry halted"); }
+        if (reserved?.[row.bucket_id]?.providerWindowId === row.provider_window_id) {
+          hasUnresolved = true;
+          break;
+        }
+      }
+      if (hasUnresolved) continue;
+      const auditId = crypto.randomUUID();
+      sql.exec("INSERT INTO quota_project_counter_expiry_audit (audit_id,project_id,bucket_id,provider_window_id,reserved_units,committed_units,uncertain_units,reset_at_epoch,expired_at_epoch,reason) VALUES (?,?,?,?,?,?,?,?,?,?)",
+        auditId,row.project_id,row.bucket_id,row.provider_window_id,row.reserved_units,
+        row.committed_units,row.uncertain_units,resetAt,now,"WINDOW_RESET_PLUS_RETENTION_NO_UNRESOLVED_RESERVATIONS");
+      sql.exec("DELETE FROM quota_project_bucket_counters WHERE project_id=? AND bucket_id=? AND provider_window_id=? AND reserved_units=0 AND uncertain_units=0 AND updated_at_epoch<=?",
+        row.project_id,row.bucket_id,row.provider_window_id,cutoff);
+      expiredCount += 1;
+    }
+    return expiredCount;
+  }
+
   #settle(input, callerId) {
     nonEmpty(input?.reservationId, "reservationId");
     nonEmpty(input?.workerId, "workerId");
@@ -993,7 +1052,7 @@ export class QuotaLedgerDO extends DurableObject {
       // Expire leases before accepting a worker's completion. Otherwise a
       // delayed worker could settle stale work after its lease deadline but
       // before another request happens to run the expiry sweep.
-      const now = Math.floor(Date.now() / 1000);
+      const now = this.#nowEpoch(input);
       this.#expireReservations(now);
       const rec = sql.exec("SELECT * FROM quota_reservations WHERE reservation_id=?",
         input.reservationId).toArray()[0];
@@ -1218,7 +1277,7 @@ export class QuotaLedgerDO extends DurableObject {
   #reconcileUncertain(input, callerId) {
     nonEmpty(input?.reservationId, "reservationId");
     nonEmpty(input?.workerId, "workerId");
-    const now = Math.floor(Date.now() / 1000);
+    const now = this.#nowEpoch(input);
     const sql = this.ctx.storage.sql;
     return this.ctx.storage.transactionSync(() => {
       const row = sql.exec("SELECT * FROM quota_reservations WHERE reservation_id=?",
@@ -1333,7 +1392,7 @@ export class QuotaLedgerDO extends DurableObject {
     if (telemetry.window_id !== `${telemetry.bucket_id}:${reset}`) {
       throw new QuotaLedgerError("telemetry window identity mismatch");
     }
-    const now = Math.floor(Date.now() / 1000);
+    const now = this.#nowEpoch(input);
     const age = now - observed;
     if (age < -5) throw new QuotaLedgerError("FUTURE_TELEMETRY");
     if (age > 300) throw new QuotaLedgerError("STALE_TELEMETRY");
@@ -1548,7 +1607,9 @@ export class QuotaLedgerDO extends DurableObject {
       secondaryControl: sql.exec("SELECT * FROM quota_secondary_control ORDER BY credential_scope").toArray()[0] ?? null,
       secondaryInflight: sql.exec("SELECT * FROM quota_secondary_inflight ORDER BY expires_at_epoch").toArray(),
       secondaryEndpointPoints: sql.exec("SELECT * FROM quota_secondary_endpoint_points ORDER BY occurred_at_epoch").toArray(),
-      reconciliationAudit: sql.exec("SELECT * FROM quota_reconciliation_audit ORDER BY created_at_epoch").toArray()
+      reconciliationAudit: sql.exec("SELECT * FROM quota_reconciliation_audit ORDER BY created_at_epoch").toArray(),
+      projectCounterMigrations: sql.exec("SELECT * FROM quota_project_counter_migrations ORDER BY version").toArray(),
+      projectCounterExpiryAudit: sql.exec("SELECT * FROM quota_project_counter_expiry_audit ORDER BY expired_at_epoch").toArray()
     };
   }
 }
