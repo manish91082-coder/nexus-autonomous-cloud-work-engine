@@ -111,6 +111,7 @@ export class QuotaLedgerDO extends DurableObject {
       workflow_run_id TEXT NOT NULL DEFAULT '',
       task_id TEXT NOT NULL DEFAULT '',
       workflow_run_attempt TEXT NOT NULL DEFAULT '',
+      run_sha TEXT NOT NULL DEFAULT '',
       workflow_sha TEXT NOT NULL DEFAULT '',
       workflow_ref TEXT NOT NULL DEFAULT '',
       attestation_jti_hash TEXT NOT NULL DEFAULT '',
@@ -145,6 +146,7 @@ export class QuotaLedgerDO extends DurableObject {
     if (!reservationColumns.some(column => column.name === "workflow_run_id")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN workflow_run_id TEXT NOT NULL DEFAULT ''");
     if (!reservationColumns.some(column => column.name === "task_id")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN task_id TEXT NOT NULL DEFAULT ''");
     if (!reservationColumns.some(column => column.name === "workflow_run_attempt")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN workflow_run_attempt TEXT NOT NULL DEFAULT ''");
+    if (!reservationColumns.some(column => column.name === "run_sha")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN run_sha TEXT NOT NULL DEFAULT ''");
     if (!reservationColumns.some(column => column.name === "workflow_sha")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN workflow_sha TEXT NOT NULL DEFAULT ''");
     if (!reservationColumns.some(column => column.name === "workflow_ref")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN workflow_ref TEXT NOT NULL DEFAULT ''");
     if (!reservationColumns.some(column => column.name === "attestation_jti_hash")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN attestation_jti_hash TEXT NOT NULL DEFAULT ''");
@@ -170,7 +172,7 @@ export class QuotaLedgerDO extends DurableObject {
       version TEXT PRIMARY KEY,
       applied_at_epoch INTEGER NOT NULL
     )`);
-    sql.exec(\`CREATE TABLE IF NOT EXISTS quota_project_counter_expiry_audit (
+    sql.exec(`CREATE TABLE IF NOT EXISTS quota_project_counter_expiry_audit (
       audit_id TEXT PRIMARY KEY,
       project_id TEXT NOT NULL,
       bucket_id TEXT NOT NULL,
@@ -181,7 +183,7 @@ export class QuotaLedgerDO extends DurableObject {
       reset_at_epoch INTEGER NOT NULL,
       expired_at_epoch INTEGER NOT NULL,
       reason TEXT NOT NULL
-    )\`);
+    )`);
     const projectCounterMigration = sql.exec(
       "SELECT version FROM quota_project_counter_migrations WHERE version='v1'"
     ).toArray()[0];
@@ -561,6 +563,7 @@ export class QuotaLedgerDO extends DurableObject {
       runAttempt:verified.claims.run_attempt,
       repository:verified.claims.repository,
       sha:verified.claims.sha,
+      workflowSha:verified.claims.workflow_sha,
       workflowRef:verified.claims.workflow_ref,
       issuedAtEpoch:verified.claims.iat,
       expiresAtEpoch:verified.claims.exp,
@@ -591,7 +594,7 @@ export class QuotaLedgerDO extends DurableObject {
     if (this.requirePinnedScope && (!runAttestation
       || runAttestation.repository !== input.repository
       || runAttestation.runId !== input.workflowRunId
-      || !runAttestation.runAttempt || !runAttestation.sha || !runAttestation.workflowRef)) {
+      || !runAttestation.runAttempt || !runAttestation.sha || !runAttestation.workflowSha || !runAttestation.workflowRef)) {
       throw new QuotaLedgerError("cryptographically verified workflow-run attestation required");
     }
     let operationCosts;
@@ -680,7 +683,8 @@ export class QuotaLedgerDO extends DurableObject {
           if (this.requirePinnedScope && (prior.project_id !== input.projectId
             || prior.repository !== input.repository || prior.workflow_run_id !== input.workflowRunId
             || prior.workflow_run_attempt !== runAttestation.runAttempt
-            || prior.workflow_sha !== runAttestation.sha || prior.workflow_ref !== runAttestation.workflowRef)) {
+            || prior.run_sha !== runAttestation.sha || prior.workflow_sha !== runAttestation.workflowSha
+            || prior.workflow_ref !== runAttestation.workflowRef)) {
             throw new QuotaLedgerError("DUPLICATE_RESERVATION_IDENTITY_CONFLICT");
           }
           return { reservationId: input.reservationId, status: "DUPLICATE_RESERVATION" };
@@ -853,12 +857,12 @@ export class QuotaLedgerDO extends DurableObject {
             telemetryObservedAt:plan.telemetryObservedAt
           };
         }
-        sql.exec(\`INSERT INTO quota_reservations
+        sql.exec(`INSERT INTO quota_reservations
           (reservation_id,worker_id,caller_id,operation,request_fingerprint,expires_at_epoch,
            reserved_by_bucket_json,status,created_at_epoch,project_id,repository,workflow_run_id,task_id,
-           workflow_run_attempt,workflow_sha,workflow_ref,attestation_jti_hash,
+           workflow_run_attempt,run_sha,workflow_sha,workflow_ref,attestation_jti_hash,
            attestation_issued_at_epoch,attestation_expires_at_epoch)
-          VALUES (?,?,?,?,?,?,?, 'RESERVED', ?,?,?,?,?,?,?,?,?,?,?)\`,
+          VALUES (?,?,?,?,?,?,?, 'RESERVED', ?,?,?,?,?,?,?,?,?,?,?,?)`,
           input.reservationId,input.workerId,callerId,input.operation,
           input.requestFingerprint ?? "",now+ttlSeconds,JSON.stringify(reservedByBucket),now,
           this.requirePinnedScope ? input.projectId : "UNATTRIBUTED_LEGACY",
@@ -867,6 +871,7 @@ export class QuotaLedgerDO extends DurableObject {
           this.requirePinnedScope ? input.taskId : "",
           this.requirePinnedScope ? runAttestation.runAttempt : "",
           this.requirePinnedScope ? runAttestation.sha : "",
+          this.requirePinnedScope ? runAttestation.workflowSha : "",
           this.requirePinnedScope ? runAttestation.workflowRef : "",
           this.requirePinnedScope ? runAttestation.jtiHash : "",
           this.requirePinnedScope ? runAttestation.issuedAtEpoch : 0,
