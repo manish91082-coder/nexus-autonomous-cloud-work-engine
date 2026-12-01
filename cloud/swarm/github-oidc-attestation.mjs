@@ -101,9 +101,9 @@ function validateClaims(claims, expected, nowEpoch) {
   if (claims.ref !== expected.ref) return "OIDC_REF_MISMATCH";
   if (claims.sub !== "repo:" + expected.repository + ":ref:" + expected.ref) return "OIDC_SUBJECT_MISMATCH";
   if (claims.workflow_ref !== expected.workflowRef) return "OIDC_WORKFLOW_REF_MISMATCH";
+  if (!claims.workflow_ref.endsWith("/" + expected.workflowPath + "@" + expected.ref)) return "OIDC_WORKFLOW_PATH_MISMATCH";
   if (claims.workflow !== undefined && typeof claims.workflow !== "string") return "OIDC_WORKFLOW_CLAIM_INVALID";
-  if (claims.event_name !== undefined
-    && !["push", "workflow_dispatch", "schedule"].includes(claims.event_name)) {
+  if (typeof claims.event_name !== "string" || !["push", "workflow_dispatch", "schedule"].includes(claims.event_name)) {
     return "OIDC_EVENT_NOT_ALLOWED";
   }
   if (claims.runner_environment !== "github-hosted") return "OIDC_RUNNER_ENVIRONMENT_NOT_ALLOWED";
