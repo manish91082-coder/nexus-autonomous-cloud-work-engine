@@ -113,7 +113,8 @@ export class QuotaLedgerDO extends DurableObject {
       workflow_run_attempt TEXT NOT NULL DEFAULT '',
       commit_sha TEXT NOT NULL DEFAULT '',
       ref TEXT NOT NULL DEFAULT '',
-      workflow_ref TEXT NOT NULL DEFAULT ''
+      workflow_ref TEXT NOT NULL DEFAULT '',
+      workflow_sha TEXT NOT NULL DEFAULT ''
     )`);
     const reservationColumns = sql.exec("PRAGMA table_info(quota_reservations)").toArray();
     if (!reservationColumns.some(column => column.name === "request_fingerprint")) {
@@ -146,6 +147,7 @@ export class QuotaLedgerDO extends DurableObject {
     if (!reservationColumns.some(column => column.name === "commit_sha")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN commit_sha TEXT NOT NULL DEFAULT ''");
     if (!reservationColumns.some(column => column.name === "ref")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN ref TEXT NOT NULL DEFAULT ''");
     if (!reservationColumns.some(column => column.name === "workflow_ref")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN workflow_ref TEXT NOT NULL DEFAULT ''");
+    if (!reservationColumns.some(column => column.name === "workflow_sha")) sql.exec("ALTER TABLE quota_reservations ADD COLUMN workflow_sha TEXT NOT NULL DEFAULT ''");
     sql.exec("CREATE INDEX IF NOT EXISTS quota_reservations_project_status ON quota_reservations(project_id,status,created_at_epoch)");
     const bucketColumns = sql.exec("PRAGMA table_info(quota_bucket_counters)").toArray();
     if (!bucketColumns.some(column => column.name === "global_protected_reserve_units")) {
@@ -350,6 +352,7 @@ export class QuotaLedgerDO extends DurableObject {
         if(input.projectId!==callerPolicy.projectId||input.repository!==claims.repository
           ||input.workflowRunId!==claims.runId||input.workflowRunAttempt!==claims.runAttempt
           ||input.commitSha!==claims.sha||input.ref!==claims.ref||input.workflowRef!==claims.workflowRef
+          ||input.workflowSha!==claims.workflowSha
           ||typeof input.taskId!=="string"||!callerPolicy.taskIds.includes(input.taskId))
           return Response.json({status:"REJECTED",reason:"QUOTA_ATTRIBUTION_NOT_AUTHORIZED"},{status:403});
       }
@@ -359,7 +362,8 @@ export class QuotaLedgerDO extends DurableObject {
         const sameRun=row&&row.caller_id===auth.callerId&&row.project_id===callerPolicy.projectId
           &&row.repository===claims.repository&&row.workflow_run_id===claims.runId
           &&row.workflow_run_attempt===claims.runAttempt&&row.commit_sha===claims.sha
-          &&row.ref===claims.ref&&row.workflow_ref===claims.workflowRef&&row.task_id===input.taskId;
+          &&row.ref===claims.ref&&row.workflow_ref===claims.workflowRef
+          &&row.workflow_sha===claims.workflowSha&&row.task_id===input.taskId;
         if(!sameRun)return Response.json({status:"REJECTED",reason:"RESERVATION_ATTESTATION_MISMATCH"},{status:403});
       }else if(body.action==="recordTelemetry"&&auth.callerId!=="primary"){
         return Response.json({status:"REJECTED",reason:"UNBOUND_TELEMETRY_REQUIRES_PRIMARY"},{status:403});
@@ -771,8 +775,8 @@ export class QuotaLedgerDO extends DurableObject {
         sql.exec(`INSERT INTO quota_reservations
           (reservation_id,worker_id,caller_id,operation,request_fingerprint,expires_at_epoch,
            reserved_by_bucket_json,status,created_at_epoch,project_id,repository,workflow_run_id,task_id,
-           workflow_run_attempt,commit_sha,ref,workflow_ref)
-          VALUES (?,?,?,?,?,?,?, 'RESERVED', ?,?,?,?,?,?,?,?,?)`,
+           workflow_run_attempt,commit_sha,ref,workflow_ref,workflow_sha)
+          VALUES (?,?,?,?,?,?,?, 'RESERVED', ?,?,?,?,?,?,?,?,?,?)`,
           input.reservationId,input.workerId,callerId,input.operation,
           input.requestFingerprint ?? "",now+ttlSeconds,JSON.stringify(reservedByBucket),now,
           this.requirePinnedScope ? input.projectId : "UNATTRIBUTED_LEGACY",
@@ -782,7 +786,8 @@ export class QuotaLedgerDO extends DurableObject {
           this.requirePinnedScope ? input.workflowRunAttempt : "",
           this.requirePinnedScope ? input.commitSha : "",
           this.requirePinnedScope ? input.ref : "",
-          this.requirePinnedScope ? input.workflowRef : "");
+          this.requirePinnedScope ? input.workflowRef : "",
+          this.requirePinnedScope ? input.workflowSha : "");
         if (reviewedOperation) {
           sql.exec("INSERT INTO quota_secondary_inflight(reservation_id,credential_scope,endpoint_key,expires_at_epoch) VALUES(?,?,?,?)",
             input.reservationId,input.credentialScope,secondaryEndpoint,now+ttlSeconds);
