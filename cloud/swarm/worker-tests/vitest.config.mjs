@@ -17,6 +17,15 @@ const p10crCapTestSecret = "p10cr-cap-test-secret-0123456789abcdef";
 const syntheticProjectBSecret = "synthetic-project-b-secret-0123456789abcdef";
 const syntheticProjectCSecret = "synthetic-project-c-secret-0123456789abcdef";
 const syntheticConcurrentSecret = "synthetic-concurrent-secret-0123456789abcdef";
+const oidcTestJwk = {kty:"RSA",use:"sig",alg:"RS256",kid:"p10cr-test-key-1",n:"tZkTC-a-2AidwwFN4Gr8UVvbU_hnC23jEFXLMMvew0oyKixgQX22534QvR-5SWTAK9DHbAIiN_Oyqqv-qJwXO4hxvmI_IauXK83Js3rq7cmBLpsarQLaqR6v-JQYscyG7JHlyZ9wjKkp4TxxWtSkokp3nQPpm4LySG92bvfnYnyEo2SEs0MbCTfPGfSuRJPFl2TfQV2It0St3QkKjsngly5gBQiFvoMiq2RZAgilB1JSC8y-kcgGGp9lyH43t76d6LroqYjhY74XsBChrqtpt8bK0PspyQY1e_ZKx3Nq2NEez8oVaS8H56X8X1gfj0vwsiCxVu34MoJbRxVq4O86Ew",e:"AQAB"};
+const oidcTestRepositoryIdentities = {
+  "fixture-a/repo":{repositoryId:"1001",owner:"fixture-a",ownerId:"2001"},
+  "fixture-b/repo":{repositoryId:"1002",owner:"fixture-b",ownerId:"2002"},
+  "fixture-c/repo":{repositoryId:"1003",owner:"fixture-c",ownerId:"2003"},
+  "fixture-d/repo":{repositoryId:"1004",owner:"fixture-d",ownerId:"2004"},
+  "fixture-e/repo":{repositoryId:"1005",owner:"fixture-e",ownerId:"2005"},
+  "fixture-f/repo":{repositoryId:"1006",owner:"fixture-f",ownerId:"2006"}
+};
 const sharedQuotaNamespace = {
   className: "LegacyQuotaLedgerDO",
   scriptName: "p10cr-quota-ledger-host",
@@ -103,6 +112,7 @@ export default defineConfig({
             modules: [
               { type: "ESModule", path: "./worker-tests/legacy-quota-ledger-host.mjs" },
               { type: "ESModule", path: "./quota-ledger-do.mjs" },
+              { type: "ESModule", path: "./github-oidc-attestation.mjs" },
               { type: "ESModule", path: "./quota-ledger-contract.mjs" },
               { type: "ESModule", path: "./github-quota-telemetry.mjs" },
               { type: "ESModule", path: "./github-operation-registry.mjs" },
@@ -172,6 +182,14 @@ export default defineConfig({
               NEXUS_QUOTA_STORE_ENABLED: "true",
               NEXUS_QUOTA_INSTALLATION_SCOPE: "github-app-installation:p10cr-test",
               NEXUS_QUOTA_LEDGER_WINDOW_ID: "github-rate-limit-ledger",
+              NEXUS_QUOTA_TEST_MODE: "true",
+              NEXUS_QUOTA_PROJECT_COUNTER_RETENTION_SECONDS: "2592000",
+              NEXUS_QUOTA_OIDC_TEST_MODE: "true",
+              NEXUS_QUOTA_OIDC_TEST_JWKS_JSON: JSON.stringify({keys:[oidcTestJwk]}),
+              NEXUS_QUOTA_OIDC_AUDIENCE: "nexus-p10cr-quota-ledger",
+              NEXUS_QUOTA_OIDC_EXPECTED_REF: "refs/heads/master",
+              NEXUS_QUOTA_OIDC_WORKFLOW_PATH: ".github/workflows/mission-autonomous-worker.yml",
+              NEXUS_QUOTA_OIDC_TEST_REPOSITORY_IDENTITIES: JSON.stringify(oidcTestRepositoryIdentities),
               NEXUS_QUOTA_CALLER_KEYS: JSON.stringify({
                 primary: primaryTestSecret,
                 secondary: pinnedSecondaryTestSecret,
