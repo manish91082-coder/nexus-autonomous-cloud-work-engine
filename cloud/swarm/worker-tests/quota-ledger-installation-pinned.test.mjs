@@ -103,7 +103,7 @@ describe("P59-003 Phase59.78A OIDC-attested pinned installation scope and attrib
     expect((await call(stub,"recordTelemetry",{provider:"github",credentialScope:SCOPE,windowId:WINDOW,telemetry:integrationTelemetry})).body.status).toBe("RECORDED");
 
     const callAs=async(callerId,secret,action,input,oidcClaims={})=>{
-      const oidcToken=await createTestOidcToken(env,{...claimsFor(input),...oidcClaims});
+      const oidcToken=await createTestOidcToken(env,claimsFor(input,oidcClaims));
       const request=await createSignedRequest(env,action,input,{callerId,secret,oidcToken});
       const response=await stub.fetch(request);
       return {status:response.status,body:await response.json()};
@@ -198,7 +198,7 @@ describe("P59-003 Phase59.78A OIDC-attested pinned installation scope and attrib
  });
  it("binds settlement to the exact run attempt and commit SHA",async()=>{
   const input=base("run-attempt-bound","fixture-a/repo",{workflowRunId:"9401",workflowRunAttempt:"1",commitSha:"b".repeat(40)});
-  const now=Math.floor(Date.now()/1000),reset=now+3600;
+  const now=Math.floor(Date.now()/1000),reset=now+10800;
   const telemetry=parseGitHubRateLimitHeaders({headers:{"x-ratelimit-limit":"100","x-ratelimit-remaining":"40","x-ratelimit-used":"60",
    "x-ratelimit-reset":String(reset),"x-ratelimit-resource":"core"},credentialScope:SCOPE,observedAtEpoch:now,
    endpoint:"GET /repos/fixture-a/repo",method:"GET",status:200});
