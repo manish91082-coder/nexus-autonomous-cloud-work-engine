@@ -137,7 +137,7 @@ describe("P59-003 Phase59.78A OIDC-attested pinned installation scope and attrib
     const settled=await callAs("p10cr-cap-test","p10cr-cap-test-secret-0123456789abcdef","settle",{
       ...p10,actualByBucket:{graphql:10}
     });
-    expect(settled.body.status).toBe("SETTLED");
+    expect(settled.body.status,JSON.stringify(settled.body)).toBe("SETTLED");
     const settledReplay=await callAs("p10cr-cap-test","p10cr-cap-test-secret-0123456789abcdef","settle",{
       ...p10,actualByBucket:{graphql:10}
     });
@@ -203,7 +203,16 @@ describe("P59-003 Phase59.78A OIDC-attested pinned installation scope and attrib
    "x-ratelimit-reset":String(reset),"x-ratelimit-resource":"code_search"},credentialScope:SCOPE,observedAtEpoch:now,
    endpoint:"GET /search/code",method:"GET",status:200});
   expect((await call(stub,"recordTelemetry",{provider:"github",credentialScope:SCOPE,windowId:WINDOW,telemetry})).body.status).toBe("RECORDED");
-  expect((await call(stub,"reserve",input)).body.status).toBe("RESERVED");
+  const reserved=await call(stub,"reserve",input);
+  expect(reserved.body.status,JSON.stringify(reserved.body)).toBe("RESERVED");
+  const persisted=await call(stub,"snapshot",{provider:"github",credentialScope:SCOPE,windowId:WINDOW});
+  const persistedRow=persisted.body.reservations.find(x=>x.reservation_id===input.reservationId);
+  expect(persistedRow).toMatchObject({
+    caller_id:"primary",project_id:"P10CR",repository:"fixture-a/repo",workflow_run_id:"9401",
+    workflow_run_attempt:"1",commit_sha:"b".repeat(40),ref:"refs/heads/master",
+    workflow_ref:"fixture-a/repo/.github/workflows/mission-autonomous-worker.yml@refs/heads/master",
+    workflow_sha:"a".repeat(40),task_id:"P59-003"
+  });
   const wrongAttempt=await call(stub,"settle",{...input,actualByBucket:{code_search:10}},{oidcClaims:{run_attempt:"2"}});
   expect(wrongAttempt.status).toBe(403);expect(wrongAttempt.body.reason).toBe("RESERVATION_ATTESTATION_MISMATCH");
   const wrongSha=await call(stub,"settle",{...input,actualByBucket:{core:10}},{oidcClaims:{sha:"c".repeat(40)}});
