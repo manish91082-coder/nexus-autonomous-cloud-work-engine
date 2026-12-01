@@ -63,13 +63,36 @@ async function signedRpcRequest({ callerId, secret, action, input, nowEpoch, non
   });
 }
 
-async function ledgerCall(env, action, input, options = {}) {
+export function resolvePinnedQuotaLedgerContext(env, credentialScope = undefined, windowId = undefined) {
   if (env?.NEXUS_QUOTA_STORE_ENABLED !== "true") {
-    return { httpStatus: 503, body: { status: "WAITING_FOR_QUOTA", reason: "QUOTA_STORE_DISABLED" } };
+    return {ok:false,httpStatus:503,status:"WAITING_FOR_QUOTA",reason:"QUOTA_STORE_DISABLED"};
   }
-  const binding = env?.QUOTA_LEDGER;
+  const binding = env?.PINNED_QUOTA_LEDGER;
   if (!binding || typeof binding.idFromName !== "function" || typeof binding.get !== "function") {
-    return { httpStatus: 503, body: { status: "WAITING_FOR_QUOTA", reason: "QUOTA_LEDGER_BINDING_MISSING" } };
+    return {ok:false,httpStatus:503,status:"WAITING_FOR_OWNER_CONFIGURATION",reason:"PINNED_QUOTA_LEDGER_BINDING_MISSING"};
+  }
+  const pinnedScope = env?.NEXUS_QUOTA_INSTALLATION_SCOPE;
+  const pinnedWindow = env?.NEXUS_QUOTA_LEDGER_WINDOW_ID;
+  if (typeof pinnedScope !== "string" || pinnedScope.length < 8 || pinnedScope.length > 256
+    || typeof pinnedWindow !== "string" || pinnedWindow.length < 1 || pinnedWindow.length > 256) {
+    return {ok:false,httpStatus:503,status:"WAITING_FOR_OWNER_CONFIGURATION",reason:"INSTALLATION_SCOPE_NOT_PINNED"};
+  }
+  if (credentialScope !== undefined && credentialScope !== pinnedScope) {
+    return {ok:false,httpStatus:403,status:"REJECTED",reason:"INSTALLATION_SCOPE_MISMATCH"};
+  }
+  if (windowId !== undefined && windowId !== pinnedWindow) {
+    return {ok:false,httpStatus:403,status:"REJECTED",reason:"LEDGER_WINDOW_MISMATCH"};
+  }
+  return {
+    ok:true,binding,credentialScope:pinnedScope,windowId:pinnedWindow,
+    objectName:quotaLedgerObjectName("github",pinnedScope,pinnedWindow)
+  };
+}
+
+async function ledgerCall(env, action, input, options = {}) {
+  const pinned = resolvePinnedQuotaLedgerContext(env,input.credentialScope,input.windowId);
+  if (!pinned.ok) {
+    return {httpStatus:pinned.httpStatus,body:{status:pinned.status,reason:pinned.reason}};
   }
   const callerId = requireText(env.NEXUS_QUOTA_CALLER_ID, "NEXUS_QUOTA_CALLER_ID", 64);
   const secret = requireText(env.NEXUS_QUOTA_CALLER_SECRET, "NEXUS_QUOTA_CALLER_SECRET", 512);
@@ -77,17 +100,17 @@ async function ledgerCall(env, action, input, options = {}) {
   const nowEpoch = options.nowEpoch ?? Math.floor(Date.now() / 1000);
   const nonce = options.nonceFactory ? options.nonceFactory() : crypto.randomUUID();
   requireText(nonce, "nonce", 128);
-  const request = await signedRpcRequest({ callerId, secret, action, input, nowEpoch, nonce });
-  const name = quotaLedgerObjectName(input.provider, input.credentialScope, input.windowId);
-  const stub = binding.get(binding.idFromName(name));
+  const normalizedInput = {...input,credentialScope:pinned.credentialScope,windowId:pinned.windowId};
+  const request = await signedRpcRequest({callerId,secret,action,input:normalizedInput,nowEpoch,nonce});
+  const stub = pinned.binding.get(pinned.binding.idFromName(pinned.objectName));
   const response = await stub.fetch(request);
   let body;
   try {
     body = await response.json();
   } catch {
-    body = { status: "REJECTED", reason: "QUOTA_LEDGER_INVALID_RESPONSE" };
+    body = {status:"REJECTED",reason:"QUOTA_LEDGER_INVALID_RESPONSE"};
   }
-  return { httpStatus: response.status, body };
+  return {httpStatus:response.status,body};
 }
 
 /**
@@ -105,6 +128,7 @@ export async function executeQuotaGuardedGitHubRequest({
   request,
   requestId,
   workerId,
+  runAttestationToken,
   fetchImpl = fetch,
   nowEpoch,
   nonceFactory
@@ -112,6 +136,24 @@ export async function executeQuotaGuardedGitHubRequest({
   requireText(credentialScope, "credentialScope");
   requireText(operation, "operation");
   requireText(workerId, "workerId");
+  const pinned = resolvePinnedQuotaLedgerContext(env,credentialScope);
+  if (!pinned.ok) {
+    return {status:"NOT_SENT",reservationId:null,admission:{status:pinned.status,reason:pinned.reason},response:null};
+  }
+  if (typeof runAttestationToken !== "string" || runAttestationToken.length < 100
+    || runAttestationToken.length > 16384) {
+    return {status:"NOT_SENT",reservationId:null,admission:{status:"WAITING_FOR_OWNER_CONFIGURATION",reason:"GITHUB_OIDC_RUN_ATTESTATION_REQUIRED"},response:null};
+  }
+  const projectId = env?.NEXUS_QUOTA_PROJECT_ID;
+  const repository = env?.GITHUB_REPOSITORY;
+  const workflowRunId = env?.GITHUB_RUN_ID;
+  const taskId = env?.NEXUS_QUOTA_TASK_ID;
+  if (![projectId,repository,workflowRunId,taskId].every(value=>typeof value==="string" && value.length>0)) {
+    return {status:"NOT_SENT",reservationId:null,admission:{status:"WAITING_FOR_OWNER_CONFIGURATION",reason:"WORKFLOW_QUOTA_ATTRIBUTION_NOT_CONFIGURED"},response:null};
+  }
+  if (!/^[0-9]{1,20}$/.test(workflowRunId)) {
+    return {status:"NOT_SENT",reservationId:null,admission:{status:"REJECTED",reason:"WORKFLOW_RUN_ID_INVALID"},response:null};
+  }
   if (!(request instanceof Request)) throw new TypeError("request must be a Request");
   const url = new URL(request.url);
   if (url.protocol !== "https:" || url.hostname !== "api.github.com"
@@ -130,16 +172,20 @@ export async function executeQuotaGuardedGitHubRequest({
   const reservationId = `p10cr:${stableRequestId}`;
   const base = {
     provider: "github",
-    credentialScope,
-    windowId: "github-rate-limit-ledger",
+    credentialScope:pinned.credentialScope,
+    windowId:pinned.windowId,
     controlPlaneProvider: "cloudflare",
     reservationId,
     workerId,
+    projectId,
+    repository,
+    workflowRunId,
+    taskId,
     operation: reviewed.operation,
     requestFingerprint: reviewed.requestFingerprint
   };
   const rpcOptions = { nowEpoch, nonceFactory };
-  const admission = await ledgerCall(env, "reserve", base, rpcOptions);
+  const admission = await ledgerCall(env, "reserve", {...base,runAttestationToken}, rpcOptions);
   if (admission.body?.status === "DUPLICATE_RESERVATION") {
     return {
       status: "DUPLICATE_REQUEST_NOT_REPLAYED",
@@ -213,7 +259,7 @@ export async function executeQuotaGuardedGitHubRequest({
   try {
     const telemetry = parseGitHubRateLimitHeaders({
       headers: response.headers,
-      credentialScope,
+      credentialScope:pinned.credentialScope,
       observedAtEpoch: nowEpoch ?? Math.floor(Date.now() / 1000),
       endpoint: `${request.method.toUpperCase()} ${url.pathname}`,
       method: request.method,
@@ -222,7 +268,7 @@ export async function executeQuotaGuardedGitHubRequest({
     });
     telemetryResult = await ledgerCall(env, "recordTelemetry", {
       provider: "github",
-      credentialScope,
+      credentialScope:pinned.credentialScope,
       windowId: base.windowId,
       reservationId,
       telemetry
@@ -292,40 +338,31 @@ export async function renewQuotaReservation({
   env, credentialScope, reservationId, workerId, heartbeatId,
   expectedLeaseVersion, extensionSeconds = 120, nowEpoch, nonceFactory
 }) {
-  requireText(credentialScope, "credentialScope");
+  const pinned = resolvePinnedQuotaLedgerContext(env,credentialScope);
+  if (!pinned.ok) return {status:pinned.status,reason:pinned.reason};
   requireText(reservationId, "reservationId");
   requireText(workerId, "workerId");
   requireText(heartbeatId, "heartbeatId", 128);
   const result = await ledgerCall(env, "renewReservation", {
-    provider: "github",
-    credentialScope,
-    windowId: "github-rate-limit-ledger",
-    reservationId,
-    workerId,
-    heartbeatId,
-    expectedLeaseVersion,
-    extensionSeconds
+    provider:"github",credentialScope:pinned.credentialScope,windowId:pinned.windowId,
+    reservationId,workerId,heartbeatId,expectedLeaseVersion,extensionSeconds
   }, {nowEpoch,nonceFactory});
   return result.body;
 }
 
-/**
- * Reconcile only from authoritative response-header observations already
- * persisted and linked to the uncertain reservation. No caller-supplied
- * remaining/usage values can release uncertain quota.
- */
 export async function reconcileUncertainQuotaReservation({
   env, credentialScope, reservationId, workerId, nowEpoch, nonceFactory
 }) {
-  requireText(credentialScope, "credentialScope");
+  reexport async function reconcileUncertainQuotaReservation({
+  env, credentialScope, reservationId, workerId, nowEpoch, nonceFactory
+}) {
+  const pinned = resolvePinnedQuotaLedgerContext(env,credentialScope);
+  if (!pinned.ok) return {status:pinned.status,reason:pinned.reason};
   requireText(reservationId, "reservationId");
   requireText(workerId, "workerId");
   const result = await ledgerCall(env, "reconcileUncertain", {
-    provider: "github",
-    credentialScope,
-    windowId: "github-rate-limit-ledger",
-    reservationId,
-    workerId
+    provider:"github",credentialScope:pinned.credentialScope,windowId:pinned.windowId,
+    reservationId,workerId
   }, {nowEpoch,nonceFactory});
   return result.body;
 }
