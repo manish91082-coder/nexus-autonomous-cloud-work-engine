@@ -315,6 +315,7 @@ export class QuotaLedgerDO extends DurableObject {
 
   #nowEpoch(input = null) {
     if (this.env?.NEXUS_QUOTA_TEST_MODE === "true"
+      && this.env?.NEXUS_QUOTA_OIDC_TEST_MODE === "true"
       && Number.isSafeInteger(input?.testNowEpoch) && input.testNowEpoch > 0) {
       return input.testNowEpoch;
     }
@@ -523,7 +524,7 @@ export class QuotaLedgerDO extends DurableObject {
     if (typeof token !== "string" || token.length < 100) {
       return {ok:false,status:"WAITING_FOR_OWNER_CONFIGURATION",httpStatus:503,reason:"GITHUB_OIDC_RUN_TOKEN_REQUIRED"};
     }
-    const testMode = this.env?.NEXUS_QUOTA_OIDC_TEST_MODE === "true";
+    const testMode = this.env?.NEXUS_QUOTA_TEST_MODE === "true" && this.env?.NEXUS_QUOTA_OIDC_TEST_MODE === "true";
     let repositoryIdentity = callerPolicy?.repositoryIdentities?.[input.repository] ?? null;
     if (!repositoryIdentity && testMode) {
       try {
