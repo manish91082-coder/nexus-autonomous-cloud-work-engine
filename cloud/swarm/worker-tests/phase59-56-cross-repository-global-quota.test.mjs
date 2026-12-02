@@ -17,6 +17,24 @@ const PROJECT_B = {
   worker: () => env.PHASE_59_56_PROJECT_B
 };
 const OPERATION = "github.rest.repositories.get.v1";
+const PROJECT_B_CALLER_SECRET = "p59-56-project-b-test-secret-0123456789abcdef";
+
+function attestedInput(base, token) {
+  const encoded = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+  const padded = encoded + "=".repeat((4 - encoded.length % 4) % 4);
+  const claims = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(padded), value => value.charCodeAt(0))));
+  return {
+    ...base,
+    repository: claims.repository,
+    workflowRunId: claims.run_id,
+    workflowRunAttempt: claims.run_attempt,
+    commitSha: claims.sha,
+    ref: claims.ref,
+    workflowRef: claims.workflow_ref,
+    workflowSha: claims.workflow_sha,
+    runnerEnvironment: claims.runner_environment
+  };
+}
 
 function ledgerStub(scope, windowId = WINDOW) {
   const name = quotaLedgerObjectName("github", scope, windowId);
@@ -127,20 +145,26 @@ describe("Phase 59.56 synthetic cross-repository installation quota", () => {
     expect(results.every(item => item.body.providerRequestIssued === (item.body.status === "SHADOW_COMPLETED"))).toBe(true);
     expect(results.reduce((sum, item) => sum + item.body.mockProviderCalls, 0)).toBe(2);
 
-    const snapshotToken = await oidcToken(PROJECT_A, "9705");
-    const snapshot = await signedCall(stub, env, "snapshot", {
-      provider: "github",
-      credentialScope: INSTALL_SCOPE,
-      windowId: WINDOW
-    }, { oidcToken: snapshotToken });
-    expect(snapshot.body.identity.credential_scope).toBe(INSTALL_SCOPE);
-    expect(snapshot.body.reservations).toHaveLength(2);
-    expect(snapshot.body.reservations.every(item => item.status === "SETTLED")).toBe(true);
-    const core = snapshot.body.buckets.find(item => item.bucket_id === "core");
+    const snapshotInput = {provider: "github", credentialScope: INSTALL_SCOPE, windowId: WINDOW};
+    const snapshotA = await signedCall(stub, env, "snapshot", snapshotInput, {
+      oidcToken: await oidcToken(PROJECT_A, "9705")
+    });
+    const snapshotB = await signedCall(stub, env, "snapshot", snapshotInput, {
+      callerId: "phase59-56-project-b",
+      secret: PROJECT_B_CALLER_SECRET,
+      oidcToken: await oidcToken(PROJECT_B, "9708")
+    });
+    expect(snapshotA.body.identity.credential_scope).toBe(INSTALL_SCOPE);
+    expect(snapshotA.body.reservations).toHaveLength(1);
+    expect(snapshotB.body.reservations).toHaveLength(1);
+    expect(snapshotA.body.reservations.every(item => item.status === "SETTLED")).toBe(true);
+    expect(snapshotB.body.reservations.every(item => item.status === "SETTLED")).toBe(true);
+    const core = snapshotA.body.buckets.find(item => item.bucket_id === "core");
     expect(core.committed_units).toBe(2);
     expect(core.reserved_units).toBe(0);
     expect(core.uncertain_units).toBe(0);
-    expect(snapshot.body.secondaryEndpointPoints).toHaveLength(2);
+    expect(snapshotA.body.secondaryEndpointPoints).toHaveLength(2);
+    expect(snapshotA.body.providerResponseJournal).toHaveLength(2);
 
     // A retry in a later run uses the same repository/task idempotency key.
     // The new run has its own signed test OIDC token; the provider fixture is
@@ -152,13 +176,19 @@ describe("Phase 59.56 synthetic cross-repository installation quota", () => {
     expect(replay.body.status).toBe("DUPLICATE_SUPPRESSED");
     expect(replay.body.providerRequestIssued).toBe(false);
     expect(replay.body.mockProviderCalls).toBe(0);
-    const afterReplay = await signedCall(stub, env, "snapshot", {
-      provider: "github",
-      credentialScope: INSTALL_SCOPE,
-      windowId: WINDOW
+    const afterReplayA = await signedCall(stub, env, "snapshot", {
+      provider: "github", credentialScope: INSTALL_SCOPE, windowId: WINDOW
     }, { oidcToken: await oidcToken(PROJECT_A, "9707") });
-    expect(afterReplay.body.reservations).toHaveLength(2);
-    expect(afterReplay.body.providerResponseJournal).toHaveLength(2);
+    const afterReplayB = await signedCall(stub, env, "snapshot", {
+      provider: "github", credentialScope: INSTALL_SCOPE, windowId: WINDOW
+    }, {
+      callerId: "phase59-56-project-b",
+      secret: PROJECT_B_CALLER_SECRET,
+      oidcToken: await oidcToken(PROJECT_B, "9709")
+    });
+    expect(afterReplayA.body.reservations).toHaveLength(1);
+    expect(afterReplayB.body.reservations).toHaveLength(1);
+    expect(afterReplayA.body.providerResponseJournal).toHaveLength(2);
   });
 
   it("keeps provider reset windows separately accounted under one installation identity", async () => {
@@ -185,10 +215,11 @@ describe("Phase 59.56 synthetic cross-repository installation quota", () => {
       taskId: "P59-003"
     };
     const firstToken = await oidcToken(PROJECT_A, "9711");
-    const first = await signedCall(stub, env, "reserve", firstInput, { oidcToken: firstToken });
-    expect(first.body.status).toBe("RESERVED");
+    const firstAttestedInput = attestedInput(firstInput, firstToken);
+    const first = await signedCall(stub, env, "reserve", firstAttestedInput, { oidcToken: firstToken });
+    expect(first.body.status, JSON.stringify(first.body)).toBe("RESERVED");
     const firstSettlement = await signedCall(stub, env, "settle", {
-      ...firstInput,
+      ...firstAttestedInput,
       actualByBucket: { core: 1 }
     }, { oidcToken: firstToken });
     expect(firstSettlement.body.status).toBe("SETTLED");
@@ -208,8 +239,9 @@ describe("Phase 59.56 synthetic cross-repository installation quota", () => {
       reservationId: "p59-56-window-two"
     };
     const secondToken = await oidcToken(PROJECT_A, "9713");
-    const second = await signedCall(stub, env, "reserve", secondInput, { oidcToken: secondToken });
-    expect(second.body.status).toBe("RESERVED");
+    const secondAttestedInput = attestedInput(secondInput, secondToken);
+    const second = await signedCall(stub, env, "reserve", secondAttestedInput, { oidcToken: secondToken });
+    expect(second.body.status, JSON.stringify(second.body)).toBe("RESERVED");
 
     const snapshot = await signedCall(stub, env, "snapshot", {
       provider: "github",

@@ -48,7 +48,7 @@ export default defineConfig({
           NEXUS_QUOTA_CALLER_ID: "primary",
           NEXUS_QUOTA_CALLER_SECRET: primaryTestSecret,
           NEXUS_GITHUB_OIDC_AUDIENCE: "nexus-p10cr-quota-ledger",
-          NEXUS_GITHUB_OIDC_REPOSITORIES_JSON: JSON.stringify({"fixture-a/repo":{"repositoryId":"1001","owner":"fixture-a","ownerId":"501","workflowShas":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"workflowRefs":["fixture-a/repo/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"],"refs":["refs/heads/master"],"events":["schedule","push","workflow_dispatch"],"runnerEnvironments":["github-hosted"]},"fixture-b/repo":{"repositoryId":"1002","owner":"fixture-b","ownerId":"502","workflowShas":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"workflowRefs":["fixture-b/repo/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"],"refs":["refs/heads/master"],"events":["schedule","push","workflow_dispatch"],"runnerEnvironments":["github-hosted"]},"fixture-c/repo":{"repositoryId":"1003","owner":"fixture-c","ownerId":"503","workflowShas":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"workflowRefs":["fixture-c/repo/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"],"refs":["refs/heads/master"],"events":["schedule","push","workflow_dispatch"],"runnerEnvironments":["github-hosted"]},"fixture-d/repo":{"repositoryId":"1004","owner":"fixture-d","ownerId":"504","workflowShas":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"workflowRefs":["fixture-d/repo/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"],"refs":["refs/heads/master"],"events":["schedule","push","workflow_dispatch"],"runnerEnvironments":["github-hosted"]},"fixture-e/repo":{"repositoryId":"1005","owner":"fixture-e","ownerId":"505","workflowShas":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"workflowRefs":["fixture-e/repo/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"],"refs":["refs/heads/master"],"events":["schedule","push","workflow_dispatch"],"runnerEnvironments":["github-hosted"]},"fixture-f/repo":{"repositoryId":"1006","owner":"fixture-f","ownerId":"506","workflowShas":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"workflowRefs":["fixture-f/repo/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"],"refs":["refs/heads/master"],"events":["schedule","push","workflow_dispatch"],"runnerEnvironments":["github-hosted"]}}),
+          NEXUS_GITHUB_OIDC_REPOSITORIES_JSON: JSON.stringify({"fixture-a/repo":{"repositoryId":"1001","owner":"fixture-a","ownerId":"501","workflowShas":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"workflowRefs":["fixture-a/repo/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"],"refs":["refs/heads/master"],"events":["schedule","push","workflow_dispatch"],"runnerEnvironments":["github-hosted"]},"fixture-b/repo":{"repositoryId":"1002","owner":"fixture-b","ownerId":"502","workflowShas":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"workflowRefs":["fixture-b/repo/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"],"refs":["refs/heads/master"],"events":["schedule","push","workflow_dispatch"],"runnerEnvironments":["github-hosted"]},"fixture-c/repo":{"repositoryId":"1003","owner":"fixture-c","ownerId":"503","workflowShas":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"workflowRefs":["fixture-c/repo/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"],"refs":["refs/heads/master"],"events":["schedule","push","workflow_dispatch"],"runnerEnvironments":["github-hosted"]},"fixture-d/repo":{"repositoryId":"1004","owner":"fixture-d","ownerId":"504","workflowShas":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"workflowRefs":["fixture-d/repo/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"],"refs":["refs/heads/master"],"events":["schedule","push","workflow_dispatch"],"runnerEnvironments":["github-hosted"]},"fixture-e/repo":{"repositoryId":"1005","owner":"fixture-e","ownerId":"505","workflowShas":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"workflowRefs":["fixture-e/repo/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"],"refs":["refs/heads/master"],"events":["schedule","push","workflow_dispatch"],"runnerEnvironments":["github-hosted"]},"fixture-f/repo":{"repositoryId":"1006","owner":"fixture-f","ownerId":"506","workflowShas":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"workflowRefs":["fixture-f/repo/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"],"refs":["refs/heads/master"],"events":["schedule","push","workflow_dispatch"],"runnerEnvironments":["github-hosted"]},"manish91082-coder/nexus-autonomous-cloud-work-engine":{"repositoryId":"1454085952","owner":"manish91082-coder","ownerId":"283637475","workflowShas":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"workflowRefs":["manish91082-coder/nexus-autonomous-cloud-work-engine/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"],"refs":["refs/heads/master"],"events":["schedule","push","workflow_dispatch"],"runnerEnvironments":["github-hosted"]}}),
           NEXUS_SWARM_RUN_ENABLED: "true",
           NEXUS_SWARM_RUN_CALLER_ID: "primary",
           NEXUS_SWARM_RUN_CALLER_SECRET: swarmPrimaryTestSecret,
@@ -180,7 +180,7 @@ export default defineConfig({
               NEXUS_GITHUB_OIDC_AUDIENCE: "nexus-p10cr-quota-ledger",
               NEXUS_GITHUB_OIDC_MAX_TOKEN_AGE_SECONDS: "300",
               NEXUS_GITHUB_OIDC_JWKS_JSON: JSON.stringify({keys:[{"kty":"RSA","use":"sig","alg":"RS256","kid":"p59-78-test-key-1","n":"yLo9Ddk32UHtZIyo25qWR2jzwO76LZtKAvtH-Q1d-OKci0BuIPSGcftAQR8fWolMyhZ38_0RhayXVjiokUAy96MeiEmc9muYrb_2jhv-DHnKekexnpCvHbm1nm05hT_nKSGYEjzh2dJajW2t4fvrc5Fz55dS1oA5dZ7ZCwYMEDgStm2ggJyswYSL6HOH8pi2OSD3xSuebiHOGSGf5uIuz7IzINxIq93DVYIsh8jXmiYbfUI2O_Iy9g7Ex4TBeicA-d7MyDPf9scvZ_Fgy8HGlpS7YYC-dGpGiqwqHqfC4mnLB73jIiWdZpaKQcUK8N8XT-P7y3cE7-o2be3gVhSP5w","e":"AQAB"}]}),
-              NEXUS_GITHUB_OIDC_REPOSITORIES_JSON: JSON.stringify({"fixture-a/repo":{"repositoryId":"1001","owner":"fixture-a","ownerId":"501","workflowShas":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"workflowRefs":["fixture-a/repo/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"],"refs":["refs/heads/master"],"events":["schedule","push","workflow_dispatch"],"runnerEnvironments":["github-hosted"]},"fixture-b/repo":{"repositoryId":"1002","owner":"fixture-b","ownerId":"502","workflowShas":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"workflowRefs":["fixture-b/repo/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"],"refs":["refs/heads/master"],"events":["schedule","push","workflow_dispatch"],"runnerEnvironments":["github-hosted"]},"fixture-c/repo":{"repositoryId":"1003","owner":"fixture-c","ownerId":"503","workflowShas":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"workflowRefs":["fixture-c/repo/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"],"refs":["refs/heads/master"],"events":["schedule","push","workflow_dispatch"],"runnerEnvironments":["github-hosted"]},"fixture-d/repo":{"repositoryId":"1004","owner":"fixture-d","ownerId":"504","workflowShas":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"workflowRefs":["fixture-d/repo/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"],"refs":["refs/heads/master"],"events":["schedule","push","workflow_dispatch"],"runnerEnvironments":["github-hosted"]},"fixture-e/repo":{"repositoryId":"1005","owner":"fixture-e","ownerId":"505","workflowShas":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"workflowRefs":["fixture-e/repo/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"],"refs":["refs/heads/master"],"events":["schedule","push","workflow_dispatch"],"runnerEnvironments":["github-hosted"]},"fixture-f/repo":{"repositoryId":"1006","owner":"fixture-f","ownerId":"506","workflowShas":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"workflowRefs":["fixture-f/repo/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"],"refs":["refs/heads/master"],"events":["schedule","push","workflow_dispatch"],"runnerEnvironments":["github-hosted"]}}),
+              NEXUS_GITHUB_OIDC_REPOSITORIES_JSON: JSON.stringify({"fixture-a/repo":{"repositoryId":"1001","owner":"fixture-a","ownerId":"501","workflowShas":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"workflowRefs":["fixture-a/repo/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"],"refs":["refs/heads/master"],"events":["schedule","push","workflow_dispatch"],"runnerEnvironments":["github-hosted"]},"fixture-b/repo":{"repositoryId":"1002","owner":"fixture-b","ownerId":"502","workflowShas":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"workflowRefs":["fixture-b/repo/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"],"refs":["refs/heads/master"],"events":["schedule","push","workflow_dispatch"],"runnerEnvironments":["github-hosted"]},"fixture-c/repo":{"repositoryId":"1003","owner":"fixture-c","ownerId":"503","workflowShas":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"workflowRefs":["fixture-c/repo/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"],"refs":["refs/heads/master"],"events":["schedule","push","workflow_dispatch"],"runnerEnvironments":["github-hosted"]},"fixture-d/repo":{"repositoryId":"1004","owner":"fixture-d","ownerId":"504","workflowShas":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"workflowRefs":["fixture-d/repo/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"],"refs":["refs/heads/master"],"events":["schedule","push","workflow_dispatch"],"runnerEnvironments":["github-hosted"]},"fixture-e/repo":{"repositoryId":"1005","owner":"fixture-e","ownerId":"505","workflowShas":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"workflowRefs":["fixture-e/repo/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"],"refs":["refs/heads/master"],"events":["schedule","push","workflow_dispatch"],"runnerEnvironments":["github-hosted"]},"fixture-f/repo":{"repositoryId":"1006","owner":"fixture-f","ownerId":"506","workflowShas":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"workflowRefs":["fixture-f/repo/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"],"refs":["refs/heads/master"],"events":["schedule","push","workflow_dispatch"],"runnerEnvironments":["github-hosted"]},"manish91082-coder/nexus-autonomous-cloud-work-engine":{"repositoryId":"1454085952","owner":"manish91082-coder","ownerId":"283637475","workflowShas":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"workflowRefs":["manish91082-coder/nexus-autonomous-cloud-work-engine/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"],"refs":["refs/heads/master"],"events":["schedule","push","workflow_dispatch"],"runnerEnvironments":["github-hosted"]}}),
               NEXUS_QUOTA_CALLER_KEYS: JSON.stringify({
                 primary: primaryTestSecret,
                 secondary: pinnedSecondaryTestSecret,
@@ -189,7 +189,9 @@ export default defineConfig({
                 "synthetic-project-c": syntheticProjectCSecret,
                 "synthetic-concurrent": syntheticConcurrentSecret,
                 "phase59-56-project-a": phase59_56ProjectASecret,
-                "phase59-56-project-b": phase59_56ProjectBSecret
+                "phase59-56-project-b": phase59_56ProjectBSecret,
+                shadow: shadowWorkerTestSecret,
+                "shadow-secondary": shadowWorkerSecondaryTestSecret
               }),
               NEXUS_QUOTA_CALLER_POLICIES: JSON.stringify({
                 primary: {
@@ -242,11 +244,25 @@ export default defineConfig({
                   taskIds: ["P59-003","TEST-01","TEST-02","TEST-03","TEST-04","TEST-05","TEST-06","TEST-07","TEST-08","TEST-09","TEST-10","TEST-11","TEST-12","TEST-13","TEST-14","TEST-15","TEST-16"]
                 },
                 "phase59-56-project-b": {
-                  actions: ["reserve","settle","markUncertain","renewReservation","recordTelemetry","recordSecondaryLimit"],
+                  actions: ["reserve","settle","markUncertain","renewReservation","recordTelemetry","recordSecondaryLimit","snapshot"],
                   installationScope: "github-app-installation:p10cr-test",
                   projectId: "SYNTHETIC-READONLY",
                   repositories: ["fixture-c/repo"],
                   taskIds: ["TEST-01","TEST-02","TEST-03","TEST-04","TEST-05","TEST-06","TEST-07","TEST-08","TEST-09","TEST-10","TEST-11","TEST-12","TEST-13","TEST-14","TEST-15","TEST-16"]
+                },
+                shadow: {
+                  actions: ["reserve","settle","markUncertain","renewReservation","recordTelemetry","recordSecondaryLimit","snapshot"],
+                  installationScope: "github-app-installation:p10cr-test",
+                  projectId: "P10CR",
+                  repositories: ["manish91082-coder/nexus-autonomous-cloud-work-engine"],
+                  taskIds: ["P59-003"]
+                },
+                "shadow-secondary": {
+                  actions: ["reserve","settle","markUncertain","renewReservation","recordTelemetry","recordSecondaryLimit","snapshot"],
+                  installationScope: "github-app-installation:p10cr-test",
+                  projectId: "P10CR",
+                  repositories: ["manish91082-coder/nexus-autonomous-cloud-work-engine"],
+                  taskIds: ["P59-003"]
                 }
               }),
               NEXUS_QUOTA_BUCKET_POLICIES: JSON.stringify({
@@ -264,6 +280,7 @@ export default defineConfig({
                 "SYNTHETIC-CONCURRENT": {maxUnitsByBucket:{integration_manifest:3}}
               }),
               NEXUS_QUOTA_OPERATION_COSTS: JSON.stringify({
+                "github.rest.repositories.get.v1":{core:1},
                 core10:{core:10},
                 core3:{core:3},
                 core1:{core:1},
@@ -322,42 +339,19 @@ export default defineConfig({
             ],
             bindings: {
               NEXUS_QUOTA_STORE_ENABLED: "true",
+              NEXUS_GITHUB_OIDC_ENABLED: "true",
               NEXUS_QUOTA_CALLER_ID: "shadow",
               NEXUS_QUOTA_CALLER_SECRET: shadowWorkerTestSecret,
-              NEXUS_QUOTA_CREDENTIAL_SCOPE: "github-app-installation:shadow-test-45a",
+              NEXUS_QUOTA_INSTALLATION_SCOPE: "github-app-installation:p10cr-test",
+              NEXUS_QUOTA_LEDGER_WINDOW_ID: "github-rate-limit-ledger",
+              NEXUS_QUOTA_PROJECT_ID: "P10CR",
               NEXUS_SWARM_WORKER_ID: "p10cr-read-only-shadow-worker-primary",
               NEXUS_SWARM_MODE: "SHADOW",
               NEXUS_SWARM_SHADOW_RESET_AT: "4102444800",
-              NEXUS_GITHUB_REST_ENDPOINT_POINTS_PER_MINUTE: "2"
+              NEXUS_GITHUB_REST_ENDPOINT_POINTS_PER_MINUTE: "2",
+              NEXUS_GITHUB_SECONDARY_MAX_IN_FLIGHT: "2"
             },
-            durableObjects: {
-              QUOTA_LEDGER: sharedQuotaNamespace
-            }
-          },
-          {
-            name: "p10cr-read-only-shadow-worker-phase-59-44",
-            rootPath: "../",
-            modules: [
-              { type: "ESModule", path: "./read-only-swarm-worker.mjs" },
-              { type: "ESModule", path: "./quota-ledger-client.mjs" },
-              { type: "ESModule", path: "./quota-ledger-contract.mjs" },
-              { type: "ESModule", path: "./github-quota-telemetry.mjs" },
-              { type: "ESModule", path: "./github-operation-registry.mjs" },
-              { type: "ESModule", path: "./github-secondary-rate-limit.mjs" }
-            ],
-            bindings: {
-              NEXUS_QUOTA_STORE_ENABLED: "true",
-              NEXUS_QUOTA_CALLER_ID: "shadow",
-              NEXUS_QUOTA_CALLER_SECRET: shadowWorkerTestSecret,
-              NEXUS_QUOTA_CREDENTIAL_SCOPE: "github-app-installation:shadow-test-44",
-              NEXUS_SWARM_WORKER_ID: "p10cr-read-only-shadow-worker-phase-59-44",
-              NEXUS_SWARM_MODE: "SHADOW",
-              NEXUS_SWARM_SHADOW_RESET_AT: "4102444800",
-              NEXUS_GITHUB_REST_ENDPOINT_POINTS_PER_MINUTE: "2"
-            },
-            durableObjects: {
-              QUOTA_LEDGER: sharedQuotaNamespace
-            }
+            durableObjects: { PINNED_QUOTA_LEDGER: pinnedQuotaNamespace }
           },
           {
             name: "p10cr-read-only-shadow-worker-secondary",
@@ -372,17 +366,46 @@ export default defineConfig({
             ],
             bindings: {
               NEXUS_QUOTA_STORE_ENABLED: "true",
+              NEXUS_GITHUB_OIDC_ENABLED: "true",
               NEXUS_QUOTA_CALLER_ID: "shadow-secondary",
               NEXUS_QUOTA_CALLER_SECRET: shadowWorkerSecondaryTestSecret,
-              NEXUS_QUOTA_CREDENTIAL_SCOPE: "github-app-installation:shadow-test-45a",
+              NEXUS_QUOTA_INSTALLATION_SCOPE: "github-app-installation:p10cr-test",
+              NEXUS_QUOTA_LEDGER_WINDOW_ID: "github-rate-limit-ledger",
+              NEXUS_QUOTA_PROJECT_ID: "P10CR",
               NEXUS_SWARM_WORKER_ID: "p10cr-read-only-shadow-worker-secondary",
               NEXUS_SWARM_MODE: "SHADOW",
               NEXUS_SWARM_SHADOW_RESET_AT: "4102444800",
-              NEXUS_GITHUB_REST_ENDPOINT_POINTS_PER_MINUTE: "2"
+              NEXUS_GITHUB_REST_ENDPOINT_POINTS_PER_MINUTE: "2",
+              NEXUS_GITHUB_SECONDARY_MAX_IN_FLIGHT: "2"
             },
-            durableObjects: {
-              QUOTA_LEDGER: sharedQuotaNamespace
-            }
+            durableObjects: { PINNED_QUOTA_LEDGER: pinnedQuotaNamespace }
+          },
+          {
+            name: "p10cr-read-only-shadow-worker-phase-59-44",
+            rootPath: "../",
+            modules: [
+              { type: "ESModule", path: "./read-only-swarm-worker.mjs" },
+              { type: "ESModule", path: "./quota-ledger-client.mjs" },
+              { type: "ESModule", path: "./quota-ledger-contract.mjs" },
+              { type: "ESModule", path: "./github-quota-telemetry.mjs" },
+              { type: "ESModule", path: "./github-operation-registry.mjs" },
+              { type: "ESModule", path: "./github-secondary-rate-limit.mjs" }
+            ],
+            bindings: {
+              NEXUS_QUOTA_STORE_ENABLED: "true",
+              NEXUS_GITHUB_OIDC_ENABLED: "true",
+              NEXUS_QUOTA_CALLER_ID: "shadow",
+              NEXUS_QUOTA_CALLER_SECRET: shadowWorkerTestSecret,
+              NEXUS_QUOTA_INSTALLATION_SCOPE: "github-app-installation:p10cr-test",
+              NEXUS_QUOTA_LEDGER_WINDOW_ID: "github-rate-limit-ledger",
+              NEXUS_QUOTA_PROJECT_ID: "P10CR",
+              NEXUS_SWARM_WORKER_ID: "p10cr-read-only-shadow-worker-phase-59-44",
+              NEXUS_SWARM_MODE: "SHADOW",
+              NEXUS_SWARM_SHADOW_RESET_AT: "4102444800",
+              NEXUS_GITHUB_REST_ENDPOINT_POINTS_PER_MINUTE: "2",
+              NEXUS_GITHUB_SECONDARY_MAX_IN_FLIGHT: "2"
+            },
+            durableObjects: { PINNED_QUOTA_LEDGER: pinnedQuotaNamespace }
           },
           {
             name: "p10cr-read-only-shadow-worker-phase-59-46-primary",
@@ -397,15 +420,19 @@ export default defineConfig({
             ],
             bindings: {
               NEXUS_QUOTA_STORE_ENABLED: "true",
+              NEXUS_GITHUB_OIDC_ENABLED: "true",
               NEXUS_QUOTA_CALLER_ID: "shadow",
               NEXUS_QUOTA_CALLER_SECRET: shadowWorkerTestSecret,
-              NEXUS_QUOTA_CREDENTIAL_SCOPE: "github-app-installation:shadow-test-46",
+              NEXUS_QUOTA_INSTALLATION_SCOPE: "github-app-installation:p10cr-test",
+              NEXUS_QUOTA_LEDGER_WINDOW_ID: "github-rate-limit-ledger",
+              NEXUS_QUOTA_PROJECT_ID: "P10CR",
               NEXUS_SWARM_WORKER_ID: "p10cr-read-only-shadow-worker-phase-59-46-primary",
               NEXUS_SWARM_MODE: "SHADOW",
               NEXUS_SWARM_SHADOW_RESET_AT: "4102444800",
-              NEXUS_GITHUB_REST_ENDPOINT_POINTS_PER_MINUTE: "2"
+              NEXUS_GITHUB_REST_ENDPOINT_POINTS_PER_MINUTE: "2",
+              NEXUS_GITHUB_SECONDARY_MAX_IN_FLIGHT: "2"
             },
-            durableObjects: { QUOTA_LEDGER: sharedQuotaNamespace }
+            durableObjects: { PINNED_QUOTA_LEDGER: pinnedQuotaNamespace }
           },
           {
             name: "p10cr-read-only-shadow-worker-phase-59-46-secondary",
@@ -420,17 +447,20 @@ export default defineConfig({
             ],
             bindings: {
               NEXUS_QUOTA_STORE_ENABLED: "true",
+              NEXUS_GITHUB_OIDC_ENABLED: "true",
               NEXUS_QUOTA_CALLER_ID: "shadow-secondary",
               NEXUS_QUOTA_CALLER_SECRET: shadowWorkerSecondaryTestSecret,
-              NEXUS_QUOTA_CREDENTIAL_SCOPE: "github-app-installation:shadow-test-46",
+              NEXUS_QUOTA_INSTALLATION_SCOPE: "github-app-installation:p10cr-test",
+              NEXUS_QUOTA_LEDGER_WINDOW_ID: "github-rate-limit-ledger",
+              NEXUS_QUOTA_PROJECT_ID: "P10CR",
               NEXUS_SWARM_WORKER_ID: "p10cr-read-only-shadow-worker-phase-59-46-secondary",
               NEXUS_SWARM_MODE: "SHADOW",
               NEXUS_SWARM_SHADOW_RESET_AT: "4102444800",
-              NEXUS_GITHUB_REST_ENDPOINT_POINTS_PER_MINUTE: "2"
+              NEXUS_GITHUB_REST_ENDPOINT_POINTS_PER_MINUTE: "2",
+              NEXUS_GITHUB_SECONDARY_MAX_IN_FLIGHT: "2"
             },
-            durableObjects: { QUOTA_LEDGER: sharedQuotaNamespace }
+            durableObjects: { PINNED_QUOTA_LEDGER: pinnedQuotaNamespace }
           },
-
           {
             name: "p10cr-phase59-56-project-a",
             rootPath: "../",
