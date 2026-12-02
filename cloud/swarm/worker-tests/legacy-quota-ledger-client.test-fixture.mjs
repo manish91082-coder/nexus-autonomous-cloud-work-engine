@@ -11,10 +11,10 @@
  * request, links response-header telemetry to that reservation, and settles
  * conservatively. It never retries a provider request automatically.
  */
-import { quotaLedgerObjectName } from "./quota-ledger-contract.mjs";
-import { parseGitHubRateLimitHeaders } from "./github-quota-telemetry.mjs";
-import { resolveGitHubOperation } from "./github-operation-registry.mjs";
-import { classifyGitHubRateLimitResponse } from "./github-secondary-rate-limit.mjs";
+import { quotaLedgerObjectName } from "../quota-ledger-contract.mjs";
+import { parseGitHubRateLimitHeaders } from "../github-quota-telemetry.mjs";
+import { resolveGitHubOperation } from "../github-operation-registry.mjs";
+import { classifyGitHubRateLimitResponse } from "../github-secondary-rate-limit.mjs";
 
 const encoder = new TextEncoder();
 

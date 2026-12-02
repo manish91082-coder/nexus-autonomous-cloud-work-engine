@@ -187,7 +187,9 @@ export default defineConfig({
                 "p10cr-cap-test": p10crCapTestSecret,
                 "synthetic-project-b": syntheticProjectBSecret,
                 "synthetic-project-c": syntheticProjectCSecret,
-                "synthetic-concurrent": syntheticConcurrentSecret
+                "synthetic-concurrent": syntheticConcurrentSecret,
+                "phase59-56-project-a": phase59_56ProjectASecret,
+                "phase59-56-project-b": phase59_56ProjectBSecret
               }),
               NEXUS_QUOTA_CALLER_POLICIES: JSON.stringify({
                 primary: {
@@ -231,6 +233,20 @@ export default defineConfig({
                   projectId: "SYNTHETIC-CONCURRENT",
                   repositories: ["fixture-f/repo"],
                   taskIds: ["TEST-ONLY"]
+                },
+                "phase59-56-project-a": {
+                  actions: ["reserve","settle","markUncertain","renewReservation","recordTelemetry","recordSecondaryLimit"],
+                  installationScope: "github-app-installation:p10cr-test",
+                  projectId: "P10CR",
+                  repositories: ["fixture-a/repo"],
+                  taskIds: ["P59-003","TEST-01","TEST-02","TEST-03","TEST-04","TEST-05","TEST-06","TEST-07","TEST-08","TEST-09","TEST-10","TEST-11","TEST-12","TEST-13","TEST-14","TEST-15","TEST-16"]
+                },
+                "phase59-56-project-b": {
+                  actions: ["reserve","settle","markUncertain","renewReservation","recordTelemetry","recordSecondaryLimit"],
+                  installationScope: "github-app-installation:p10cr-test",
+                  projectId: "SYNTHETIC-READONLY",
+                  repositories: ["fixture-c/repo"],
+                  taskIds: ["TEST-01","TEST-02","TEST-03","TEST-04","TEST-05","TEST-06","TEST-07","TEST-08","TEST-09","TEST-10","TEST-11","TEST-12","TEST-13","TEST-14","TEST-15","TEST-16"]
                 }
               }),
               NEXUS_QUOTA_BUCKET_POLICIES: JSON.stringify({
@@ -243,7 +259,7 @@ export default defineConfig({
               NEXUS_QUOTA_PROJECT_POLICIES: JSON.stringify({
                 P10CR: {maxUnitsByBucket:{core:1000,search:1000,graphql:1000,integration_manifest:1000,code_search:1000}},
                 "P10CR-CAP-TEST": {maxUnitsByBucket:{graphql:12}},
-                "SYNTHETIC-READONLY": {maxUnitsByBucket:{graphql:10}},
+                "SYNTHETIC-READONLY": {maxUnitsByBucket:{core:1000,graphql:10}},
                 "SYNTHETIC-OVERFLOW": {maxUnitsByBucket:{graphql:100}},
                 "SYNTHETIC-CONCURRENT": {maxUnitsByBucket:{integration_manifest:3}}
               }),
@@ -428,17 +444,21 @@ export default defineConfig({
             ],
             bindings: {
               NEXUS_QUOTA_STORE_ENABLED: "true",
+              NEXUS_GITHUB_OIDC_ENABLED: "true",
               NEXUS_QUOTA_CALLER_ID: "phase59-56-project-a",
               NEXUS_QUOTA_CALLER_SECRET: phase59_56ProjectASecret,
-              NEXUS_QUOTA_CREDENTIAL_SCOPE: "github-app-installation:synthetic-phase59-56-installation",
+              NEXUS_QUOTA_INSTALLATION_SCOPE: "github-app-installation:p10cr-test",
+              NEXUS_QUOTA_LEDGER_WINDOW_ID: "github-rate-limit-ledger",
+              NEXUS_QUOTA_PROJECT_ID: "P10CR",
               NEXUS_SWARM_WORKER_ID: "p59-56-worker-project-a",
               NEXUS_SWARM_MODE: "SHADOW",
+              NEXUS_SWARM_SHADOW_RESET_AT: "4102444800",
               NEXUS_SHADOW_PROJECT_ID: "P10CR",
-              NEXUS_SHADOW_REPOSITORY: "synthetic-org/p10cr-shadow-repo",
+              NEXUS_SHADOW_REPOSITORY: "fixture-a/repo",
               NEXUS_GITHUB_REST_ENDPOINT_POINTS_PER_MINUTE: "2",
               NEXUS_GITHUB_SECONDARY_MAX_IN_FLIGHT: "2"
             },
-            durableObjects: { QUOTA_LEDGER: sharedQuotaNamespace }
+            durableObjects: { PINNED_QUOTA_LEDGER: pinnedQuotaNamespace }
           },
           {
             name: "p10cr-phase59-56-project-b",
@@ -453,17 +473,21 @@ export default defineConfig({
             ],
             bindings: {
               NEXUS_QUOTA_STORE_ENABLED: "true",
+              NEXUS_GITHUB_OIDC_ENABLED: "true",
               NEXUS_QUOTA_CALLER_ID: "phase59-56-project-b",
               NEXUS_QUOTA_CALLER_SECRET: phase59_56ProjectBSecret,
-              NEXUS_QUOTA_CREDENTIAL_SCOPE: "github-app-installation:synthetic-phase59-56-installation",
+              NEXUS_QUOTA_INSTALLATION_SCOPE: "github-app-installation:p10cr-test",
+              NEXUS_QUOTA_LEDGER_WINDOW_ID: "github-rate-limit-ledger",
+              NEXUS_QUOTA_PROJECT_ID: "SYNTHETIC-READONLY",
               NEXUS_SWARM_WORKER_ID: "p59-56-worker-project-b",
               NEXUS_SWARM_MODE: "SHADOW",
+              NEXUS_SWARM_SHADOW_RESET_AT: "4102444800",
               NEXUS_SHADOW_PROJECT_ID: "SYNTHETIC-READONLY",
-              NEXUS_SHADOW_REPOSITORY: "synthetic-org/isolated-project-shadow-repo",
+              NEXUS_SHADOW_REPOSITORY: "fixture-c/repo",
               NEXUS_GITHUB_REST_ENDPOINT_POINTS_PER_MINUTE: "2",
               NEXUS_GITHUB_SECONDARY_MAX_IN_FLIGHT: "2"
             },
-            durableObjects: { QUOTA_LEDGER: sharedQuotaNamespace }
+            durableObjects: { PINNED_QUOTA_LEDGER: pinnedQuotaNamespace }
           },
           {
             name: "p10cr-platform-budget-host",
