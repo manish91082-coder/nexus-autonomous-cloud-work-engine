@@ -248,9 +248,9 @@ describe("Phase 59.56 synthetic cross-repository installation quota", () => {
       credentialScope: scope,
       windowId: WINDOW
     }, { oidcToken: await oidcToken(PROJECT_A, "9714") });
-    const windows = new Set(snapshot.body.buckets.map(item => item.provider_window_id));
+    const windows = new Set(snapshot.body.reservations.map(item => item.provider_window_id));
     expect(windows.size).toBe(2);
-    expect(snapshot.body.buckets.some(item => item.committed_units === 1)).toBe(true);
-    expect(snapshot.body.buckets.some(item => item.reserved_units === 1)).toBe(true);
+    expect(snapshot.body.reservations.some(item => item.status === "SETTLED")).toBe(true);
+    expect(snapshot.body.reservations.some(item => item.status === "RESERVED")).toBe(true);
   });
 });
