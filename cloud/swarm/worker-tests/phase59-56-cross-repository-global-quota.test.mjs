@@ -212,9 +212,10 @@ describe("Phase 59.56 synthetic cross-repository installation quota", () => {
     const scope = INSTALL_SCOPE;
     const stub = ledgerStub(scope, RESET_WINDOW, env.PINNED_QUOTA_LEDGER_59_56_RESET);
     const now = Math.floor(Date.now() / 1000);
+    const firstResetAtEpoch = now + 5;
     await recordCoreTelemetry(stub, scope, {
       observedAtEpoch: now,
-      resetAtEpoch: now + 5,
+      resetAtEpoch: firstResetAtEpoch,
       remaining: 100,
       runId: "9710",
       windowId: RESET_WINDOW
@@ -242,10 +243,10 @@ describe("Phase 59.56 synthetic cross-repository installation quota", () => {
     }, { oidcToken: firstToken });
     expect(firstSettlement.body.status).toBe("SETTLED");
 
-    // The ledger accepts a later provider window only after the prior reset
-    // has actually elapsed. Wait through the synthetic five-second window.
-    await new Promise(resolve => setTimeout(resolve, 5200));
-    const nextObservedAt = Math.floor(Date.now() / 1000);
+    // Model the exact provider reset boundary with a synthetic observation
+    // no more than five seconds ahead of the runtime clock. This avoids a
+    // wall-clock sleep while preserving the server's future/stale telemetry gates.
+    const nextObservedAt = firstResetAtEpoch;
     await recordCoreTelemetry(stub, scope, {
       observedAtEpoch: nextObservedAt,
       resetAtEpoch: nextObservedAt + 3600,
