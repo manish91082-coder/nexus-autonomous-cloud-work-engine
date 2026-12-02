@@ -25,7 +25,8 @@ export async function createTestOidcToken(env,overrides={}) {
   sub:"repo:"+repository+":ref:"+ref,repository,repository_id:String(policy.repositoryId),
   repository_owner:policy.owner,repository_owner_id:String(policy.ownerId),workflow_ref:workflowRef,job_workflow_ref:workflowRef,
   ref,ref_type:"branch",event_name:"schedule",run_id:claimOverrides.run_id||"9001",run_attempt:claimOverrides.run_attempt||"1",
-  sha,workflow_sha:claimOverrides.workflow_sha||sha,iat:now-2,nbf:now-2,exp:now+300,jti:"test-jti-"+crypto.randomUUID()};
+  sha,workflow_sha:claimOverrides.workflow_sha||sha,runner_environment:"github-hosted",
+  iat:now-2,nbf:now-2,exp:now+300,jti:"test-jti-"+crypto.randomUUID()};
  Object.assign(claims,claimOverrides);
  const encode=value=>{const bytes=new TextEncoder().encode(JSON.stringify(value));let binary="";
   for(const byte of bytes)binary+=String.fromCharCode(byte);

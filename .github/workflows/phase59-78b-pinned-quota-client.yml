@@ -1,0 +1,41 @@
+name: Phase59.78B GitHub-hosted OIDC quota identity probe (owner-gated)
+on:
+  push:
+    branches: [phase59-78b-pinned-quota-client]
+    paths:
+      - '.github/workflows/phase59-78b-pinned-quota-client.yml'
+      - 'scripts/p10cr/oidc-token-probe.mjs'
+      - 'cloud/swarm/github-actions-oidc-client.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: phase59-78b-oidc-compute-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  quota-oidc-compute:
+    if: github.repository == 'manish91082-coder/nexus-autonomous-cloud-work-engine'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout exact candidate source without persisted credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Set up Node 24
+        uses: actions/setup-node@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          node-version: '24'
+      - name: Syntax-check the OIDC request and claim probe
+        run: |
+          node --check cloud/swarm/github-actions-oidc-client.mjs
+          node --check scripts/p10cr/oidc-token-probe.mjs
+      - name: Request a short-lived OIDC token only after owner enables the probe
+        if: vars.NEXUS_GITHUB_OIDC_PROBE_ENABLED == 'true'
+        env:
+          NEXUS_GITHUB_OIDC_PROBE_ENABLED: ${{ vars.NEXUS_GITHUB_OIDC_PROBE_ENABLED }}
+          NEXUS_GITHUB_OIDC_AUDIENCE: nexus-p10cr-quota-ledger
+        run: node scripts/p10cr/oidc-token-probe.mjs
