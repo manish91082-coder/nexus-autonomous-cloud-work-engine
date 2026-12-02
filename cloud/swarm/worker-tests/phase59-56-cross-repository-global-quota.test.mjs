@@ -250,7 +250,8 @@ describe("Phase 59.56 synthetic cross-repository installation quota", () => {
       observedAtEpoch: nextObservedAt,
       resetAtEpoch: nextObservedAt + 3600,
       remaining: 100,
-      runId: "9712"
+      runId: "9712",
+      windowId: RESET_WINDOW
     });
     const secondInput = {
       ...firstInput,
