@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "federation_id": "MANISH-AI-PROJECT-FEDERATION-2026",
-  "updated_at": "2026-12-01",
+  "updated_at": "2026-12-02",
   "purpose": "Cross-project coordination only; never merge missions, budgets, data, revenue ledgers or safety boundaries.",
   "authority": {
     "federation_controller": "manish91082-coder/nexus-autonomous-cloud-work-engine",
@@ -33,7 +33,7 @@
       "queue": "control/automation_queue.json",
       "scope": "₹10Cr cumulative PCNE portfolio; V5 revenue rules",
       "role": "FEDERATION_CONTROLLER_AND_PROJECT",
-      "status": "P59-003 IN_PROGRESS; Phase59.78A candidate code head d1f6b5337ed8e8838277bfbfbf0399cc5d8f82d5 passed exact-head PR run #645 (46576234562). Server-side GitHub Actions OIDC verification now pins issuer/audience, repository/owner IDs, workflow path and workflow SHA allowlists, ref/event/run identity; OIDC token digest is HMAC-bound; workflow_sha is persisted and checked on reservation mutations. Synthetic Workerd only. Production remains NOT READY: quota client still uses legacy QUOTA_LEDGER; no OIDC token acquisition in dedicated read-only compute workflow; no real App installation or owner-approved JWKS; master worker remains write-capable; branch protection owner verification, physical multi-host and 7/30-day soak remain pending. Master HEAD 8856bf908f93e265cefd5c739f7f46b3dd995b3c unchanged. P59-001 PAUSED; P59-002 BLOCKED. AI inference, provider calls and spend remain zero.",
+      "status": "P59-003 IN_PROGRESS; Phase59.78B pinned quota client and GitHub Actions OIDC identity code passed exact-head PR CI on 7ff7b64d (run 46808328800). Production remains NOT ACTIVATED: scheduled mission worker has not yet been wired to acquire/pass OIDC identity or invoke SwarmRunDO + ten-role specialist graph. Master HEAD unchanged. P59-001 PAUSED; P59-002 BLOCKED; AI inference/provider calls/spend remain zero.",
       "last_observed_head": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
       "latest_b4_test_commit": "eda24e43232ec7732c9cf4956eebca522a1543b0",
       "latest_b4_report": "research/PHASE_59_12_B4_DURABLE_EXECUTION_PROTOTYPE_2026-11-15.md",
@@ -1963,6 +1963,35 @@
         "authorized_spend_inr": 0,
         "verified_pcne_inr": 0,
         "next": "Phase59.78B: pinned client integration, GitHub-hosted OIDC token, no legacy fallback, cloud-only runner claim and exact attribution tests."
+      },
+      "phase59_78B": {
+        "report": "research/PHASE_59_78B_PINNED_QUOTA_CLIENT_AND_OIDC_IDENTITY_2026-12-02.md",
+        "manifest": "governance/P59-003_PHASE59_78B_PINNED_CLIENT_MANIFEST_2026-12-02.json",
+        "branch": "phase59-78b-pinned-quota-client",
+        "pr_number": 65,
+        "pr_state": "OPEN_DRAFT_MERGEABLE_UNMERGED",
+        "tested_head": "7ff7b64d9184263e06e7d0db294c4463700c5dad",
+        "ci_run_id": 46808328800,
+        "ci_status": "SUCCESS",
+        "test_summary": {
+          "workers_runtime": "90/92 passed; 2 skipped",
+          "offline_host": "32/32",
+          "python": "125/125",
+          "phase59_63_cross_run": "1/1",
+          "workflow_yaml": "5/5",
+          "lockfile_packages": 165
+        },
+        "production_integrated": false,
+        "oidc_probe_enabled": false,
+        "real_oidc_token_requested": false,
+        "app_installation_verified": false,
+        "physical_multi_host": false,
+        "soak_7d": false,
+        "soak_30d": false,
+        "ai_inference_enabled": false,
+        "live_provider_calls": 0,
+        "authorized_spend_inr": 0,
+        "verified_realized_net_receipts_inr": 0
       }
     },
     {
@@ -2085,13 +2114,11 @@
     "This registry is a coordination contract, not proof other repos currently enforce locks."
   ],
   "next_actions": [
-    "Implement the production P10CR quota client against only the server-pinned installation binding; no fallback to the legacy unpinned QUOTA_LEDGER.",
-    "Verify GitHub Actions OIDC issuer, audience, signature, repository ID, immutable workflow identity, run ID, run attempt, ref and commit SHA before accepting quota attribution.",
-    "Add project-counter expiry, stale-lease recovery, uncertain reconciliation, migration and Durable Object eviction/reconstruction tests.",
-    "Keep real GitHub App installation and least-privilege owner approval gated; no credentials in chat or repository.",
-    "Resolve master branch protection/rulesets and sequential PR-stack review; preserve read-only compute and one constrained publisher.",
-    "Obtain a fresh exact-head runtime PASS for PR #51 before any sequential merge consideration.",
-    "After owner-approved installation and exact-head stack reconciliation, run independent physical multi-host contention/failure tests, then 7-day and 30-day soak.",
-    "Keep all other project repositories isolated/read-only until separately validated and explicitly approved."
+    "Wire the existing P10CR-project-cell SwarmRunDO and ten-role deterministic specialist graph into the scheduled read-only mission worker in shadow mode; preserve checkpoint, lease, fencing and duplicate-delivery guarantees.",
+    "Keep GitHub Actions OIDC token acquisition owner-gated; only after owner supplies approved public JWKS, repository/workflow SHA allowlist and installation identity may the read-only compute job request a token.",
+    "Connect the pinned quota client to the read-only compute path with no legacy QUOTA_LEDGER fallback; never pass publisher App tokens to compute.",
+    "Complete sequential PR-stack review, resolve master branch protection/rulesets and obtain explicit least-privilege App owner approval; keep PR #65 draft and unmerged.",
+    "After owner-approved installation and exact-head integration tests, run independent physical multi-host contention/failure tests, then 7-day and 30-day soak.",
+    "Keep P59-001 PAUSED, P59-002 BLOCKED, all other project repositories read-only, and prohibit revenue-source/product ranking while P59-003 remains active."
   ]
 }

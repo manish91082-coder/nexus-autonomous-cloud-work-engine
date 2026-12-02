@@ -67,6 +67,10 @@ export async function verifyGitHubActionsOidcToken(token,env,nowEpoch=Math.floor
   return fail(403,"OIDC_WORKFLOW_SHA_NOT_ALLOWLISTED");
  if(typeof claims.event_name!=="string"||!Array.isArray(policy.events)||!policy.events.includes(claims.event_name))
   return fail(403,"OIDC_EVENT_NOT_ALLOWLISTED");
+ const runnerEnvironment=claims.runner_environment;
+ if(runnerEnvironment!=="github-hosted"||!Array.isArray(policy.runnerEnvironments)
+  ||!policy.runnerEnvironments.includes("github-hosted"))
+  return fail(403,"OIDC_RUNNER_ENVIRONMENT_NOT_ALLOWLISTED");
  if(claims.sub!=="repo:"+repository+":ref:"+ref)return fail(403,"OIDC_SUBJECT_MISMATCH");
  if(!validRun(claims.run_id)||!validRun(claims.run_attempt)||!validSha(claims.sha)
   ||typeof claims.jti!=="string"||claims.jti.length<8||claims.jti.length>256)
@@ -75,7 +79,7 @@ export async function verifyGitHubActionsOidcToken(token,env,nowEpoch=Math.floor
   repository,repositoryId:String(claims.repository_id),repositoryOwner:claims.repository_owner,
   repositoryOwnerId:String(claims.repository_owner_id),workflowRef:claims.workflow_ref,ref,
   eventName:claims.event_name,runId:claims.run_id,runAttempt:claims.run_attempt,
-  sha:claims.sha.toLowerCase(),workflowSha:claims.workflow_sha?claims.workflow_sha.toLowerCase():null,
+  runnerEnvironment,sha:claims.sha.toLowerCase(),workflowSha:claims.workflow_sha.toLowerCase(),
   subject:claims.sub,tokenId:claims.jti,issuedAt:iat,expiresAt:exp
  }};
 }

@@ -134,7 +134,11 @@ export default {
       return json(parsed.status, { status: "REJECTED", reason: "INVALID_TASK_ENVELOPE" });
     }
 
-    const credentialScope = env?.NEXUS_QUOTA_CREDENTIAL_SCOPE;
+    const githubOidcToken = request.headers.get("x-nexus-github-oidc-token");
+    if (typeof githubOidcToken !== "string" || githubOidcToken.length < 128 || githubOidcToken.length > 16384) {
+      return json(401, { status: "REJECTED", reason: "GITHUB_OIDC_TOKEN_REQUIRED" });
+    }
+    const credentialScope = env?.NEXUS_QUOTA_INSTALLATION_SCOPE;
     const resetAtEpoch = Number(env?.NEXUS_SWARM_SHADOW_RESET_AT);
     const workerId = env?.NEXUS_SWARM_WORKER_ID;
     if (typeof credentialScope !== "string"
@@ -161,6 +165,9 @@ export default {
       const result = await executeQuotaGuardedGitHubRequest({
         env,
         credentialScope,
+        repository: CANONICAL_REPOSITORY,
+        taskId: parsed.value.taskId,
+        githubOidcToken,
         operation: parsed.value.operation,
         workerId,
         requestId: parsed.value.requestId,

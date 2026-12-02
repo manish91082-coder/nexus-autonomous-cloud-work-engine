@@ -118,11 +118,15 @@ export default {
     if (!parsed.ok || !validateEnvelope(parsed.value, env)) {
       return json(parsed.status || 400, { status: "REJECTED", reason: "INVALID_SYNTHETIC_ENVELOPE" });
     }
-    const scope = env.NEXUS_QUOTA_CREDENTIAL_SCOPE;
+    const githubOidcToken = request.headers.get("x-nexus-github-oidc-token");
+    if (typeof githubOidcToken !== "string" || githubOidcToken.length < 128 || githubOidcToken.length > 16384) {
+      return json(401, { status: "REJECTED", reason: "GITHUB_OIDC_TOKEN_REQUIRED" });
+    }
+    const scope = env.NEXUS_QUOTA_INSTALLATION_SCOPE;
     const workerId = env.NEXUS_SWARM_WORKER_ID;
     const resetAtEpoch = Number(env.NEXUS_SWARM_SHADOW_RESET_AT || "4102444800");
     if (typeof scope !== "string"
-      || !scope.startsWith("github-app-installation:synthetic-phase59-56-")
+      || scope !== "github-app-installation:p10cr-test"
       || typeof workerId !== "string"
       || !safeId(workerId, 96)
       || !Number.isSafeInteger(resetAtEpoch)
@@ -146,6 +150,9 @@ export default {
       const result = await executeQuotaGuardedGitHubRequest({
         env,
         credentialScope: scope,
+        repository: parsed.value.repository,
+        taskId: parsed.value.taskId,
+        githubOidcToken,
         operation: parsed.value.operation,
         request: new Request(targetUrl, { method: "GET" }),
         requestId: parsed.value.requestId,

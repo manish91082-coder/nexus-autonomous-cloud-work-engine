@@ -13,7 +13,8 @@ function claimsFor(input,overrides={}) {
  return {repository,run_id:overrides.run_id||(/^\d+$/.test(input.workflowRunId||"")?input.workflowRunId:"9001"),
   run_attempt:overrides.run_attempt||input.workflowRunAttempt||"1",sha:overrides.sha||input.commitSha||"a".repeat(40),
   workflow_sha:overrides.workflow_sha||input.workflowSha||input.commitSha||"a".repeat(40),ref,
-  workflow_ref:overrides.workflow_ref||input.workflowRef||repository+"/.github/workflows/mission-autonomous-worker.yml@"+ref,...overrides};
+  workflow_ref:overrides.workflow_ref||input.workflowRef||repository+"/.github/workflows/mission-autonomous-worker.yml@"+ref,
+  runner_environment:overrides.runner_environment||input.runnerEnvironment||"github-hosted",...overrides};
 }
 async function call(target,action,input,options={}) {
  const oidcToken=options.noOidc?undefined:(options.oidcToken||await createTestOidcToken(env,{...claimsFor(input),...(options.oidcClaims||{})}));
@@ -24,7 +25,7 @@ const base=(id,repo="fixture-a/repo",overrides={})=>({provider:"github",credenti
  controlPlaneProvider:"cloudflare",reservationId:"p59-78-"+id,workerId:"worker-"+id,operation:"core10",
  projectId:"P10CR",repository:repo,workflowRunId:"9001",workflowRunAttempt:"1",commitSha:"a".repeat(40),workflowSha:"a".repeat(40),
  ref:"refs/heads/master",workflowRef:repo+"/.github/workflows/mission-autonomous-worker.yml@refs/heads/master",
- taskId:"P59-003",...overrides});
+ taskId:"P59-003",runnerEnvironment:"github-hosted",...overrides});
 describe("P59-003 Phase59.78A OIDC-attested pinned installation scope and attribution",()=>{
  it("rejects alternate installation scope and ledger window",async()=>{
   const badScope=base("scope","fixture-a/repo",{credentialScope:"attacker-installation"});
@@ -184,6 +185,10 @@ describe("P59-003 Phase59.78A OIDC-attested pinned installation scope and attrib
   const response=await stub.fetch(new Request(signed,{headers}));
   expect(response.status).toBe(401);expect((await response.json()).reason).toBe("SIGNATURE_INVALID");
  });
+ it("rejects self-hosted runners even when repository and workflow are allowlisted",async()=>{
+  const selfHosted=await call(stub,"reserve",base("self-hosted"),{oidcClaims:{runner_environment:"self-hosted"}});
+  expect(selfHosted.status).toBe(403);expect(selfHosted.body.reason).toBe("OIDC_RUNNER_ENVIRONMENT_NOT_ALLOWLISTED");
+ });
  it("rejects repository, workflow path, workflow SHA, ref and event claims outside the owner registry",async()=>{
   const wrongRepo=await call(stub,"reserve",base("oidc-repo"),{oidcClaims:{repository_id:"999999"}});
   expect(wrongRepo.status).toBe(403);expect(wrongRepo.body.reason).toBe("OIDC_REPOSITORY_IDENTITY_MISMATCH");
@@ -211,7 +216,7 @@ describe("P59-003 Phase59.78A OIDC-attested pinned installation scope and attrib
     caller_id:"primary",project_id:"P10CR",repository:"fixture-a/repo",workflow_run_id:"9401",
     workflow_run_attempt:"1",commit_sha:"b".repeat(40),ref:"refs/heads/master",
     workflow_ref:"fixture-a/repo/.github/workflows/mission-autonomous-worker.yml@refs/heads/master",
-    workflow_sha:"a".repeat(40),task_id:"P59-003"
+    workflow_sha:"a".repeat(40),runner_environment:"github-hosted",task_id:"P59-003"
   });
   const wrongAttempt=await call(stub,"settle",{...input,actualByBucket:{code_search:10}},{oidcClaims:{run_attempt:"2"}});
   expect(wrongAttempt.status).toBe(403);expect(wrongAttempt.body.reason).toBe("RESERVATION_ATTESTATION_MISMATCH");

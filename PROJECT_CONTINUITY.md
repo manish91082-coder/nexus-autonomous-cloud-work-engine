@@ -1,3 +1,36 @@
+# CURRENT CONTINUITY CHECKPOINT — PHASE 59.78B PINNED QUOTA CLIENT AND OIDC IDENTITY
+
+**Checkpoint date:** 2026-12-02  
+**Canonical repository:** manish91082-coder/nexus-autonomous-cloud-work-engine  
+**Canonical master HEAD:** 8856bf908f93e265cefd5c739f7f46b3dd995b3c (unchanged)  
+**Candidate branch:** `phase59-78b-pinned-quota-client`  
+**Tested code HEAD:** 7ff7b64d9184263e06e7d0db294c4463700c5dad  
+**PR #65:** [OPEN / DRAFT / MERGEABLE / UNMERGED](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/pull/65), stacked on PR #64  
+**Exact-head CI:** [PR run #46808328800 SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46808328800)  
+**Master Worker:** [run #46769977873 SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46769977873), selected P59-003, AI executor WAITING_FOR_OWNER_CONFIGURATION, inference 0  
+**Master Guard:** [run #46731520174 SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46731520174), 111 checks, 0 errors  
+**Current task:** P59-003, sole active P0, IN_PROGRESS  
+**P59-001:** PAUSED  
+**P59-002:** BLOCKED  
+**Spend:** ₹0; **PCNE:** ₹0; **AI inference:** disabled; **provider calls:** 0; **publisher tokens:** 0; **production flags:** OFF
+
+## Phase59.78B result
+
+- Production quota client now uses only the server-pinned `PINNED_QUOTA_LEDGER` binding. No legacy `QUOTA_LEDGER` fallback.
+- Server verifies GitHub Actions OIDC signature and pinned claims, including repository/owner identity, ref, workflow path and immutable workflow SHA, event, subject, runner environment, run ID/attempt and commit SHA.
+- OIDC token digest is HMAC-bound; reservation mutations are fenced to persisted run identity.
+- The read-only shadow worker uses the pinned client. The dedicated OIDC probe remains owner-gated and disabled; no real token was requested.
+- Exact-head PR CI: 90 Workers runtime tests passed, 2 skipped (92 collected); 32 offline host tests; 125 Python tests; 1 cross-run runtime test; 5 workflow YAML checks; 165 lockfile packages.
+- Corrected Miniflare test namespace bindings and reset-window test fixtures. The final provider-window assertion reads the persisted `reserved_by_bucket_json.core.providerWindowId`, not a nonexistent top-level column. Server-side window, stale and future checks were not weakened.
+- Current master remains 441 tree entries / 29 workflows. Phase59.31's 376 entries / 23 workflows is historical.
+- Master still has stale Phase59.53 control metadata and the V5 portfolio sequence string. Candidate queue retains the explicit P59-003-first override; do not directly edit master.
+- Production is NOT integrated: the scheduled mission worker does not yet request/pass OIDC identity or invoke the durable specialist dispatcher. The ten-role graph remains deterministic, proposal-only and HOLD.
+- App owner approval, installation, branch protection, physical multi-host tests and 7/30-day soak remain pending.
+
+## Next checkpoint
+
+**Phase59.79:** wire the existing SwarmRunDO and ten-role specialist graph into the scheduled read-only mission worker in deterministic shadow mode. Preserve leases, fencing, idempotency and durable checkpoints. Keep inference, external network, code execution, publishing, payments and money movement disabled. Only prepare owner-gated OIDC handoff; do not request a real token until the owner-approved JWKS and immutable workflow allowlist exist.
+
 # CURRENT CONTINUITY CHECKPOINT — PHASE 59.78A OIDC-ATTESTED PINNED QUOTA CALLERS
 
 **Checkpoint date:** 2026-12-01  
