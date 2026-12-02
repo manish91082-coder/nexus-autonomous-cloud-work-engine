@@ -4956,11 +4956,11 @@
     }
   ],
   "dead_letter": [],
-  "updated_at": "2026-12-01",
+  "updated_at": "2026-12-02",
   "current_task": "P59-003",
-  "last_updated": "2026-12-01",
+  "last_updated": "2026-12-02",
   "sequence_note": "Owner-directed swarm-first sequence remains authoritative: P59-003 is the sole active P0; P59-001 remains PAUSED; P59-002 remains BLOCKED. Phase59.76 verified installation-scope pinning and attribution in Workerd only. No revenue-source ranking, product discovery, unrelated asset work or other project execution until all P59-003 acceptance gates pass.",
-  "last_reconciled_from_mission_state": "2026-12-01 Phase59.78A candidate checkpoint; master HEAD 8856bf908f93e265cefd5c739f7f46b3dd995b3c unchanged. Master Worker #652 (46439783825) selected P59-003, WAITING_FOR_OWNER_CONFIGURATION, zero inference; Guard #456 (46417252586) passed 111 checks. PR #64 exact-head #645 (46576234562) passed at d1f6b5337ed8e8838277bfbfbf0399cc5d8f82d5: 91 Workers, 1 cross-run, 32 offline host, 125 Python, YAML 5/5. Server-side OIDC verifier and workflow_sha reservation fencing pass synthetic Workerd tests; production client remains on legacy QUOTA_LEDGER.",
+  "last_reconciled_from_mission_state": "PHASE_59_78B_PINNED_QUOTA_CLIENT_AND_OIDC_IDENTITY",
   "phase59_46": {
     "report": "research/PHASE_59_46_CONCURRENT_INSTALLATION_QUOTA_ARBITRATION_2026-11-16.md",
     "pr_number": 27,
@@ -6328,7 +6328,7 @@
     "final_pr_ci_status": "SUCCESS",
     "report_commit": "708c37f18e82bacd8f6a138f7c930b34617bcca0"
   },
-  "reconciliation_note": "Phase59.71: bounded publisher readback recovery added for ambiguous branch/file/draft-PR writes; duplicate replay and one-winner concurrent delivery tests pass. Exact CI #45325920285 SUCCESS on 686c4926db7bda702ba56713cd6c82b0211cb590. Master remains unchanged; candidate compute is contents:read with no direct commit/push or provider secrets, but master still has the older write-capable worker until the sequential PR stack is merged. No live publisher API, App token, Cloudflare deployment, inference, spend or receipts. P59-003 remains sole active P0; P59-001 PAUSED; P59-002 BLOCKED.",
+  "reconciliation_note": "P59-003 remains the sole active P0. P59-001 remains PAUSED; P59-002 remains BLOCKED. No revenue-source ranking, product discovery/build, unrelated asset discovery or other project execution is permitted while P59-003 acceptance gates remain open. Phase59.78B exact-head code CI passed on 7ff7b64d; production integration and owner gates remain pending.",
   "phase59_71": {
     "status": "ACCEPTED_OFFLINE_AMBIGUOUS_WRITE_RECOVERY_AND_REPLAY_RACE_EXACT_HEAD_CI_PASS_OWNER_GATES_PENDING",
     "report": "research/PHASE_59_71_PUBLISHER_AMBIGUOUS_WRITE_RECOVERY_2026-11-24.md",
@@ -6666,5 +6666,26 @@
     "authorized_spend_inr": 0,
     "verified_pcne_inr": 0,
     "next": "Phase59.78B: pinned client integration, GitHub-hosted OIDC token, no legacy fallback, cloud-only runner claim and exact attribution tests."
+  },
+  "phase59_78B": {
+    "branch": "phase59-78b-pinned-quota-client",
+    "pr_number": 65,
+    "tested_code_head": "7ff7b64d9184263e06e7d0db294c4463700c5dad",
+    "exact_head_ci_run_id": 46808328800,
+    "exact_head_ci_status": "SUCCESS",
+    "tests": {
+      "workers_runtime_passed": 90,
+      "workers_runtime_skipped": 2,
+      "workers_runtime_collected": 92,
+      "offline_host_passed": 32,
+      "python_passed": 125,
+      "phase59_63_cross_run_passed": 1,
+      "workflow_yaml_passed": 5,
+      "lockfile_packages": 165
+    },
+    "production_integrated": false,
+    "ai_inference_enabled": false,
+    "authorized_spend_inr": 0,
+    "next": "Phase59.79 scheduled worker durable dispatcher and ten-role deterministic shadow integration"
   }
 }

@@ -2,7 +2,7 @@
   "schema_version": "2.5",
   "mission": "INR_10_CR_AUTONOMOUS_REVENUE",
   "status": "ACTIVE",
-  "phase": "PHASE_59_78A_OIDC_ATTESTED_PINNED_QUOTA_CALLERS",
+  "phase": "PHASE_59_78B_PINNED_QUOTA_CLIENT_AND_OIDC_IDENTITY",
   "canonical_branch": "master",
   "master_plan": "MASTER_PLAN_10CR_AUTONOMOUS_REVENUE_ECOSYSTEM_V5.md",
   "continuity": "PROJECT_CONTINUITY.md",
@@ -11,7 +11,7 @@
   "active_build_limit": 1,
   "execution_mode": "SWARM_FOUNDATION_FIRST; P59-003_ONLY; CLOUD_ONLY; ZERO_SPEND_DEFAULT; AI_INFERENCE_DISABLED; OWNER_GATES_FAIL_CLOSED; NO_OTHER_PROJECT_EXECUTION",
   "last_verified_head": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
-  "current_focus": "Phase59.78A tested code head d1f6b5337ed8e8838277bfbfbf0399cc5d8f82d5 adds server-side GitHub Actions OIDC verification, immutable workflow SHA allowlisting, token-digest binding in HMAC, and workflow_sha persistence/fencing in pinned quota reservations. Exact-head PR run #645 (46576234562) passed: 91 Workers, 1 cross-run, 32 offline host, 125 Python, YAML 5/5. Production client remains legacy QUOTA_LEDGER and is not integrated. Master HEAD 8856bf... unchanged; P59-003 sole active P0; P59-001 PAUSED; P59-002 BLOCKED; spend/inference/provider calls remain zero.",
+  "current_focus": "Phase59.78B exact-head code CI passed on 7ff7b64d: the production quota client now uses only the pinned installation-scope Durable Object binding, no legacy fallback, and the server verifies GitHub Actions OIDC workflow/run identity. The scheduled mission worker is not yet wired to request/pass an OIDC token or invoke the durable specialist dispatcher. Master HEAD 8856bf908f93e265cefd5c739f7f46b3dd995b3c remains unchanged. P59-003 remains the sole active P0; P59-001 PAUSED; P59-002 BLOCKED. AI inference, external provider calls, App tokens, deployment and spend remain zero.",
   "owner_gates": [
     "account_creation_if_required",
     "KYC_if_required",
@@ -23,7 +23,7 @@
     "spend",
     "AI_provider_account_and_secret_setup"
   ],
-  "updated_at": "2026-12-01",
+  "updated_at": "2026-12-02",
   "latest_verified_workflow_run": {
     "name": "Mission Autonomous AI Worker (bounded, fail-closed)",
     "run_number": 652,
@@ -147,7 +147,7 @@
     "disposition": "Private frozen prototype; no submission; no latest-source game CI evidence"
   },
   "phase52_plan": "research/PHASE_52_CREATOR_IP_DISTRIBUTION_QUALIFICATION_PLAN_2026-11-13.md",
-  "next_focus": "Phase59.78B pinned quota client integration with GitHub-hosted OIDC; no legacy fallback; no provider calls or inference.",
+  "next_focus": "Phase59.79: wire the existing SwarmRunDO and ten-role deterministic specialist graph into the scheduled read-only mission worker in shadow mode; keep all model inference, external network, publisher and money actions disabled. Separately prepare owner-gated OIDC token handoff to the pinned quota client, with no token logging or persistence.",
   "phase52_control_commits": [
     "584696dbcda999ab162a4031525eb28d40fff32d",
     "a13d9084d44a7e3da6c3a8c70905ecf1539cd8de",
@@ -4781,5 +4781,82 @@
     "authorized_spend_inr": 0,
     "verified_pcne_inr": 0,
     "next": "Phase59.78B: pinned client integration, GitHub-hosted OIDC token, no legacy fallback, cloud-only runner claim and exact attribution tests."
+  },
+  "production_integrated": false,
+  "external_provider_calls": 0,
+  "publisher_tokens_minted": 0,
+  "phase59_78B": {
+    "status": "CANDIDATE_CODE_AND_EXACT_HEAD_CI_PASS_PRODUCTION_NOT_ACTIVATED",
+    "branch": "phase59-78b-pinned-quota-client",
+    "pr_number": 65,
+    "pr_state": "OPEN_DRAFT_MERGEABLE_UNMERGED",
+    "parent_pr": 64,
+    "master_head": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
+    "tested_code_head": "7ff7b64d9184263e06e7d0db294c4463700c5dad",
+    "exact_head_pr_ci": {
+      "run_id": 46808328800,
+      "status": "SUCCESS",
+      "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46808328800",
+      "workers_runtime": "90 passed / 2 skipped / 92 collected across 5 files",
+      "offline_host": "32/32",
+      "python": "125/125",
+      "phase59_63_cross_run": "1/1",
+      "workflow_yaml": "5/5",
+      "lockfile_packages": 165
+    },
+    "master_workflows": {
+      "worker_run_id": 46769977873,
+      "worker_status": "SUCCESS",
+      "worker_selected_task": "P59-003",
+      "ai_executor": "WAITING_FOR_OWNER_CONFIGURATION",
+      "inference_requests": 0,
+      "guard_run_id": 46731520174,
+      "guard_status": "SUCCESS",
+      "guard_checks": 111,
+      "guard_errors": 0
+    },
+    "implementation": {
+      "pinned_installation_binding_only": true,
+      "legacy_quota_ledger_fallback": false,
+      "server_side_github_oidc_signature_and_claim_verification": true,
+      "token_digest_bound_to_hmac": true,
+      "workflow_run_and_attempt_persisted_and_fenced": true,
+      "read_only_worker_uses_pinned_client": true,
+      "scheduled_worker_oidc_token_handoff": false,
+      "scheduled_worker_durable_dispatcher_integration": false,
+      "specialist_roles_defined": 10,
+      "specialist_execution": "DETERMINISTIC_SHADOW_PROPOSALS_ONLY",
+      "specialist_roles_all_hold": true
+    },
+    "corrected_failures": [
+      "Miniflare test-only pinned host services now bind their own Durable Object namespaces; no production binding changed.",
+      "Reset-window telemetry fixture now explicitly uses RESET_WINDOW on every call.",
+      "Reset-window snapshot reads the same RESET_WINDOW Durable Object partition.",
+      "Provider window assertion reads providerWindowId from reserved_by_bucket_json, the actual persisted reservation field.",
+      "Wall-clock sleep was replaced by a bounded synthetic observation at the exact reset boundary; future/stale telemetry checks remain active."
+    ],
+    "production_gates": {
+      "real_github_app_installation_verified": false,
+      "owner_approved_jwks": false,
+      "oidc_probe_enabled": false,
+      "real_oidc_token_requested": false,
+      "provider_calls": 0,
+      "ai_inference_requests": 0,
+      "cloudflare_deployment": false,
+      "publisher_app_token_minted": false,
+      "physical_multi_host_tests": false,
+      "soak_7d": false,
+      "soak_30d": false,
+      "branch_protection_verified": false
+    },
+    "master_control_drift": {
+      "mission_state_phase": "PHASE_59_53_PROJECT_CELL_DURABLE_SWARM_RUN_LEDGER",
+      "mission_state_last_verified_head": "d6d78ed5cd9d377433c79bd8d213d66098e54f12",
+      "queue_sequence_mode": "V5 PORTFOLIO AGGREGATION",
+      "federation_updated_at": "2026-11-16",
+      "candidate_queue_override": "P59-003 SWARM FOUNDATION FIRST",
+      "resolution": "Candidate governance only; carry into master through sequential reviewed PR stack. No direct master edit."
+    },
+    "next": "Phase59.79 scheduled worker durable dispatcher + specialist graph shadow integration"
   }
 }
