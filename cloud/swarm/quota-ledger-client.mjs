@@ -9,9 +9,47 @@ import { quotaLedgerObjectName } from "./quota-ledger-contract.mjs";
 import { parseGitHubRateLimitHeaders } from "./github-quota-telemetry.mjs";
 import { resolveGitHubOperation } from "./github-operation-registry.mjs";
 import { classifyGitHubRateLimitResponse } from "./github-secondary-rate-limit.mjs";
-import { readUntrustedGitHubActionsClaims } from "./github-actions-oidc-client.mjs";
 
 const encoder = new TextEncoder();
+
+/** Routing-only OIDC claim decoder. QuotaLedgerDO performs all signature and policy verification. */
+function readUntrustedGitHubActionsClaims(token) {
+  if (typeof token !== "string" || token.length < 128 || token.length > 16384) throw new TypeError("OIDC_TOKEN_MISSING_OR_INVALID");
+  const parts = token.split(".");
+  if (parts.length !== 3 || parts.some(part => !part)) throw new TypeError("OIDC_JWT_SHAPE_INVALID");
+  const value = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+  if (!/^[A-Za-z0-9+/]+$/.test(value)) throw new TypeError("OIDC_JWT_PAYLOAD_INVALID");
+  let claims;
+  try {
+    const padded = value + "=".repeat((4 - value.length % 4) % 4);
+    const binary = atob(padded);
+    const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+    claims = JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    throw new TypeError("OIDC_JWT_PAYLOAD_INVALID");
+  }
+  const audiences = Array.isArray(claims?.aud) ? claims.aud : [claims?.aud];
+  const validRun = value => typeof value === "string" && /^\\d{1,20}$/.test(value);
+  const validSha = value => typeof value === "string" && /^[a-f0-9]{40}$/i.test(value);
+  if (!claims || typeof claims !== "object" || Array.isArray(claims)
+    || claims.iss !== "https://token.actions.githubusercontent.com"
+    || !audiences.some(value => typeof value === "string")
+    || typeof claims.repository !== "string" || typeof claims.repository_id !== "string"
+    || typeof claims.repository_owner !== "string" || typeof claims.repository_owner_id !== "string"
+    || typeof claims.ref !== "string" || claims.ref_type !== "branch"
+    || typeof claims.workflow_ref !== "string" || !validSha(claims.workflow_sha)
+    || typeof claims.event_name !== "string" || typeof claims.sub !== "string"
+    || !validRun(claims.run_id) || !validRun(claims.run_attempt) || !validSha(claims.sha)
+    || typeof claims.runner_environment !== "string"
+    || typeof claims.jti !== "string" || claims.jti.length < 8 || claims.jti.length > 256) {
+    throw new TypeError("OIDC_JWT_CLAIMS_INVALID");
+  }
+  return {
+    repository: claims.repository, run_id: claims.run_id, run_attempt: claims.run_attempt,
+    sha: claims.sha.toLowerCase(), ref: claims.ref, workflow_ref: claims.workflow_ref,
+    workflow_sha: claims.workflow_sha.toLowerCase(), runner_environment: claims.runner_environment
+  };
+}
 
 function bytesToHex(bytes) {
   return Array.from(new Uint8Array(bytes), value => value.toString(16).padStart(2, "0")).join("");
