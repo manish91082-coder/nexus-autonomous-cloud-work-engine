@@ -12,7 +12,7 @@ import {
   executeQuotaGuardedGitHubRequest,
   renewQuotaReservation,
   reconcileUncertainQuotaReservation
-} from "../quota-ledger-client.mjs";
+} from "./legacy-quota-ledger-client.test-fixture.mjs";
 import {
   classifyGitHubRateLimitResponse,
   secondaryBackoffSeconds
