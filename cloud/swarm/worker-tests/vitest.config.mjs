@@ -417,7 +417,7 @@ export default defineConfig({
               })
             },
             durableObjects: {
-              PINNED_QUOTA_LEDGER: pinnedQuotaNamespace
+              PINNED_QUOTA_LEDGER: pinnedQuotaNamespace59_56
             }
           },
           {
@@ -540,7 +540,7 @@ export default defineConfig({
               })
             },
             durableObjects: {
-              PINNED_QUOTA_LEDGER: pinnedQuotaNamespace
+              PINNED_QUOTA_LEDGER: pinnedQuotaNamespace59_56Reset
             }
           },
           {
