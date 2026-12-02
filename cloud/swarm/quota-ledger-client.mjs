@@ -142,7 +142,7 @@ async function ledgerCall(env,action,input,options={}){
  * outcomes that cannot be conclusively accounted are moved to uncertain
  * budget, never released.
  */
-export async function executeQuotaGuardedGitHubRequest({env,credentialScope,taskId,githubOidcToken,operation,request,requestId,workerId,fetchImpl=fetch,nowEpoch,nonceFactory}){
+export async function executeQuotaGuardedGitHubRequest({env,credentialScope,repository,taskId,githubOidcToken,operation,request,requestId,workerId,fetchImpl=fetch,nowEpoch,nonceFactory}){
  requireText(operation,"operation");requireText(workerId,"workerId");requireText(taskId,"taskId",128);
  if(!(request instanceof Request))throw new TypeError("request must be a Request");
  const url=new URL(request.url);
@@ -156,7 +156,7 @@ export async function executeQuotaGuardedGitHubRequest({env,credentialScope,task
   return {status:"NOT_SENT",reservationId:null,admission:{status:"REJECTED",reason:"INSTALLATION_SCOPE_MISMATCH"},response:null};
  const reservationId=`p10cr:${makeRequestId(requestId)}`;
  const base={provider:"github",credentialScope:pinnedScope,windowId:pinnedWindow,controlPlaneProvider:"cloudflare",
-  reservationId,workerId,operation:reviewed.operation,requestFingerprint:reviewed.requestFingerprint,taskId};
+  reservationId,workerId,repository,operation:reviewed.operation,requestFingerprint:reviewed.requestFingerprint,taskId};
  const rpcOptions={nowEpoch,nonceFactory,githubOidcToken};
  const admission=await ledgerCall(env,"reserve",base,rpcOptions);
  if(admission.body?.status==="DUPLICATE_RESERVATION")return {status:"DUPLICATE_REQUEST_NOT_REPLAYED",reservationId,admission:admission.body,response:null};
