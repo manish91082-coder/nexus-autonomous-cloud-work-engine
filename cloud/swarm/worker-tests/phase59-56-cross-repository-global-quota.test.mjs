@@ -265,7 +265,7 @@ describe("Phase 59.56 synthetic cross-repository installation quota", () => {
     const snapshot = await signedCall(stub, env, "snapshot", {
       provider: "github",
       credentialScope: scope,
-      windowId: WINDOW
+      windowId: RESET_WINDOW
     }, { oidcToken: await oidcToken(PROJECT_A, "9714") });
     const targetReservations = snapshot.body.reservations.filter(item =>
       ["p59-56-window-one", "p59-56-window-two"].includes(item.reservation_id)
