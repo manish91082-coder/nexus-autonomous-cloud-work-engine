@@ -271,7 +271,9 @@ describe("Phase 59.56 synthetic cross-repository installation quota", () => {
     const targetReservations = snapshot.body.reservations.filter(item =>
       ["p59-56-window-one", "p59-56-window-two"].includes(item.reservation_id)
     );
-    const windows = new Set(targetReservations.map(item => item.provider_window_id));
+    const windows = new Set(targetReservations.map(item =>
+      JSON.parse(item.reserved_by_bucket_json).core.providerWindowId
+    ));
     expect(targetReservations).toHaveLength(2);
     expect(windows.size).toBe(2);
     expect(targetReservations.some(item => item.status === "SETTLED")).toBe(true);
