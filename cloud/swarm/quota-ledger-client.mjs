@@ -29,7 +29,7 @@ function readUntrustedGitHubActionsClaims(token) {
     throw new TypeError("OIDC_JWT_PAYLOAD_INVALID");
   }
   const audiences = Array.isArray(claims?.aud) ? claims.aud : [claims?.aud];
-  const validRun = value => typeof value === "string" && /^\\d{1,20}$/.test(value);
+  const validRun = value => typeof value === "string" && /^\d{1,20}$/.test(value);
   const validSha = value => typeof value === "string" && /^[a-f0-9]{40}$/i.test(value);
   if (!claims || typeof claims !== "object" || Array.isArray(claims)
     || claims.iss !== "https://token.actions.githubusercontent.com"
