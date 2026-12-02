@@ -7,12 +7,12 @@ import {
   parseGitHubRateLimitOverview,
   parseGitHubGraphqlRateLimit
 } from "../github-quota-telemetry.mjs";
-import { createSignedRequest, signedCall, createTestOidcToken } from "./quota-auth-test-helper.mjs";
+import { createSignedRequest, signedCall } from "./quota-auth-test-helper.mjs";
 import {
   executeQuotaGuardedGitHubRequest,
   renewQuotaReservation,
   reconcileUncertainQuotaReservation
-} from "./legacy-quota-ledger-client.test-fixture.mjs";
+} from "../quota-ledger-client.mjs";
 import {
   classifyGitHubRateLimitResponse,
   secondaryBackoffSeconds
@@ -33,22 +33,6 @@ function stubFor(input) {
     quotaLedgerObjectName(input.provider, input.credentialScope, input.windowId)
   );
   return env.QUOTA_LEDGER.get(id);
-}
-
-const CANONICAL_REPOSITORY = "manish91082-coder/nexus-autonomous-cloud-work-engine";
-async function testOidcToken(repository, runId) {
-  return createTestOidcToken(env, {
-    repository,
-    run_id: String(runId),
-    sha: "a".repeat(40),
-    workflow_sha: "a".repeat(40)
-  });
-}
-function pinnedStubFor(credentialScope, windowId = "github-rate-limit-ledger") {
-  const id = env.PINNED_QUOTA_LEDGER.idFromName(
-    quotaLedgerObjectName("github", credentialScope, windowId)
-  );
-  return env.PINNED_QUOTA_LEDGER.get(id);
 }
 
 async function call(stub, action, input, options = {}) {
@@ -80,7 +64,7 @@ async function seedBucket(stub, input, bucketId, remaining = 100, options = {}) 
     credentialScope: input.credentialScope,
     windowId: input.windowId,
     telemetry
-  }, options.oidcToken ? { oidcToken: options.oidcToken } : {});
+  });
   expect(result.status).toBe("RECORDED");
   return telemetry;
 }
@@ -1523,7 +1507,7 @@ describe("Phase 59.43 lease renewal and uncertain reconciliation", () => {
 describe("Phase 59.44 read-only swarm Worker shadow integration", () => {
   const shadowInput = {
     provider: "github",
-    credentialScope: "github-app-installation:p10cr-test",
+    credentialScope: "github-app-installation:shadow-test-44",
     windowId: "github-rate-limit-ledger",
     controlPlaneProvider: "cloudflare",
     reservationId: "shadow-seed",
@@ -1536,8 +1520,8 @@ describe("Phase 59.44 read-only swarm Worker shadow integration", () => {
     projectId: "P10CR",
     taskId: "P59-003",
     taskType: "READ_ONLY_REPOSITORY_METADATA",
-    runId: "9901",
-    requestId: "p10cr-shadow:9901:repo-metadata",
+    runId: "phase59-44-test-001",
+    requestId: "p10cr-shadow:phase59-44-test-001:repo-metadata",
     operation: "github.rest.repositories.get.v1",
     target: {
       owner: "manish91082-coder",
@@ -1566,22 +1550,17 @@ describe("Phase 59.44 read-only swarm Worker shadow integration", () => {
   });
 
   it("uses the shared quota Durable Object in shadow mode and suppresses duplicate provider work", async () => {
-    const stub = pinnedStubFor(shadowInput.credentialScope, shadowInput.windowId);
+    const stub = stubFor(shadowInput);
     const seeded = await seedBucket(stub, shadowInput, "core", 100, {
-      resetAtEpoch: 4102444800,
-      oidcToken: await testOidcToken("fixture-a/repo", "9900")
+      resetAtEpoch: 4102444800
     });
     expect(seeded.reset_at_epoch).toBe(4102444800);
 
-    const workerToken = await testOidcToken(CANONICAL_REPOSITORY, envelope.runId);
     const invoke = () => env.PHASE_59_44_SHADOW_WORKER.fetch(new Request(
       "https://shadow-worker/shadow/research",
       {
         method: "POST",
-        headers: {
-          "content-type": "application/json",
-          "x-nexus-github-oidc-token": workerToken
-        },
+        headers: { "content-type": "application/json" },
         body: JSON.stringify(envelope)
       }
     ));
@@ -1619,7 +1598,7 @@ describe("Phase 59.44 read-only swarm Worker shadow integration", () => {
       externalNetworkRequests: 0
     });
 
-    const snapshot = await call(stub, "snapshot", shadowInput, { oidcToken: await testOidcToken("fixture-a/repo", "9902") });
+    const snapshot = await call(stub, "snapshot", shadowInput);
     const reservation = snapshot.reservations.find(
       item => item.reservation_id === "p10cr:" + envelope.requestId
     );
@@ -1652,37 +1631,37 @@ describe("Phase 59.45 installation-wide quota identity across independent P10CR 
   it("shares one installation quota partition across separate workflow runs and worker clients", async () => {
     const input = {
       provider: "github",
-      credentialScope: "github-app-installation:p10cr-test",
+      credentialScope: "github-app-installation:shadow-test-45a",
       windowId: "github-rate-limit-ledger",
       controlPlaneProvider: "cloudflare",
       reservationId: "phase59-45-seed",
       workerId: "phase59-45-seed-worker",
       operation: "github.rest.repositories.get.v1"
     };
-    const stub = pinnedStubFor(input.credentialScope, input.windowId);
-    await seedBucket(stub, input, "core", 100, {resetAtEpoch: 4102444800, oidcToken: await testOidcToken("fixture-a/repo", "9910")});
+    const stub = stubFor(input);
+    await seedBucket(stub, input, "core", 100, {resetAtEpoch: 4102444800});
 
     const firstEnvelope = {
       ...baseEnvelope,
-      runId: "9911",
-      requestId: "p10cr-shadow:9911:metadata"
+      runId: "phase59-45-run-primary",
+      requestId: "p10cr-shadow:phase59-45-run-primary:metadata"
     };
     const secondEnvelope = {
       ...baseEnvelope,
-      runId: "9912",
-      requestId: "p10cr-shadow:9912:metadata"
+      runId: "phase59-45-run-secondary",
+      requestId: "p10cr-shadow:phase59-45-run-secondary:metadata"
     };
-    const invoke = (binding, value, token) => binding.fetch(new Request(
+    const invoke = (binding, value) => binding.fetch(new Request(
       "https://shadow-worker/shadow/research",
       {
         method: "POST",
-        headers: {"content-type": "application/json", "x-nexus-github-oidc-token": token},
+        headers: {"content-type": "application/json"},
         body: JSON.stringify(value)
       }
     ));
 
-    const firstResponse = await invoke(env.SHADOW_WORKER, firstEnvelope, await testOidcToken(CANONICAL_REPOSITORY, firstEnvelope.runId));
-    const secondResponse = await invoke(env.SECOND_SHADOW_WORKER, secondEnvelope, await testOidcToken(CANONICAL_REPOSITORY, secondEnvelope.runId));
+    const firstResponse = await invoke(env.SHADOW_WORKER, firstEnvelope);
+    const secondResponse = await invoke(env.SECOND_SHADOW_WORKER, secondEnvelope);
     expect(firstResponse.status).toBe(200);
     const secondPayload = await secondResponse.clone().json();
     expect(secondResponse.status, JSON.stringify(secondPayload)).toBe(200);
@@ -1699,7 +1678,7 @@ describe("Phase 59.45 installation-wide quota identity across independent P10CR 
       externalNetworkRequests: 0
     });
 
-    const snapshot = await call(stub, "snapshot", input, { oidcToken: await testOidcToken("fixture-a/repo", "9913") });
+    const snapshot = await call(stub, "snapshot", input);
     const reservations = snapshot.reservations.filter(item =>
       item.reservation_id === "p10cr:" + firstEnvelope.requestId
       || item.reservation_id === "p10cr:" + secondEnvelope.requestId
@@ -1719,43 +1698,41 @@ describe("Phase 59.46 concurrent installation-wide arbitration", () => {
   it("fails closed under a 16-request burst across two independent worker clients without oversubscribing the shared endpoint budget", async () => {
     const input = {
       provider: "github",
-      credentialScope: "github-app-installation:p10cr-test",
+      credentialScope: "github-app-installation:shadow-test-46",
       windowId: "github-rate-limit-ledger",
       controlPlaneProvider: "cloudflare",
       reservationId: "phase59-46-seed",
       workerId: "phase59-46-seed-worker",
       operation: "github.rest.repositories.get.v1"
     };
-    const stub = pinnedStubFor(input.credentialScope, input.windowId);
-    await seedBucket(stub, input, "core", 100, {resetAtEpoch: 4102444800, oidcToken: await testOidcToken("fixture-a/repo", "9920")});
+    const stub = stubFor(input);
+    await seedBucket(stub, input, "core", 100, {resetAtEpoch: 4102444800});
 
-    const requests = await Promise.all(Array.from({length: 16}, async (_, index) => {
-      const runId = String(9921 + index);
-      const envelope = {
-        schemaVersion: "1.0",
-        mode: "SHADOW",
-        projectId: "P10CR",
-        taskId: "P59-003",
-        taskType: "READ_ONLY_REPOSITORY_METADATA",
-        runId,
-        requestId: "p10cr-shadow:" + runId + ":metadata",
-        operation: "github.rest.repositories.get.v1",
-        target: {
-          owner: "manish91082-coder",
-          repo: "nexus-autonomous-cloud-work-engine"
-        }
-      };
+    const requests = Array.from({length: 16}, (_, index) => {
+      const runId = "phase59-46-run-" + String(index + 1).padStart(2, "0");
       return {
         binding: index % 2 === 0 ? env.PHASE_59_46_PRIMARY : env.PHASE_59_46_SECONDARY,
-        envelope,
-        token: await testOidcToken(CANONICAL_REPOSITORY, runId)
+        envelope: {
+          schemaVersion: "1.0",
+          mode: "SHADOW",
+          projectId: "P10CR",
+          taskId: "P59-003",
+          taskType: "READ_ONLY_REPOSITORY_METADATA",
+          runId,
+          requestId: "p10cr-shadow:" + runId + ":metadata",
+          operation: "github.rest.repositories.get.v1",
+          target: {
+            owner: "manish91082-coder",
+            repo: "nexus-autonomous-cloud-work-engine"
+          }
+        }
       };
-    }));
+    });
 
-    const responses = await Promise.all(requests.map(({binding, envelope, token}) =>
+    const responses = await Promise.all(requests.map(({binding, envelope}) =>
       binding.fetch(new Request("https://shadow-worker/shadow/research", {
         method: "POST",
-        headers: {"content-type": "application/json", "x-nexus-github-oidc-token": token},
+        headers: {"content-type": "application/json"},
         body: JSON.stringify(envelope)
       }))
     ));
@@ -1772,7 +1749,7 @@ describe("Phase 59.46 concurrent installation-wide arbitration", () => {
     expect(payloads.every(payload => payload.externalNetworkRequests === 0)).toBe(true);
     expect(admitted.every(payload => payload.providerRequestIssued === true)).toBe(true);
 
-    const snapshot = await call(stub, "snapshot", input, { oidcToken: await testOidcToken("fixture-a/repo", "9940") });
+    const snapshot = await call(stub, "snapshot", input);
     const bucket = snapshot.buckets.find(item => item.bucket_id === "core");
     expect(bucket.committed_units).toBe(2);
     expect(bucket.reserved_units).toBe(0);

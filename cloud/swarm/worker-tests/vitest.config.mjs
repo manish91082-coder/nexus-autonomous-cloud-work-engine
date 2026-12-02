@@ -190,8 +190,6 @@ export default defineConfig({
                 "synthetic-concurrent": syntheticConcurrentSecret,
                 "phase59-56-project-a": phase59_56ProjectASecret,
                 "phase59-56-project-b": phase59_56ProjectBSecret,
-                shadow: shadowWorkerTestSecret,
-                "shadow-secondary": shadowWorkerSecondaryTestSecret
               }),
               NEXUS_QUOTA_CALLER_POLICIES: JSON.stringify({
                 primary: {
@@ -250,20 +248,6 @@ export default defineConfig({
                   repositories: ["fixture-c/repo"],
                   taskIds: ["TEST-01","TEST-02","TEST-03","TEST-04","TEST-05","TEST-06","TEST-07","TEST-08","TEST-09","TEST-10","TEST-11","TEST-12","TEST-13","TEST-14","TEST-15","TEST-16"]
                 },
-                shadow: {
-                  actions: ["reserve","settle","markUncertain","renewReservation","recordTelemetry","recordSecondaryLimit","snapshot"],
-                  installationScope: "github-app-installation:p10cr-test",
-                  projectId: "P10CR",
-                  repositories: ["manish91082-coder/nexus-autonomous-cloud-work-engine"],
-                  taskIds: ["P59-003"]
-                },
-                "shadow-secondary": {
-                  actions: ["reserve","settle","markUncertain","renewReservation","recordTelemetry","recordSecondaryLimit","snapshot"],
-                  installationScope: "github-app-installation:p10cr-test",
-                  projectId: "P10CR",
-                  repositories: ["manish91082-coder/nexus-autonomous-cloud-work-engine"],
-                  taskIds: ["P59-003"]
-                }
               }),
               NEXUS_QUOTA_BUCKET_POLICIES: JSON.stringify({
                 core: {safetyReserveUnits:5,recoveryReserveUnits:5,globalProtectedReserveUnits:10,maxTelemetryAgeSeconds:300},
@@ -330,8 +314,8 @@ export default defineConfig({
             name: "p10cr-read-only-shadow-worker",
             rootPath: "../",
             modules: [
-              { type: "ESModule", path: "./read-only-swarm-worker.mjs" },
-              { type: "ESModule", path: "./quota-ledger-client.mjs" },
+              { type: "ESModule", path: "./worker-tests/legacy-read-only-swarm-worker.test-fixture.mjs" },
+              { type: "ESModule", path: "./worker-tests/legacy-quota-ledger-client.test-fixture.mjs" },
               { type: "ESModule", path: "./quota-ledger-contract.mjs" },
               { type: "ESModule", path: "./github-quota-telemetry.mjs" },
               { type: "ESModule", path: "./github-operation-registry.mjs" },
@@ -339,53 +323,24 @@ export default defineConfig({
             ],
             bindings: {
               NEXUS_QUOTA_STORE_ENABLED: "true",
-              NEXUS_GITHUB_OIDC_ENABLED: "true",
               NEXUS_QUOTA_CALLER_ID: "shadow",
               NEXUS_QUOTA_CALLER_SECRET: shadowWorkerTestSecret,
-              NEXUS_QUOTA_INSTALLATION_SCOPE: "github-app-installation:p10cr-test",
-              NEXUS_QUOTA_LEDGER_WINDOW_ID: "github-rate-limit-ledger",
-              NEXUS_QUOTA_PROJECT_ID: "P10CR",
+              NEXUS_QUOTA_CREDENTIAL_SCOPE: "github-app-installation:shadow-test-45a",
               NEXUS_SWARM_WORKER_ID: "p10cr-read-only-shadow-worker-primary",
               NEXUS_SWARM_MODE: "SHADOW",
               NEXUS_SWARM_SHADOW_RESET_AT: "4102444800",
-              NEXUS_GITHUB_REST_ENDPOINT_POINTS_PER_MINUTE: "2",
-              NEXUS_GITHUB_SECONDARY_MAX_IN_FLIGHT: "2"
+              NEXUS_GITHUB_REST_ENDPOINT_POINTS_PER_MINUTE: "2"
             },
-            durableObjects: { PINNED_QUOTA_LEDGER: pinnedQuotaNamespace }
-          },
-          {
-            name: "p10cr-read-only-shadow-worker-secondary",
-            rootPath: "../",
-            modules: [
-              { type: "ESModule", path: "./read-only-swarm-worker.mjs" },
-              { type: "ESModule", path: "./quota-ledger-client.mjs" },
-              { type: "ESModule", path: "./quota-ledger-contract.mjs" },
-              { type: "ESModule", path: "./github-quota-telemetry.mjs" },
-              { type: "ESModule", path: "./github-operation-registry.mjs" },
-              { type: "ESModule", path: "./github-secondary-rate-limit.mjs" }
-            ],
-            bindings: {
-              NEXUS_QUOTA_STORE_ENABLED: "true",
-              NEXUS_GITHUB_OIDC_ENABLED: "true",
-              NEXUS_QUOTA_CALLER_ID: "shadow-secondary",
-              NEXUS_QUOTA_CALLER_SECRET: shadowWorkerSecondaryTestSecret,
-              NEXUS_QUOTA_INSTALLATION_SCOPE: "github-app-installation:p10cr-test",
-              NEXUS_QUOTA_LEDGER_WINDOW_ID: "github-rate-limit-ledger",
-              NEXUS_QUOTA_PROJECT_ID: "P10CR",
-              NEXUS_SWARM_WORKER_ID: "p10cr-read-only-shadow-worker-secondary",
-              NEXUS_SWARM_MODE: "SHADOW",
-              NEXUS_SWARM_SHADOW_RESET_AT: "4102444800",
-              NEXUS_GITHUB_REST_ENDPOINT_POINTS_PER_MINUTE: "2",
-              NEXUS_GITHUB_SECONDARY_MAX_IN_FLIGHT: "2"
-            },
-            durableObjects: { PINNED_QUOTA_LEDGER: pinnedQuotaNamespace }
+            durableObjects: {
+              QUOTA_LEDGER: sharedQuotaNamespace
+            }
           },
           {
             name: "p10cr-read-only-shadow-worker-phase-59-44",
             rootPath: "../",
             modules: [
-              { type: "ESModule", path: "./read-only-swarm-worker.mjs" },
-              { type: "ESModule", path: "./quota-ledger-client.mjs" },
+              { type: "ESModule", path: "./worker-tests/legacy-read-only-swarm-worker.test-fixture.mjs" },
+              { type: "ESModule", path: "./worker-tests/legacy-quota-ledger-client.test-fixture.mjs" },
               { type: "ESModule", path: "./quota-ledger-contract.mjs" },
               { type: "ESModule", path: "./github-quota-telemetry.mjs" },
               { type: "ESModule", path: "./github-operation-registry.mjs" },
@@ -393,26 +348,49 @@ export default defineConfig({
             ],
             bindings: {
               NEXUS_QUOTA_STORE_ENABLED: "true",
-              NEXUS_GITHUB_OIDC_ENABLED: "true",
               NEXUS_QUOTA_CALLER_ID: "shadow",
               NEXUS_QUOTA_CALLER_SECRET: shadowWorkerTestSecret,
-              NEXUS_QUOTA_INSTALLATION_SCOPE: "github-app-installation:p10cr-test",
-              NEXUS_QUOTA_LEDGER_WINDOW_ID: "github-rate-limit-ledger",
-              NEXUS_QUOTA_PROJECT_ID: "P10CR",
+              NEXUS_QUOTA_CREDENTIAL_SCOPE: "github-app-installation:shadow-test-44",
               NEXUS_SWARM_WORKER_ID: "p10cr-read-only-shadow-worker-phase-59-44",
               NEXUS_SWARM_MODE: "SHADOW",
               NEXUS_SWARM_SHADOW_RESET_AT: "4102444800",
-              NEXUS_GITHUB_REST_ENDPOINT_POINTS_PER_MINUTE: "2",
-              NEXUS_GITHUB_SECONDARY_MAX_IN_FLIGHT: "2"
+              NEXUS_GITHUB_REST_ENDPOINT_POINTS_PER_MINUTE: "2"
             },
-            durableObjects: { PINNED_QUOTA_LEDGER: pinnedQuotaNamespace }
+            durableObjects: {
+              QUOTA_LEDGER: sharedQuotaNamespace
+            }
+          },
+          {
+            name: "p10cr-read-only-shadow-worker-secondary",
+            rootPath: "../",
+            modules: [
+              { type: "ESModule", path: "./worker-tests/legacy-read-only-swarm-worker.test-fixture.mjs" },
+              { type: "ESModule", path: "./worker-tests/legacy-quota-ledger-client.test-fixture.mjs" },
+              { type: "ESModule", path: "./quota-ledger-contract.mjs" },
+              { type: "ESModule", path: "./github-quota-telemetry.mjs" },
+              { type: "ESModule", path: "./github-operation-registry.mjs" },
+              { type: "ESModule", path: "./github-secondary-rate-limit.mjs" }
+            ],
+            bindings: {
+              NEXUS_QUOTA_STORE_ENABLED: "true",
+              NEXUS_QUOTA_CALLER_ID: "shadow-secondary",
+              NEXUS_QUOTA_CALLER_SECRET: shadowWorkerSecondaryTestSecret,
+              NEXUS_QUOTA_CREDENTIAL_SCOPE: "github-app-installation:shadow-test-45a",
+              NEXUS_SWARM_WORKER_ID: "p10cr-read-only-shadow-worker-secondary",
+              NEXUS_SWARM_MODE: "SHADOW",
+              NEXUS_SWARM_SHADOW_RESET_AT: "4102444800",
+              NEXUS_GITHUB_REST_ENDPOINT_POINTS_PER_MINUTE: "2"
+            },
+            durableObjects: {
+              QUOTA_LEDGER: sharedQuotaNamespace
+            }
           },
           {
             name: "p10cr-read-only-shadow-worker-phase-59-46-primary",
             rootPath: "../",
             modules: [
-              { type: "ESModule", path: "./read-only-swarm-worker.mjs" },
-              { type: "ESModule", path: "./quota-ledger-client.mjs" },
+              { type: "ESModule", path: "./worker-tests/legacy-read-only-swarm-worker.test-fixture.mjs" },
+              { type: "ESModule", path: "./worker-tests/legacy-quota-ledger-client.test-fixture.mjs" },
               { type: "ESModule", path: "./quota-ledger-contract.mjs" },
               { type: "ESModule", path: "./github-quota-telemetry.mjs" },
               { type: "ESModule", path: "./github-operation-registry.mjs" },
@@ -420,26 +398,22 @@ export default defineConfig({
             ],
             bindings: {
               NEXUS_QUOTA_STORE_ENABLED: "true",
-              NEXUS_GITHUB_OIDC_ENABLED: "true",
               NEXUS_QUOTA_CALLER_ID: "shadow",
               NEXUS_QUOTA_CALLER_SECRET: shadowWorkerTestSecret,
-              NEXUS_QUOTA_INSTALLATION_SCOPE: "github-app-installation:p10cr-test",
-              NEXUS_QUOTA_LEDGER_WINDOW_ID: "github-rate-limit-ledger",
-              NEXUS_QUOTA_PROJECT_ID: "P10CR",
+              NEXUS_QUOTA_CREDENTIAL_SCOPE: "github-app-installation:shadow-test-46",
               NEXUS_SWARM_WORKER_ID: "p10cr-read-only-shadow-worker-phase-59-46-primary",
               NEXUS_SWARM_MODE: "SHADOW",
               NEXUS_SWARM_SHADOW_RESET_AT: "4102444800",
-              NEXUS_GITHUB_REST_ENDPOINT_POINTS_PER_MINUTE: "2",
-              NEXUS_GITHUB_SECONDARY_MAX_IN_FLIGHT: "2"
+              NEXUS_GITHUB_REST_ENDPOINT_POINTS_PER_MINUTE: "2"
             },
-            durableObjects: { PINNED_QUOTA_LEDGER: pinnedQuotaNamespace }
+            durableObjects: { QUOTA_LEDGER: sharedQuotaNamespace }
           },
           {
             name: "p10cr-read-only-shadow-worker-phase-59-46-secondary",
             rootPath: "../",
             modules: [
-              { type: "ESModule", path: "./read-only-swarm-worker.mjs" },
-              { type: "ESModule", path: "./quota-ledger-client.mjs" },
+              { type: "ESModule", path: "./worker-tests/legacy-read-only-swarm-worker.test-fixture.mjs" },
+              { type: "ESModule", path: "./worker-tests/legacy-quota-ledger-client.test-fixture.mjs" },
               { type: "ESModule", path: "./quota-ledger-contract.mjs" },
               { type: "ESModule", path: "./github-quota-telemetry.mjs" },
               { type: "ESModule", path: "./github-operation-registry.mjs" },
@@ -447,20 +421,17 @@ export default defineConfig({
             ],
             bindings: {
               NEXUS_QUOTA_STORE_ENABLED: "true",
-              NEXUS_GITHUB_OIDC_ENABLED: "true",
               NEXUS_QUOTA_CALLER_ID: "shadow-secondary",
               NEXUS_QUOTA_CALLER_SECRET: shadowWorkerSecondaryTestSecret,
-              NEXUS_QUOTA_INSTALLATION_SCOPE: "github-app-installation:p10cr-test",
-              NEXUS_QUOTA_LEDGER_WINDOW_ID: "github-rate-limit-ledger",
-              NEXUS_QUOTA_PROJECT_ID: "P10CR",
+              NEXUS_QUOTA_CREDENTIAL_SCOPE: "github-app-installation:shadow-test-46",
               NEXUS_SWARM_WORKER_ID: "p10cr-read-only-shadow-worker-phase-59-46-secondary",
               NEXUS_SWARM_MODE: "SHADOW",
               NEXUS_SWARM_SHADOW_RESET_AT: "4102444800",
-              NEXUS_GITHUB_REST_ENDPOINT_POINTS_PER_MINUTE: "2",
-              NEXUS_GITHUB_SECONDARY_MAX_IN_FLIGHT: "2"
+              NEXUS_GITHUB_REST_ENDPOINT_POINTS_PER_MINUTE: "2"
             },
-            durableObjects: { PINNED_QUOTA_LEDGER: pinnedQuotaNamespace }
+            durableObjects: { QUOTA_LEDGER: sharedQuotaNamespace }
           },
+
           {
             name: "p10cr-phase59-56-project-a",
             rootPath: "../",
