@@ -4,7 +4,8 @@ import { quotaLedgerObjectName } from "../quota-ledger-contract.mjs";
 import { parseGitHubRateLimitHeaders } from "../github-quota-telemetry.mjs";
 import { createTestOidcToken, signedCall } from "./quota-auth-test-helper.mjs";
 
-const WINDOW = "github-rate-limit-ledger";
+const WINDOW = "phase59-56-test-window";
+const RESET_WINDOW = "phase59-56-reset-window";
 const INSTALL_SCOPE = "github-app-installation:p10cr-test";
 const PROJECT_A = {
   projectId: "P10CR",
@@ -36,9 +37,9 @@ function attestedInput(base, token) {
   };
 }
 
-function ledgerStub(scope, windowId = WINDOW) {
+function ledgerStub(scope, windowId = WINDOW, namespace = env.PINNED_QUOTA_LEDGER_59_56) {
   const name = quotaLedgerObjectName("github", scope, windowId);
-  return env.PINNED_QUOTA_LEDGER.get(env.PINNED_QUOTA_LEDGER.idFromName(name));
+  return namespace.get(namespace.idFromName(name));
 }
 
 async function oidcToken(project, runId) {
@@ -52,6 +53,7 @@ async function oidcToken(project, runId) {
 
 async function recordCoreTelemetry(stub, scope, options = {}) {
   const now = Math.floor(Date.now() / 1000);
+  const windowId = options.windowId ?? WINDOW;
   const observedAtEpoch = options.observedAtEpoch ?? now;
   const resetAtEpoch = options.resetAtEpoch ?? now + 3600;
   const remaining = options.remaining ?? 100;
@@ -79,7 +81,7 @@ async function recordCoreTelemetry(stub, scope, options = {}) {
   const result = await signedCall(stub, env, "recordTelemetry", {
     provider: "github",
     credentialScope: scope,
-    windowId: WINDOW,
+    windowId,
     telemetry
   }, { oidcToken: token });
   expect(result.httpStatus).toBe(200);
@@ -115,8 +117,8 @@ async function invoke(project, value, token) {
 
 describe("Phase 59.56 synthetic cross-repository installation quota", () => {
   it("shares one installation partition across two repository clients and distinct run envelopes", async () => {
-    const stub = ledgerStub(INSTALL_SCOPE);
-    await recordCoreTelemetry(stub, INSTALL_SCOPE, { resetAtEpoch: 4102444800 });
+    const stub = ledgerStub(INSTALL_SCOPE, WINDOW, env.PINNED_QUOTA_LEDGER_59_56);
+    await recordCoreTelemetry(stub, INSTALL_SCOPE, { resetAtEpoch: 4102444800, windowId: WINDOW });
 
     // Both callers are separate Worker identities and separate synthetic
     // repository/project envelopes. They share only the pinned installation
@@ -132,7 +134,16 @@ describe("Phase 59.56 synthetic cross-repository installation quota", () => {
         token: await oidcToken(project, workflowRunId)
       };
     }));
-    const results = await Promise.all(attempts.map(item => invoke(item.project, item.envelope, item.token)));
+    // Admit one run from each repository first; then burst the remaining 14
+    // across four workflow-run identities against the exhausted installation bucket.
+    const firstAResult = await invoke(attempts[0].project, attempts[0].envelope, attempts[0].token);
+    const firstBResult = await invoke(attempts[1].project, attempts[1].envelope, attempts[1].token);
+    const overflowResults = await Promise.all(attempts.slice(2).map(item =>
+      invoke(item.project, item.envelope, item.token)
+    ));
+    const results = [firstAResult, firstBResult, ...overflowResults];
+    expect(firstAResult.body.status).toBe("SHADOW_COMPLETED");
+    expect(firstBResult.body.status).toBe("SHADOW_COMPLETED");
 
     const admitted = results.filter(item => item.body.status === "SHADOW_COMPLETED");
     const denied = results.filter(item => item.body.status === "WAITING_FOR_QUOTA");
@@ -157,6 +168,12 @@ describe("Phase 59.56 synthetic cross-repository installation quota", () => {
     expect(snapshotA.body.identity.credential_scope).toBe(INSTALL_SCOPE);
     expect(snapshotA.body.reservations).toHaveLength(1);
     expect(snapshotB.body.reservations).toHaveLength(1);
+    expect(snapshotA.body.projectBucketCounters).toHaveLength(1);
+    expect(snapshotB.body.projectBucketCounters).toHaveLength(1);
+    expect(snapshotA.body.projectBucketCounters[0].project_id).toBe("P10CR");
+    expect(snapshotB.body.projectBucketCounters[0].project_id).toBe("SYNTHETIC-READONLY");
+    expect(snapshotA.body.projectBucketCounters[0].committed_units).toBe(1);
+    expect(snapshotB.body.projectBucketCounters[0].committed_units).toBe(1);
     expect(snapshotA.body.reservations.every(item => item.status === "SETTLED")).toBe(true);
     expect(snapshotB.body.reservations.every(item => item.status === "SETTLED")).toBe(true);
     const core = snapshotA.body.buckets.find(item => item.bucket_id === "core");
@@ -193,19 +210,20 @@ describe("Phase 59.56 synthetic cross-repository installation quota", () => {
 
   it("keeps provider reset windows separately accounted under one installation identity", async () => {
     const scope = INSTALL_SCOPE;
-    const stub = ledgerStub(scope);
+    const stub = ledgerStub(scope, RESET_WINDOW, env.PINNED_QUOTA_LEDGER_59_56_RESET);
     const now = Math.floor(Date.now() / 1000);
     await recordCoreTelemetry(stub, scope, {
       observedAtEpoch: now,
       resetAtEpoch: now + 5,
       remaining: 100,
-      runId: "9710"
+      runId: "9710",
+      windowId: RESET_WINDOW
     });
 
     const firstInput = {
       provider: "github",
       credentialScope: scope,
-      windowId: WINDOW,
+      windowId: RESET_WINDOW,
       controlPlaneProvider: "cloudflare",
       reservationId: "p59-56-window-one",
       workerId: "p59-56-window-test",
@@ -248,9 +266,13 @@ describe("Phase 59.56 synthetic cross-repository installation quota", () => {
       credentialScope: scope,
       windowId: WINDOW
     }, { oidcToken: await oidcToken(PROJECT_A, "9714") });
-    const windows = new Set(snapshot.body.reservations.map(item => item.provider_window_id));
+    const targetReservations = snapshot.body.reservations.filter(item =>
+      ["p59-56-window-one", "p59-56-window-two"].includes(item.reservation_id)
+    );
+    const windows = new Set(targetReservations.map(item => item.provider_window_id));
+    expect(targetReservations).toHaveLength(2);
     expect(windows.size).toBe(2);
-    expect(snapshot.body.reservations.some(item => item.status === "SETTLED")).toBe(true);
-    expect(snapshot.body.reservations.some(item => item.status === "RESERVED")).toBe(true);
+    expect(targetReservations.some(item => item.status === "SETTLED")).toBe(true);
+    expect(targetReservations.some(item => item.status === "RESERVED")).toBe(true);
   });
 });
