@@ -84,7 +84,7 @@ async function recordCoreTelemetry(stub, scope, options = {}) {
     windowId,
     telemetry
   }, { oidcToken: token });
-  expect(result.httpStatus).toBe(200);
+  expect(result.httpStatus, JSON.stringify(result.body)).toBe(200);
   expect(result.body.status).toBe("RECORDED");
   return telemetry;
 }
