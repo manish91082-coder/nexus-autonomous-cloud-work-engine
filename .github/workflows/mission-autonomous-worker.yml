@@ -29,6 +29,8 @@ on:
       - 'governance/P59-003_AI_INFERENCE_OWNER_APPROVAL_PACKET_2026-11-19.md'
       - '.github/workflows/mission-autonomous-worker.yml'
       - '.github/workflows/p10cr-constrained-publisher.yml'
+  pull_request:
+    branches: [phase59-78b-pinned-quota-client]
   workflow_dispatch:
   schedule:
     # Five-minute wake-up. Each run is bounded and exits; this is not a permanent daemon.
