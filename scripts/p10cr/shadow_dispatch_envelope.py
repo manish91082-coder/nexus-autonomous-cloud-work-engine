@@ -70,7 +70,7 @@ def build_envelope(state, queue, env, event_payload=None):
             raise ValueError("PULL_REQUEST_BRANCH_PAIR_NOT_ALLOWLISTED")
         if not SAFE_SHA.fullmatch(source_head_sha):
             raise ValueError("PULL_REQUEST_HEAD_SHA_INVALID")
-        pull_request_number = pr.get("number")
+        pull_request_number = event_payload.get("number")
         if not isinstance(pull_request_number, int) or pull_request_number < 1:
             raise ValueError("PULL_REQUEST_NUMBER_INVALID")
         source_ref = "refs/heads/" + head_ref
