@@ -47,7 +47,7 @@ def build_envelope(state, queue, env):
     event = env.get("GITHUB_EVENT_NAME", "")
     if repository != CANONICAL_REPOSITORY:
         raise ValueError("NON_CANONICAL_REPOSITORY")
-    if not SAFE_RUN.fullmatch(run_id) or not SAFE_RUN.fullmatch(attempt):
+    if not SAFE_RUN.fullmatch(run_id) or not SAFE_RUN.fullmatch(attempt) or int(run_id) < 1 or int(attempt) < 1:
         raise ValueError("WORKFLOW_RUN_IDENTITY_INVALID")
     if not SAFE_SHA.fullmatch(sha) or not ref.startswith("refs/"):
         raise ValueError("WORKFLOW_SOURCE_IDENTITY_INVALID")
