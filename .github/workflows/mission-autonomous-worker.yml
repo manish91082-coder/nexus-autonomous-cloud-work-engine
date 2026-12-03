@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - 'scripts/worker_tick.py'
+      - 'scripts/p10cr/shadow_dispatch_envelope.py'
+      - 'tests/test_p10cr_shadow_dispatch_envelope.py'
       - 'scripts/ai_task_executor.py'
       - 'scripts/current_task_guard.py'
       - 'scripts/mission_guard.py'
@@ -56,6 +58,8 @@ jobs:
         run: python3 scripts/mission_guard.py
       - name: Enforce P10CR compute/publisher permission boundary
         run: python3 -m unittest discover -s tests -p 'test_p10cr_workflow_permissions.py' -v
+      - name: Verify offline P59-003 dispatch handoff contract
+        run: python3 -m unittest discover -s tests -p 'test_p10cr_shadow_dispatch_envelope.py' -v
       - name: Run deterministic swarm runtime contract and failure-injection tests
         run: python3 -m unittest discover -s tests -p 'test_swarm_runtime.py' -v
       - name: Run bounded parallel coordinator tests
@@ -68,6 +72,8 @@ jobs:
         run: python3 -m unittest discover -s tests -p 'test_recruitment_revenue_assurance.py' -v
       - name: Poll queue and write deterministic heartbeat
         run: python3 scripts/worker_tick.py
+      - name: Prepare offline P59-003 durable-dispatch handoff (no network or secrets)
+        run: python3 scripts/p10cr/shadow_dispatch_envelope.py
       - name: Execute one bounded AI work packet (hard-disabled until durable quota and owner gates pass)
         env:
           MISSION_AI_ENABLED: "false"
@@ -87,5 +93,6 @@ jobs:
             worker_tick_report.json
             mission_guard_report.json
             ai_worker_report.json
+            shadow_dispatch_envelope.json
           if-no-files-found: warn
           retention-days: 14
