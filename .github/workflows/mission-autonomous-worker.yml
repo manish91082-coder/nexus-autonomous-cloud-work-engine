@@ -1,4 +1,5 @@
 name: Mission Autonomous AI Worker (bounded, fail-closed)
+# Phase59.79A offline handoff contract; no dispatcher endpoint is called.
 
 on:
   push:
