@@ -17,17 +17,53 @@ ENV={
  "GITHUB_SHA":"a"*40,"GITHUB_REF":"refs/heads/phase59-79-offline-dispatch-handoff",
  "GITHUB_EVENT_NAME":"push"
 }
+PR_EVENT={
+ "number":66,
+ "pull_request":{
+  "head":{"sha":"b"*40,"ref":"phase59-79-offline-dispatch-handoff",
+          "repo":{"full_name":"manish91082-coder/nexus-autonomous-cloud-work-engine"}},
+  "base":{"ref":"phase59-78b-pinned-quota-client"}
+ }
+}
 
 class OfflineDispatchEnvelopeTests(unittest.TestCase):
- def test_builds_stable_offline_envelope(self):
+ def test_builds_stable_run_scoped_offline_envelope(self):
   first=build_envelope(STATE,QUEUE,ENV)
   second=build_envelope(STATE,QUEUE,ENV)
   self.assertEqual(first,second)
   self.assertEqual(first["status"],"PREPARED_NOT_SUBMITTED")
-  self.assertEqual(first["taskId"],"P59-003-PHASE59.79")
+  self.assertEqual(first["taskId"],"P59-003-PHASE59.79-RUN-47000000001")
   self.assertFalse(first["networkInvoked"])
   self.assertEqual(len(first["payloadSha256"]),64)
   self.assertEqual(len(first["idempotencyKey"]),64)
+
+ def test_retry_attempt_does_not_change_payload_or_idempotency(self):
+  first=build_envelope(STATE,QUEUE,ENV)
+  retry_env=dict(ENV); retry_env["GITHUB_RUN_ATTEMPT"]="2"
+  retry=build_envelope(STATE,QUEUE,retry_env)
+  self.assertEqual(first["payloadSha256"],retry["payloadSha256"])
+  self.assertEqual(first["idempotencyKey"],retry["idempotencyKey"])
+  self.assertNotEqual(first["workflowRunAttempt"],retry["workflowRunAttempt"])
+
+ def test_pr_event_binds_actual_head_not_merge_sha(self):
+  env=dict(ENV); env["GITHUB_EVENT_NAME"]="pull_request"; env["GITHUB_REF"]="refs/pull/66/merge"
+  result=build_envelope(STATE,QUEUE,env,PR_EVENT)
+  self.assertEqual(result["executionSha"],"a"*40)
+  self.assertEqual(result["payload"]["source"]["sourceHeadSha"],"b"*40)
+  self.assertEqual(result["payload"]["source"]["sourceRef"],"refs/heads/phase59-79-offline-dispatch-handoff")
+  self.assertEqual(result["pullRequestNumber"],66)
+
+ def test_rejects_foreign_pr_head_repository(self):
+  bad={**PR_EVENT,"pull_request":{**PR_EVENT["pull_request"],"head":{**PR_EVENT["pull_request"]["head"],"repo":{"full_name":"attacker/other"}}}}
+  env=dict(ENV); env["GITHUB_EVENT_NAME"]="pull_request"
+  with self.assertRaisesRegex(ValueError,"PULL_REQUEST_HEAD_REPOSITORY_NOT_CANONICAL"):
+   build_envelope(STATE,QUEUE,env,bad)
+
+ def test_rejects_unapproved_pr_branch_pair(self):
+  bad={**PR_EVENT,"pull_request":{**PR_EVENT["pull_request"],"head":{**PR_EVENT["pull_request"]["head"],"ref":"attacker-branch"}}}
+  env=dict(ENV); env["GITHUB_EVENT_NAME"]="pull_request"
+  with self.assertRaisesRegex(ValueError,"PULL_REQUEST_BRANCH_PAIR_NOT_ALLOWLISTED"):
+   build_envelope(STATE,QUEUE,env,bad)
 
  def test_all_side_effects_are_disabled(self):
   policy=build_envelope(STATE,QUEUE,ENV)["payload"]["policy"]
@@ -48,12 +84,12 @@ class OfflineDispatchEnvelopeTests(unittest.TestCase):
   with self.assertRaisesRegex(ValueError,"NON_CANONICAL_REPOSITORY"):
    build_envelope(STATE,QUEUE,bad)
 
- def test_rejects_invalid_attempt_or_sha(self):
+ def test_rejects_invalid_run_attempt_or_sha(self):
   bad=dict(ENV); bad["GITHUB_RUN_ATTEMPT"]="0"
   with self.assertRaisesRegex(ValueError,"WORKFLOW_RUN_IDENTITY_INVALID"):
    build_envelope(STATE,QUEUE,bad)
   bad=dict(ENV); bad["GITHUB_SHA"]="not-a-sha"
-  with self.assertRaisesRegex(ValueError,"WORKFLOW_SOURCE_IDENTITY_INVALID"):
+  with self.assertRaisesRegex(ValueError,"WORKFLOW_EXECUTION_SHA_INVALID"):
    build_envelope(STATE,QUEUE,bad)
 
  def test_rejects_wrong_paused_or_blocked_task_state(self):
