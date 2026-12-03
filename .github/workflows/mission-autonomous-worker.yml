@@ -1,5 +1,5 @@
 name: Mission Autonomous AI Worker (bounded, fail-closed)
-# Phase59.79A offline handoff contract; PR source SHA and retry identity are independently bound.
+# Phase59.79A offline handoff contract; GitHub PR event number is read from the event envelope root.
 
 on:
   push:
