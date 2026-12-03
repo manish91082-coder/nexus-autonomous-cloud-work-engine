@@ -3333,7 +3333,7 @@
       "depends_on": [],
       "idempotency_key": "phase59-autonomous-swarm-foundation-v1",
       "owner_gate": false,
-      "last_updated": "2026-11-30",
+      "last_updated": "2026-12-03",
       "acceptance": [
         "Complete source-level inventory of every .github/workflows file, mission runtime script, dependencies, triggers, permissions, secrets references and state writes before editing existing automation.",
         "Map existing deterministic worker, continuity guard, queue poller, AI executor stub and all current workflow run outcomes; verify exact HEAD and no-regression boundary.",
@@ -4894,6 +4894,14 @@
           "spend_inr": 0,
           "pcne_inr": 0,
           "next": "Phase59.78 pinned production client and OIDC attestation; expiry/migration counter invariants; no production activation."
+        },
+        "phase59_79A": {
+          "status": "ACCEPTED_OFFLINE_HANDOFF_CONTRACT_ONLY",
+          "report": "research/PHASE_59_79A_OFFLINE_DISPATCH_HANDOFF_2026-12-03.md",
+          "ci_run_id": 47025436396,
+          "tests": "74/74 Python across seven suites",
+          "network_invoked": false,
+          "production_dispatch_integrated": false
         }
       },
       "blocker": "Production acceptance remains blocked on: production quota client still uses legacy QUOTA_LEDGER rather than the pinned installation-scope binding; real GitHub App installation identity is not owner-verified/configured; workflow-run attribution is not cryptographically GitHub OIDC-attested; master read-only compute/single constrained publisher stack remains unmerged; master branch ruleset and dedicated least-privilege App approval remain pending; PR #51 exact-head runtime has no fresh PASS; physical multi-host proof and 7/30-day soak have not started. Phase59.77 project fair-share and protected reserve passed only synthetic Workerd tests; production clients remain disabled.",
@@ -4952,15 +4960,16 @@
         "manifest": "governance/P59-003_GLOBAL_QUOTA_ARBITER_SCOPE_MANIFEST_2026-11-29.json",
         "decision": "SYNTHETIC_PROOF_PASS; PRODUCTION_SCOPE_PINNING_NO_GO",
         "next": "Phase59.76 — installation-scope pinning and quota attribution hardening"
-      }
+      },
+      "next": "Phase59.79B fixed owner-approved dispatcher endpoint preflight and disabled-by-default authenticated sender."
     }
   ],
   "dead_letter": [],
-  "updated_at": "2026-12-02",
+  "updated_at": "2026-12-03",
   "current_task": "P59-003",
-  "last_updated": "2026-12-02",
+  "last_updated": "2026-12-03",
   "sequence_note": "Owner-directed swarm-first sequence remains authoritative: P59-003 is the sole active P0; P59-001 remains PAUSED; P59-002 remains BLOCKED. Phase59.76 verified installation-scope pinning and attribution in Workerd only. No revenue-source ranking, product discovery, unrelated asset work or other project execution until all P59-003 acceptance gates pass.",
-  "last_reconciled_from_mission_state": "PHASE_59_78B_PINNED_QUOTA_CLIENT_AND_OIDC_IDENTITY",
+  "last_reconciled_from_mission_state": "2026-12-03 Phase59.79A candidate checkpoint; canonical master HEAD 8856bf908f93e265cefd5c739f7f46b3dd995b3c unchanged. Master Worker #657 (46939654097) selected P59-003, WAITING_FOR_OWNER_CONFIGURATION, zero inference; Guard #460 (47008418954) passed 111 checks. Phase59.79A exact tested code head 37573ed013036d7fac7aeae26f3c58b19251fb39 passed Mission Worker run 47025436396; 74 Python tests across seven suites; offline handoff artifact PREPARED_NOT_SUBMITTED; no network invoked.",
   "phase59_46": {
     "report": "research/PHASE_59_46_CONCURRENT_INSTALLATION_QUOTA_ARBITRATION_2026-11-16.md",
     "pr_number": 27,
@@ -6328,7 +6337,7 @@
     "final_pr_ci_status": "SUCCESS",
     "report_commit": "708c37f18e82bacd8f6a138f7c930b34617bcca0"
   },
-  "reconciliation_note": "P59-003 remains the sole active P0. P59-001 remains PAUSED; P59-002 remains BLOCKED. No revenue-source ranking, product discovery/build, unrelated asset discovery or other project execution is permitted while P59-003 acceptance gates remain open. Phase59.78B exact-head code CI passed on 7ff7b64d; production integration and owner gates remain pending.",
+  "reconciliation_note": "Phase59.79A adds an offline-only deterministic P59-003 dispatch envelope to the read-only scheduled worker. It binds canonical mission/queue authority, workflow run/attempt, execution SHA, PR source head SHA/ref, and a stable run-scoped idempotency key. No Cloudflare endpoint, SwarmRunDO, OIDC token, HMAC secret, provider credential or external network was used. This is not durable dispatcher integration. Keep all owner gates and production flags OFF.",
   "phase59_71": {
     "status": "ACCEPTED_OFFLINE_AMBIGUOUS_WRITE_RECOVERY_AND_REPLAY_RACE_EXACT_HEAD_CI_PASS_OWNER_GATES_PENDING",
     "report": "research/PHASE_59_71_PUBLISHER_AMBIGUOUS_WRITE_RECOVERY_2026-11-24.md",
@@ -6687,5 +6696,27 @@
     "ai_inference_enabled": false,
     "authorized_spend_inr": 0,
     "next": "Phase59.79 scheduled worker durable dispatcher and ten-role deterministic shadow integration"
+  },
+  "phase59_79A": {
+    "report": "research/PHASE_59_79A_OFFLINE_DISPATCH_HANDOFF_2026-12-03.md",
+    "manifest": "governance/P59-003_PHASE59_79A_OFFLINE_DISPATCH_HANDOFF_MANIFEST_2026-12-03.json",
+    "branch": "phase59-79-offline-dispatch-handoff",
+    "pr_number": 66,
+    "tested_code_head": "37573ed013036d7fac7aeae26f3c58b19251fb39",
+    "ci_run_id": 47025436396,
+    "ci_status": "SUCCESS",
+    "tests": {
+      "offline_handoff": "12/12",
+      "worker_suites": "74/74"
+    },
+    "handoff": "PREPARED_NOT_SUBMITTED",
+    "network_invoked": false,
+    "artifact_id": 15679998989,
+    "artifact_sha256": "661a650d1e9b81d85883ad9787e26e6cb135053b67bb001a5003fee6ed9a8a56",
+    "inference_requests": 0,
+    "external_provider_calls": 0,
+    "authorized_spend_inr": 0,
+    "verified_pcne_inr": 0,
+    "next": "Phase59.79B fixed owner-approved dispatcher endpoint preflight and disabled-by-default authenticated sender; no submission until owner configuration is approved."
   }
 }

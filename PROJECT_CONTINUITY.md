@@ -1,3 +1,54 @@
+# CURRENT CONTINUITY CHECKPOINT — PHASE 59.79A OFFLINE DISPATCH HANDOFF (2026-12-03)
+
+**Canonical repository:** manish91082-coder/nexus-autonomous-cloud-work-engine  
+**Canonical master HEAD:** 8856bf908f93e265cefd5c739f7f46b3dd995b3c (unchanged)  
+**Candidate branch:** `phase59-79-offline-dispatch-handoff`  
+**Tested code HEAD:** `37573ed013036d7fac7aeae26f3c58b19251fb39`  
+**Final candidate evidence branch:** control/report commits follow the tested code; PR #66 remains OPEN / DRAFT / MERGEABLE / UNMERGED.  
+**PR #66:** https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/pull/66  
+**Exact tested workflow:** https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/47025436396 (SUCCESS)  
+**Master Worker #657:** https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46939654097 (SUCCESS; P59-003 selected; no inference)  
+**Master Guard #460:** https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/47008418954 (SUCCESS; 111 checks, 0 errors)  
+**Current task:** P59-003, sole active P0, IN_PROGRESS  
+**P59-001:** PAUSED  
+**P59-002:** BLOCKED  
+**Spend:** ₹0; **PCNE:** ₹0; **AI inference:** disabled; **provider calls:** 0; **publisher tokens:** 0; **production flags:** OFF
+
+## Phase59.79A result
+
+- Added `scripts/p10cr/shadow_dispatch_envelope.py` and `tests/test_p10cr_shadow_dispatch_envelope.py`.
+- The bounded read-only mission worker now validates a deterministic P59-003-only offline handoff envelope and uploads it as an attempt-bound artifact.
+- The envelope verifies agreement among mission-state, queue and nested queue-policy current-task authority; P59-003 IN_PROGRESS/P0; P59-001 PAUSED; P59-002 BLOCKED.
+- It binds canonical repository, workflow run ID/attempt, execution SHA, event/ref, mission/queue hashes and a deterministic payload digest/idempotency key.
+- For pull_request events it reads the actual source head SHA/ref from the GitHub event payload, not merely the PR merge SHA; the head repository and base/head branch pair are allowlisted.
+- Retries of the same workflow run retain a stable task/payload/idempotency identity; the attempt number is separately recorded. A new workflow run receives a distinct task ID.
+- Exact tested code head `37573ed013036d7fac7aeae26f3c58b19251fb39`, run #47025436396, passed 74 Python tests across seven suites: workflow permissions 8, offline handoff 12, swarm runtime 17, coordinator 7, AI safety 20, product smoke 3, recruitment assurance 7.
+- Worker log: `POLL_OK`, selected P59-003/P0, envelope `PREPARED_NOT_SUBMITTED`, `networkInvoked=false`; AI executor `WAITING_FOR_OWNER_CONFIGURATION`, no inference.
+- Artifact ID 15679998989; 3164 bytes; SHA-256 `661a650d1e9b81d85883ad9787e26e6cb135053b67bb001a5003fee6ed9a8a56`.
+- Failures were retained and corrected: zero attempt identity acceptance; stale task ID/error expectation after run-scoping; PR number was read from the wrong event-payload location. Superseded/cancelled runs are recorded in the Phase59.79A report and manifest.
+- This is an offline handoff contract only. It does not invoke Cloudflare, SwarmRunDO or PlatformBudgetDO and does not prove durable dispatch or physical multi-host execution.
+
+## Production boundary
+
+- No HMAC ingress secret, OIDC token, GitHub App token, provider credential or endpoint was read or used.
+- No Cloudflare deployment, external network request, inference, publisher write, KYC, legal acceptance, billing, public release, payment or money movement occurred.
+- Master still has stale Phase59.53 control metadata; the master queue sequence field remains older V5 portfolio text. Candidate control files retain the explicit P59-003-first override. Do not directly mutate master; reconcile through reviewed sequential PR stack.
+- Master mission worker still has its legacy write-capable permission boundary. Candidate read-only compute / constrained publisher changes remain unmerged.
+- GitHub App owner approval, branch protection, physical multi-host proof and 7/30-day soak remain pending.
+
+## Next sequential phase — Phase59.79B
+
+1. Define a fixed owner-approved Cloudflare dispatcher endpoint and ingress-authentication policy; never accept caller-selected arbitrary URLs.
+2. Add a no-network preflight for exact endpoint identity, expected audience, service-binding readiness and secret-presence booleans without printing secret values.
+3. Add a disabled-by-default sender restricted to the P59-003 shadow-dispatch route; require HMAC ingress, OIDC server verification, canonical payload digest, lease/fencing and idempotency.
+4. Keep sender disabled until the endpoint and credentials are configured through owner-controlled GitHub/Cloudflare settings.
+5. In Workerd, invoke the actual dispatcher handler and verify SwarmRunDO register/claim/checkpoint/complete, specialist graph hash, budget settlement readback, duplicate suppression and stale-fence rejection.
+6. Only after owner-gated preflight, perform one physical GitHub-hosted shadow run; inference, code execution, publisher and financial effects remain disabled.
+
+P59-001 must remain PAUSED and P59-002 BLOCKED until every P59-003 acceptance gate passes.
+
+---
+
 # CURRENT CONTINUITY CHECKPOINT — PHASE 59.78B PINNED QUOTA CLIENT AND OIDC IDENTITY
 
 **Checkpoint date:** 2026-12-02  

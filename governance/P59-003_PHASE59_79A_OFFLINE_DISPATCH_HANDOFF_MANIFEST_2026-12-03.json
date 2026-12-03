@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.0",
+  "phase": "P59-003_PHASE59_79A_OFFLINE_DISPATCH_HANDOFF",
+  "status": "ACCEPTED_OFFLINE_HANDOFF_CONTRACT_ONLY_NOT_DURABLE_DISPATCH",
+  "canonical_repository": "manish91082-coder/nexus-autonomous-cloud-work-engine",
+  "canonical_master_head": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
+  "candidate_branch": "phase59-79-offline-dispatch-handoff",
+  "tested_code_head": "37573ed013036d7fac7aeae26f3c58b19251fb39",
+  "final_evidence_head_before_report": "0aba79558c5162b1f33d66c10a3dc65564280ca0",
+  "pull_request": {
+    "number": 66,
+    "state": "OPEN",
+    "draft": true,
+    "mergeable": true,
+    "merged": false,
+    "base": "phase59-78b-pinned-quota-client",
+    "head": "phase59-79-offline-dispatch-handoff"
+  },
+  "report": "research/PHASE_59_79A_OFFLINE_DISPATCH_HANDOFF_2026-12-03.md",
+  "implementation": {
+    "builder": "scripts/p10cr/shadow_dispatch_envelope.py",
+    "tests": "tests/test_p10cr_shadow_dispatch_envelope.py",
+    "workflow": ".github/workflows/mission-autonomous-worker.yml",
+    "output": "shadow_dispatch_envelope.json",
+    "task_id_pattern": "P59-003-PHASE59.79-RUN-<GITHUB_RUN_ID>",
+    "retry_identity": "stable task/payload/idempotency across attempts of one workflow run; attempt separately recorded",
+    "pr_provenance": "source head SHA/ref read from GitHub pull_request event; head repository and base/head branch pair allowlisted",
+    "control_state_checks": [
+      "mission_state.current_task=P59-003",
+      "queue.current_task=P59-003",
+      "queue_policy.current_task=P59-003",
+      "P59-003=IN_PROGRESS/P0",
+      "P59-001=PAUSED",
+      "P59-002=BLOCKED"
+    ]
+  },
+  "exact_ci": {
+    "run_id": 47025436396,
+    "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/47025436396",
+    "conclusion": "success",
+    "tested_sha": "37573ed013036d7fac7aeae26f3c58b19251fb39",
+    "python_tests": {
+      "workflow_permissions": 8,
+      "offline_handoff": 12,
+      "swarm_runtime": 17,
+      "swarm_coordinator": 7,
+      "ai_safety": 20,
+      "product_smoke": 3,
+      "recruitment_assurance": 7,
+      "total": 74
+    },
+    "queue_poll": "POLL_OK",
+    "selected_task": "P59-003",
+    "inference_requests": 0
+  },
+  "handoff": {
+    "status": "PREPARED_NOT_SUBMITTED",
+    "task_id": "P59-003-PHASE59.79-RUN-47025436396",
+    "payload_sha256": "0bb0b464ffdc1a17b5ff2a060fabcdf93d528789d461391e805e216a3e8afd31",
+    "idempotency_key": "8d4aa496c44990448c68771013b8f21944a8cc3b228ad181b4eb6026d62d586b",
+    "source_head_sha": "37573ed013036d7fac7aeae26f3c58b19251fb39",
+    "run_attempt": "1",
+    "network_invoked": false,
+    "owner_endpoint_configured": false
+  },
+  "artifact": {
+    "run_id": 47025436396,
+    "artifact_id": 15679998989,
+    "name": "mission-autonomous-worker-47025436396-attempt-1",
+    "size_bytes": 3164,
+    "sha256": "661a650d1e9b81d85883ad9787e26e6cb135053b67bb001a5003fee6ed9a8a56"
+  },
+  "master_latest": {
+    "worker_run_id": 46939654097,
+    "worker_status": "success",
+    "selected_task": "P59-003",
+    "inference_requests": 0,
+    "guard_run_id": 47008418954,
+    "guard_status": "success"
+  },
+  "failed_runs": [
+    {
+      "run_id": 47025041131,
+      "disposition": "superseded initial validator/test failure"
+    },
+    {
+      "run_id": 47025091486,
+      "disposition": "zero attempt identity initially accepted; corrected to require positive run/attempt"
+    },
+    {
+      "run_id": 47025098049,
+      "disposition": "superseded same-head failure"
+    },
+    {
+      "run_id": 47025334536,
+      "disposition": "stale test expected old task ID/error label; tests corrected"
+    },
+    {
+      "run_id": 47025367668,
+      "disposition": "PR number incorrectly read from pull_request object; corrected to event root"
+    }
+  ],
+  "cancelled_superseded_runs": [
+    47025145057,
+    47025157447,
+    47025214047,
+    47025340800,
+    47025354551,
+    47025363869,
+    47025364501
+  ],
+  "safety": {
+    "ai_inference_enabled": false,
+    "external_provider_calls": 0,
+    "publisher_tokens": 0,
+    "deployments": 0,
+    "authorized_spend_inr": 0,
+    "verified_pcne_inr": 0,
+    "code_execution": false,
+    "publication": false,
+    "payments": false,
+    "money_movement": false,
+    "other_projects_mutated": false
+  },
+  "limitations": [
+    "Offline envelope only; no Cloudflare dispatcher, SwarmRunDO or PlatformBudgetDO invocation.",
+    "No HMAC ingress secret, OIDC token, GitHub App token, provider credential or endpoint was used.",
+    "No physical multi-host proof or 7/30-day soak is claimed."
+  ],
+  "next": "Phase59.79B: fixed owner-approved dispatcher endpoint preflight and disabled-by-default authenticated sender; no endpoint call until owner configuration is approved."
+}
