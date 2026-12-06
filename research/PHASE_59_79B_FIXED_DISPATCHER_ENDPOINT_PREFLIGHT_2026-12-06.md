@@ -5,9 +5,9 @@
 **Canonical master HEAD:** `8856bf908f93e265cefd5c739f7f46b3dd995b3c` (unchanged)  
 **Candidate branch:** `phase59-79b-fixed-endpoint-preflight`  
 **Base candidate:** `phase59-79-offline-dispatch-handoff` / PR #66  
-**Current tested code checkpoint:** `b46d2f962173f7d1c92a0b82e69d6bd7fe13b6e6`  
-**PR:** pending creation; no merge or master mutation  
-**CI:** pending exact-head PR validation
+**Final tested code head:** `44d1cd39d85b81c0ab7b30631555cf082a96989b`  
+**PR #67:** OPEN / DRAFT / MERGEABLE / UNMERGED; stacked on PR #66  
+**Exact-head CI:** [Run #698 / 47600823727 SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/47600823727)
 
 ## Decision
 
@@ -41,6 +41,16 @@ The repository does not contain an owner-approved fixed dispatcher endpoint, OID
 - Cause: the first preflight workflow revision referenced `secrets.NEXUS_P10CR_HMAC_INGRESS_SECRET`, violating the explicit rule that the compute worker must not reference Actions Secrets.
 - Correction: removed all Actions Secrets references from the compute workflow. It now receives only non-secret GitHub Variables as presence/configuration hints. No secret value is read or exposed. The regression test remains unchanged and must pass on the final PR head.
 - The failed run is retained as a real security regression, not reclassified as a test-fixture issue.
+- An intermediate push run #696 / 47600801386 was CANCELLED while the workflow used one repository-wide concurrency group. The workflow concurrency key was changed to include `github.ref`, separating branch scheduling; this is not a replacement for the installation-wide Durable Object quota arbiter.
+
+## Final exact-head verification
+
+- Final tested code head: `44d1cd39d85b81c0ab7b30631555cf082a96989b`.
+- [Run #698 / 47600823727](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/47600823727): SUCCESS, exact head, all worker steps successful.
+- Python suites: 8 workflow-permission + 12 offline-envelope + 13 endpoint-preflight + 17 swarm-runtime + 7 coordinator + 20 AI-safety + 3 product smoke + 7 recruitment regression = **87/87 tests**.
+- Preflight output: `WAITING_FOR_OWNER_CONFIGURATION`; `networkInvoked=false`; HMAC and OIDC configuration hints false. An endpoint GitHub Variable is present, but the repository policy remains NOT_APPROVED and no endpoint is pinned or used.
+- Queue poll: `POLL_OK`; selected task P59-003; AI executor remains `WAITING_FOR_OWNER_CONFIGURATION`; inference 0.
+- Artifact ID `15966746828`, size `3483` bytes, SHA-256 `b14a043e61661bd504dc44c8d9dfceb4aba053f84541a1722dd4be0aa285500c`.
 
 ## Explicit non-claims and blockers
 
@@ -60,4 +70,4 @@ The repository does not contain an owner-approved fixed dispatcher endpoint, OID
 
 ## Next engineering step
 
-After exact-head CI passes, implement the receiver-side authenticated handler tests without enabling network dispatch: strict endpoint policy binding, OIDC JWT signature/issuer/audience/subject/workflow-SHA verification, HMAC envelope authentication, source-event allowlists, replay nonce, immutable run identity, durable lease/fencing, idempotency, SwarmRunDO lifecycle and PlatformBudgetDO settlement readback. Keep the real sender disabled until explicit owner configuration and approval. Then perform one owner-gated physical GitHub-hosted shadow run.
+After exact-head CI passed, implement the receiver-side authenticated handler tests without enabling network dispatch: strict endpoint policy binding, OIDC JWT signature/issuer/audience/subject/workflow-SHA verification, HMAC envelope authentication, source-event allowlists, replay nonce, immutable run identity, durable lease/fencing, idempotency, SwarmRunDO lifecycle and PlatformBudgetDO settlement readback. Keep the real sender disabled until explicit owner configuration and approval. Then perform one owner-gated physical GitHub-hosted shadow run.
