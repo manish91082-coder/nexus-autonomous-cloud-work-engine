@@ -34,7 +34,7 @@ on:
       - '.github/workflows/mission-autonomous-worker.yml'
       - '.github/workflows/p10cr-constrained-publisher.yml'
   pull_request:
-    branches: [phase59-78b-pinned-quota-client]
+    branches: [phase59-78b-pinned-quota-client, phase59-79-offline-dispatch-handoff]
   workflow_dispatch:
   schedule:
     # Five-minute wake-up. Each run is bounded and exits; this is not a permanent daemon.
