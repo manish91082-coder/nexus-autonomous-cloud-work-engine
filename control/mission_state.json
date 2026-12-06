@@ -11,7 +11,7 @@
   "active_build_limit": 1,
   "execution_mode": "SWARM_FOUNDATION_FIRST; P59-003_ONLY; CLOUD_ONLY; ZERO_SPEND_DEFAULT; AI_INFERENCE_DISABLED; OWNER_GATES_FAIL_CLOSED; NO_OTHER_PROJECT_EXECUTION",
   "last_verified_head": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
-  "current_focus": "Phase59.79B no-network fixed endpoint preflight implemented; exact-head CI pending. Policy remains NOT_APPROVED and network_enabled=false. Latest master worker #691 (47587424370) selected P59-003/P0, AI executor WAITING_FOR_OWNER_CONFIGURATION, zero inference; latest observed guard #465 (47513047389) succeeded. Master still has legacy conditional write/push step; it did not execute. P59-001 PAUSED; P59-002 BLOCKED. Initial push run #692 failed because a Secrets reference violated the read-only compute boundary; corrected by removing all Secrets references from worker workflow. Spend ₹0.",
+  "current_focus": "Phase59.79B no-network endpoint preflight passed exact tested code head 44d1cd39d85b81c0ab7b30631555cf082a96989b in run 47600823727: 87/87 Python tests across eight suites. PR #67 remains draft/open/mergeable/unmerged. Preflight returned WAITING_FOR_OWNER_CONFIGURATION; endpoint variable present but policy NOT_APPROVED; HMAC/OIDC hints false; networkInvoked=false. Intermediate run #692 failed correctly on Actions Secrets reference; corrected. Run #696 cancelled under shared concurrency; per-ref concurrency applied before final PASS. Master HEAD unchanged; latest master Worker #691 selected P59-003; AI inference 0. P59-001 PAUSED; P59-002 BLOCKED; spend ₹0.",
   "owner_gates": [
     "account_creation_if_required",
     "KYC_if_required",
@@ -2383,7 +2383,7 @@
     "independent_physical_hosts_proven": false,
     "live_deployment": false
   },
-  "candidate_branch": "phase59-77-atomic-project-fairshare",
+  "candidate_branch": "phase59-79b-fixed-endpoint-preflight",
   "phase59_57": {
     "report": "research/PHASE_59_57_CONSTRAINED_PUBLISHER_SEPARATION_2026-11-17.md",
     "branch": "phase59-57-constrained-publisher-separation",
@@ -2443,7 +2443,7 @@
     "candidate_tested_head": "17584db552c559cdb9d44d46aee004303ccdec25"
   },
   "last_updated": "2026-11-24",
-  "candidate_code_head": "8a4937fd0a30556493416e56b921245c17c7cae1",
+  "candidate_code_head": "44d1cd39d85b81c0ab7b30631555cf082a96989b",
   "candidate_tested_head": "8a4937fd0a30556493416e56b921245c17c7cae1",
   "phase59_58": {
     "report": "research/PHASE_59_58_DURABLE_DISPATCHER_SPECIALIST_GRAPH_INTEGRATION_2026-11-18.md",
@@ -4050,16 +4050,15 @@
     "no_live_provider_or_publisher_write": true
   },
   "latest_candidate_worker_run": {
-    "name": "Mission Autonomous AI Worker (bounded, fail-closed)",
-    "run_number": 630,
-    "run_id": 45933580845,
-    "conclusion": "success",
-    "head_sha": "e9035495c4fa07525aadf890c88a2dd3798224a7",
+    "run_id": 47600823727,
+    "run_number": 698,
+    "result": "SUCCESS",
+    "head_sha": "44d1cd39d85b81c0ab7b30631555cf082a96989b",
     "selected_task": "P59-003",
-    "queue_poll": "POLL_OK",
-    "ai_executor": "WAITING_FOR_OWNER_CONFIGURATION",
+    "preflight": "WAITING_FOR_OWNER_CONFIGURATION",
+    "network_invoked": false,
     "inference_requests": 0,
-    "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/45933580845"
+    "artifact_id": 15966746828
   },
   "latest_candidate_guard_run": {
     "name": "Mission Continuity Guard",
@@ -4898,21 +4897,31 @@
     "next": "Phase59.79B fixed owner-approved dispatcher endpoint preflight and disabled-by-default authenticated sender; do not submit until owner configuration is approved."
   },
   "phase59_79B": {
-    "status": "NO_NETWORK_ENDPOINT_PREFLIGHT_IMPLEMENTED_CI_PENDING",
+    "status": "ACCEPTED_NO_NETWORK_PREFLIGHT_EXACT_HEAD_CI_PASS",
     "report": "research/PHASE_59_79B_FIXED_DISPATCHER_ENDPOINT_PREFLIGHT_2026-12-06.md",
     "manifest": "governance/P59-003_PHASE59_79B_ENDPOINT_PREFLIGHT_MANIFEST_2026-12-06.json",
     "policy": "governance/P59-003_DISPATCHER_ENDPOINT_POLICY.json",
     "policy_approval_status": "NOT_APPROVED",
     "network_enabled": false,
-    "preflight_tests": 13,
-    "initial_failure_run": 47600704770,
-    "initial_failure_cause": "Compute worker permission test correctly rejected an Actions Secrets reference; corrected by removing Secrets references.",
-    "latest_master_worker_run": 47587424370,
-    "latest_master_guard_run": 47513047389,
-    "exact_head_ci": "PENDING",
+    "pr_number": 67,
+    "pr_state": "DRAFT_OPEN_MERGEABLE_UNMERGED",
+    "tested_head": "44d1cd39d85b81c0ab7b30631555cf082a96989b",
+    "ci_run_id": 47600823727,
+    "ci_status": "SUCCESS",
+    "tests": "87/87 Python across eight suites",
+    "preflight_status": "WAITING_FOR_OWNER_CONFIGURATION",
+    "endpoint_variable_present": true,
+    "hmac_configured": false,
+    "oidc_configured": false,
+    "artifact_id": 15966746828,
+    "artifact_sha256": "b14a043e61661bd504dc44c8d9dfceb4aba053f84541a1722dd4be0aa285500c",
+    "network_invoked": false,
     "production_dispatch_integrated": false,
     "ai_inference_enabled": false,
     "authorized_spend_inr": 0,
-    "pcne_inr": 0
+    "pcne_inr": 0,
+    "initial_failure_run": 47600704770,
+    "cancelled_intermediate_run": 47600801386,
+    "concurrency_fix": "Workflow concurrency scoped by github.ref."
   }
 }
