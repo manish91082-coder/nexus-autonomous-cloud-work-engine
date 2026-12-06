@@ -1,3 +1,39 @@
+# CURRENT CONTINUITY CHECKPOINT — PHASE 59.79B FIXED DISPATCHER ENDPOINT PREFLIGHT (2026-12-06)
+
+**Canonical master HEAD:** `8856bf908f93e265cefd5c739f7f46b3dd995b3c` (unchanged)  
+**Candidate branch:** `phase59-79b-fixed-endpoint-preflight`  
+**Base candidate:** `phase59-79-offline-dispatch-handoff` (PR #66)  
+**Tested code checkpoint:** `b46d2f962173f7d1c92a0b82e69d6bd7fe13b6e6`  
+**Current PR:** pending creation; no merge/master mutation  
+**Latest master Worker #691:** [47587424370 SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/47587424370), exact master SHA, P59-003/P0 selected, zero inference  
+**Latest observed master Guard #465:** [47513047389 SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/47513047389)  
+**P59-003:** sole active P0, IN_PROGRESS  
+**P59-001:** PAUSED  
+**P59-002:** BLOCKED  
+**Spend / PCNE / inference / provider calls:** ₹0 / ₹0 / 0 / 0
+
+## Phase59.79B work
+
+- Added disabled policy `governance/P59-003_DISPATCHER_ENDPOINT_POLICY.json`; approval is NOT_APPROVED, fixed endpoint absent, network_enabled=false.
+- Added `scripts/p10cr/dispatcher_endpoint_preflight.py` and 13 tests. It is no-network only and has no HTTP, DNS or socket path.
+- Added workflow preflight test/execution and report artifact. Worker workflow uses only GitHub Variables as configuration hints; no Actions Secrets are referenced or passed.
+- First push run #692 [47600704770](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/47600704770) failed because the initial workflow revision referenced an Actions Secret, correctly violating the compute-worker security regression. Corrected in commit `b46d2f962173f7d1c92a0b82e69d6bd7fe13b6e6` by removing all Secrets references. Final exact-head CI remains pending.
+- Master Worker #691 actual log confirms P59-003/P0/IN_PROGRESS, AI executor WAITING_FOR_OWNER_CONFIGURATION and zero inference. It also confirms the legacy conditional git add/commit/push step remains in master but did not execute.
+- Master control metadata still has stale Phase59.53/79A checkpoint and older V5 queue sequence text; candidate retains swarm-first override. Do not edit master directly.
+- No fixed production endpoint, HMAC/OIDC approval, Cloudflare service binding, App installation or owner approval is present. No dispatch request or durable SwarmRunDO lifecycle was invoked.
+
+## Next
+
+1. Run exact-head PR CI; preserve failed run #692 as corrected security regression.
+2. After CI passes, inspect the actual dispatcher receiver and add strict no-network receiver-side OIDC/HMAC/allowlist/replay tests.
+3. Add synthetic Workerd lifecycle coverage for SwarmRunDO lease/fencing/checkpoint, specialist graph and PlatformBudgetDO settlement readback.
+4. Keep sender and network disabled until owner approval.
+5. Only then consider one physical GitHub-hosted shadow run.
+
+P59-001 remains PAUSED and P59-002 BLOCKED until all P59-003 acceptance gates pass.
+
+---
+
 # CURRENT CONTINUITY CHECKPOINT — PHASE 59.79A OFFLINE DISPATCH HANDOFF (2026-12-03)
 
 **Canonical repository:** manish91082-coder/nexus-autonomous-cloud-work-engine  
