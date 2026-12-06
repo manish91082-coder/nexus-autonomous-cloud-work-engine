@@ -51,6 +51,7 @@ The repository does not contain an owner-approved fixed dispatcher endpoint, OID
 - Preflight output: `WAITING_FOR_OWNER_CONFIGURATION`; `networkInvoked=false`; HMAC and OIDC configuration hints false. An endpoint GitHub Variable is present, but the repository policy remains NOT_APPROVED and no endpoint is pinned or used.
 - Queue poll: `POLL_OK`; selected task P59-003; AI executor remains `WAITING_FOR_OWNER_CONFIGURATION`; inference 0.
 - Artifact ID `15966746828`, size `3483` bytes, SHA-256 `b14a043e61661bd504dc44c8d9dfceb4aba053f84541a1722dd4be0aa285500c`.
+- Subsequent control-plane validation after the state/queue writes: Worker #701 / [47600896098 SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/47600896098), Guard #469 / [47600896075 SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/47600896075) with 111 checks and zero errors; Worker #702 / [47600898749 SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/47600898749), Guard #470 / [47600898788 SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/47600898788). Both subsequent workers again selected P59-003 and retained `WAITING_FOR_OWNER_CONFIGURATION`, with no inference or network.
 
 ## Explicit non-claims and blockers
 
