@@ -6,6 +6,9 @@ on:
     paths:
       - 'scripts/worker_tick.py'
       - 'scripts/p10cr/shadow_dispatch_envelope.py'
+      - 'scripts/p10cr/dispatcher_endpoint_preflight.py'
+      - 'tests/test_p10cr_dispatcher_endpoint_preflight.py'
+      - 'governance/P59-003_DISPATCHER_ENDPOINT_POLICY.json'
       - 'tests/test_p10cr_shadow_dispatch_envelope.py'
       - 'scripts/ai_task_executor.py'
       - 'scripts/current_task_guard.py'
@@ -63,6 +66,16 @@ jobs:
         run: python3 -m unittest discover -s tests -p 'test_p10cr_workflow_permissions.py' -v
       - name: Verify offline P59-003 dispatch handoff contract
         run: python3 -m unittest discover -s tests -p 'test_p10cr_shadow_dispatch_envelope.py' -v
+      - name: Verify no-network fixed dispatcher endpoint preflight
+        run: python3 -m unittest discover -s tests -p 'test_p10cr_dispatcher_endpoint_preflight.py' -v
+      - name: Evaluate disabled dispatcher endpoint readiness (never sends)
+        env:
+          NEXUS_P10CR_DISPATCH_ENDPOINT: \${{ vars.NEXUS_P10CR_DISPATCH_ENDPOINT }}
+          NEXUS_P10CR_DISPATCH_OIDC_AUDIENCE: \${{ vars.NEXUS_P10CR_DISPATCH_OIDC_AUDIENCE }}
+          NEXUS_P10CR_HMAC_CONFIGURED: \${{ secrets.NEXUS_P10CR_HMAC_INGRESS_SECRET != '' }}
+          NEXUS_P10CR_OIDC_CONFIGURED: \${{ vars.NEXUS_P10CR_OIDC_OWNER_CONFIGURED }}
+          NEXUS_P10CR_DISPATCH_ENABLED: "false"
+        run: python3 scripts/p10cr/dispatcher_endpoint_preflight.py
       - name: Run deterministic swarm runtime contract and failure-injection tests
         run: python3 -m unittest discover -s tests -p 'test_swarm_runtime.py' -v
       - name: Run bounded parallel coordinator tests
@@ -97,5 +110,6 @@ jobs:
             mission_guard_report.json
             ai_worker_report.json
             shadow_dispatch_envelope.json
+            dispatcher_preflight_report.json
           if-no-files-found: warn
           retention-days: 14
