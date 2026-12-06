@@ -3,7 +3,7 @@
   "phase": "59.79B",
   "date": "2026-12-06",
   "mission": "P59-003",
-  "decision": "NO_NETWORK_ENDPOINT_PREFLIGHT_ONLY_CI_PENDING",
+  "decision": "NO_NETWORK_ENDPOINT_PREFLIGHT_ACCEPTED_EXACT_HEAD_CI_PASS",
   "canonical_master_head": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
   "candidate_branch": "phase59-79b-fixed-endpoint-preflight",
   "base_branch": "phase59-79-offline-dispatch-handoff",
@@ -23,8 +23,17 @@
     ".github/workflows/mission-autonomous-worker.yml"
   ],
   "tests": {
-    "preflight_unit_tests": 13,
-    "exact_head_ci": "PENDING"
+    "workflow_permission": 8,
+    "offline_envelope": 12,
+    "endpoint_preflight": 13,
+    "swarm_runtime": 17,
+    "coordinator": 7,
+    "ai_safety": 20,
+    "product_smoke": 3,
+    "recruitment_regression": 7,
+    "total_python": 87,
+    "exact_head_ci": "SUCCESS",
+    "run_id": 47600823727
   },
   "latest_master_evidence": {
     "worker_run_id": 47587424370,
@@ -54,5 +63,33 @@
     "No physical multi-host proof",
     "No soak"
   ],
-  "next": "Exact-head CI; then receiver-side OIDC/HMAC/lease/idempotency/SwarmRunDO synthetic integration while network sender remains disabled."
+  "next": "Exact-head CI; then receiver-side OIDC/HMAC/lease/idempotency/SwarmRunDO synthetic integration while network sender remains disabled.",
+  "tested_code_head": "44d1cd39d85b81c0ab7b30631555cf082a96989b",
+  "pr_number": 67,
+  "pr_state": "DRAFT_OPEN_MERGEABLE_UNMERGED",
+  "workflow": {
+    "concurrency_group": "mission-autonomous-worker-${{ github.ref }}",
+    "reason": "Avoid pending-run starvation across branches; global provider quota remains enforced by shared Durable Object, not workflow concurrency."
+  },
+  "cancellation": {
+    "run_id": 47600801386,
+    "run_number": 696,
+    "conclusion": "cancelled",
+    "note": "Observed under prior shared workflow concurrency group; ref-scoped concurrency was introduced before final successful run."
+  },
+  "preflight_result": {
+    "status": "WAITING_FOR_OWNER_CONFIGURATION",
+    "networkInvoked": false,
+    "hmacConfigured": false,
+    "oidcConfigured": false,
+    "dispatchEnabled": false,
+    "endpointVariablePresent": true,
+    "policyApprovalStatus": "NOT_APPROVED"
+  },
+  "artifact": {
+    "run_id": 47600823727,
+    "artifact_id": 15966746828,
+    "size_bytes": 3483,
+    "sha256": "b14a043e61661bd504dc44c8d9dfceb4aba053f84541a1722dd4be0aa285500c"
+  }
 }
