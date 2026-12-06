@@ -33,7 +33,7 @@
       "queue": "control/automation_queue.json",
       "scope": "₹10Cr cumulative PCNE portfolio; V5 revenue rules",
       "role": "FEDERATION_CONTROLLER_AND_PROJECT",
-      "status": "P59-003 IN_PROGRESS; Phase59.79B no-network fixed endpoint preflight implemented; policy NOT_APPROVED/network disabled; exact-head CI pending. Master HEAD 8856bf908f93e265cefd5c739f7f46b3dd995b3c; latest Worker #691 selected P59-003; master legacy conditional write step remains a blocker. No dispatcher invocation, inference, provider calls or spend.",
+      "status": "P59-003 IN_PROGRESS; Phase59.79B no-network endpoint preflight accepted at exact code head 44d1cd39 (run 47600823727, 87/87 Python tests). Policy NOT_APPROVED, network disabled. Master HEAD 8856bf908f93e265cefd5c739f7f46b3dd995b3c; latest Worker #691 selected P59-003. Master legacy conditional write step remains unmerged blocker. No dispatcher, inference, provider calls or spend.",
       "last_observed_head": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
       "latest_b4_test_commit": "eda24e43232ec7732c9cf4956eebca522a1543b0",
       "latest_b4_report": "research/PHASE_59_12_B4_DURABLE_EXECUTION_PROTOTYPE_2026-11-15.md",
@@ -2007,8 +2007,9 @@
       },
       "latest_checkpoint": {
         "phase": "59.79B",
-        "report": "research/PHASE_59_79B_FIXED_DISPATCHER_ENDPOINT_PREFLIGHT_2026-12-06.md",
-        "policy": "governance/P59-003_DISPATCHER_ENDPOINT_POLICY.json",
+        "pr_number": 67,
+        "tested_head": "44d1cd39d85b81c0ab7b30631555cf082a96989b",
+        "ci_run_id": 47600823727,
         "network_enabled": false,
         "other_projects_execution": "NONE"
       }
