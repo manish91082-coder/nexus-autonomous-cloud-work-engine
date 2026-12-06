@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "phase": "59.79B",
+  "date": "2026-12-06",
+  "mission": "P59-003",
+  "decision": "NO_NETWORK_ENDPOINT_PREFLIGHT_ONLY_CI_PENDING",
+  "canonical_master_head": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
+  "candidate_branch": "phase59-79b-fixed-endpoint-preflight",
+  "base_branch": "phase59-79-offline-dispatch-handoff",
+  "tested_code_checkpoint": "b46d2f962173f7d1c92a0b82e69d6bd7fe13b6e6",
+  "policy": {
+    "approval_status": "NOT_APPROVED",
+    "fixed_origin": null,
+    "fixed_route": "/v1/p10cr/shadow-dispatch",
+    "network_enabled": false
+  },
+  "files_added": [
+    "governance/P59-003_DISPATCHER_ENDPOINT_POLICY.json",
+    "scripts/p10cr/dispatcher_endpoint_preflight.py",
+    "tests/test_p10cr_dispatcher_endpoint_preflight.py"
+  ],
+  "files_modified": [
+    ".github/workflows/mission-autonomous-worker.yml"
+  ],
+  "tests": {
+    "preflight_unit_tests": 13,
+    "exact_head_ci": "PENDING"
+  },
+  "latest_master_evidence": {
+    "worker_run_id": 47587424370,
+    "worker_run_number": 691,
+    "worker_conclusion": "success",
+    "guard_run_id": 47513047389,
+    "guard_run_number": 465,
+    "selected_task": "P59-003",
+    "p001": "PAUSED",
+    "p002": "BLOCKED",
+    "inference_requests": 0
+  },
+  "failure_correction": {
+    "run_id": 47600704770,
+    "conclusion": "failure",
+    "cause": "Compute-worker permission regression correctly rejected an Actions Secrets reference.",
+    "correction": "Removed all secrets references from compute workflow; only non-secret Variables are used as hints."
+  },
+  "non_claims": [
+    "No authenticated dispatch",
+    "No Cloudflare request",
+    "No SwarmRunDO lifecycle",
+    "No specialist execution",
+    "No inference",
+    "No provider call",
+    "No publication or financial side effect",
+    "No physical multi-host proof",
+    "No soak"
+  ],
+  "next": "Exact-head CI; then receiver-side OIDC/HMAC/lease/idempotency/SwarmRunDO synthetic integration while network sender remains disabled."
+}
