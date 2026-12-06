@@ -2,7 +2,7 @@
   "schema_version": "2.5",
   "mission": "INR_10_CR_AUTONOMOUS_REVENUE",
   "status": "ACTIVE",
-  "phase": "PHASE_59_79A_OFFLINE_DISPATCH_HANDOFF",
+  "phase": "PHASE_59_79B_FIXED_DISPATCHER_ENDPOINT_PREFLIGHT",
   "canonical_branch": "master",
   "master_plan": "MASTER_PLAN_10CR_AUTONOMOUS_REVENUE_ECOSYSTEM_V5.md",
   "continuity": "PROJECT_CONTINUITY.md",
@@ -11,7 +11,7 @@
   "active_build_limit": 1,
   "execution_mode": "SWARM_FOUNDATION_FIRST; P59-003_ONLY; CLOUD_ONLY; ZERO_SPEND_DEFAULT; AI_INFERENCE_DISABLED; OWNER_GATES_FAIL_CLOSED; NO_OTHER_PROJECT_EXECUTION",
   "last_verified_head": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
-  "current_focus": "Phase59.79A adds a deterministic offline-only dispatch handoff artifact to the bounded read-only worker. Exact tested code head 37573ed013036d7fac7aeae26f3c58b19251fb39 passed run 47025436396: 74 Python tests across seven suites; queue poll selected P59-003; artifact PREPARED_NOT_SUBMITTED; no network invoked. Pull-request event source head is separately bound from GITHUB_SHA merge SHA; run-attempt retry identity is stable. This is not a SwarmRunDO invocation or durable dispatcher integration. Master HEAD 8856bf908f93e265cefd5c739f7f46b3dd995b3c unchanged. P59-001 PAUSED; P59-002 BLOCKED. AI inference, external provider calls, App tokens, deployments and spend remain zero.",
+  "current_focus": "Phase59.79B no-network fixed endpoint preflight implemented; exact-head CI pending. Policy remains NOT_APPROVED and network_enabled=false. Latest master worker #691 (47587424370) selected P59-003/P0, AI executor WAITING_FOR_OWNER_CONFIGURATION, zero inference; latest observed guard #465 (47513047389) succeeded. Master still has legacy conditional write/push step; it did not execute. P59-001 PAUSED; P59-002 BLOCKED. Initial push run #692 failed because a Secrets reference violated the read-only compute boundary; corrected by removing all Secrets references from worker workflow. Spend ₹0.",
   "owner_gates": [
     "account_creation_if_required",
     "KYC_if_required",
@@ -23,20 +23,22 @@
     "spend",
     "AI_provider_account_and_secret_setup"
   ],
-  "updated_at": "2026-12-03",
+  "updated_at": "2026-12-06",
   "latest_verified_workflow_run": {
     "name": "Mission Autonomous AI Worker (bounded, fail-closed)",
-    "run_number": 657,
-    "run_id": 46939654097,
+    "run_number": 691,
+    "run_id": 47587424370,
     "conclusion": "success",
     "head_sha": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
-    "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/46939654097",
-    "completed_at": "2026-12-02T18:24:51Z",
+    "url": "https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/47587424370",
+    "completed_at": "2026-12-06T00:22:49Z",
     "trigger": "schedule",
     "checks": [
-      "POLL_OK selected P59-003",
+      "POLL_OK",
+      "P59-003 sole eligible task P0 IN_PROGRESS",
       "AI executor WAITING_FOR_OWNER_CONFIGURATION",
-      "zero inference requests"
+      "zero inference requests",
+      "legacy conditional git push step present but not executed"
     ]
   },
   "verified_platform_credited_net_earnings_inr": 0,
@@ -4894,5 +4896,23 @@
     "authorized_spend_inr": 0,
     "verified_pcne_inr": 0,
     "next": "Phase59.79B fixed owner-approved dispatcher endpoint preflight and disabled-by-default authenticated sender; do not submit until owner configuration is approved."
+  },
+  "phase59_79B": {
+    "status": "NO_NETWORK_ENDPOINT_PREFLIGHT_IMPLEMENTED_CI_PENDING",
+    "report": "research/PHASE_59_79B_FIXED_DISPATCHER_ENDPOINT_PREFLIGHT_2026-12-06.md",
+    "manifest": "governance/P59-003_PHASE59_79B_ENDPOINT_PREFLIGHT_MANIFEST_2026-12-06.json",
+    "policy": "governance/P59-003_DISPATCHER_ENDPOINT_POLICY.json",
+    "policy_approval_status": "NOT_APPROVED",
+    "network_enabled": false,
+    "preflight_tests": 13,
+    "initial_failure_run": 47600704770,
+    "initial_failure_cause": "Compute worker permission test correctly rejected an Actions Secrets reference; corrected by removing Secrets references.",
+    "latest_master_worker_run": 47587424370,
+    "latest_master_guard_run": 47513047389,
+    "exact_head_ci": "PENDING",
+    "production_dispatch_integrated": false,
+    "ai_inference_enabled": false,
+    "authorized_spend_inr": 0,
+    "pcne_inr": 0
   }
 }
