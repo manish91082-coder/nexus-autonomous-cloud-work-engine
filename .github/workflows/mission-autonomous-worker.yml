@@ -72,7 +72,7 @@ jobs:
         env:
           NEXUS_P10CR_DISPATCH_ENDPOINT: \${{ vars.NEXUS_P10CR_DISPATCH_ENDPOINT }}
           NEXUS_P10CR_DISPATCH_OIDC_AUDIENCE: \${{ vars.NEXUS_P10CR_DISPATCH_OIDC_AUDIENCE }}
-          NEXUS_P10CR_HMAC_CONFIGURED: \${{ secrets.NEXUS_P10CR_HMAC_INGRESS_SECRET != '' }}
+          NEXUS_P10CR_HMAC_CONFIGURED: \${{ vars.NEXUS_P10CR_HMAC_CONFIGURED }}
           NEXUS_P10CR_OIDC_CONFIGURED: \${{ vars.NEXUS_P10CR_OIDC_OWNER_CONFIGURED }}
           NEXUS_P10CR_DISPATCH_ENABLED: "false"
         run: python3 scripts/p10cr/dispatcher_endpoint_preflight.py
