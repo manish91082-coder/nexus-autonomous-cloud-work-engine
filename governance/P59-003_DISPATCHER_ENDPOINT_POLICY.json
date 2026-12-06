@@ -1,0 +1,12 @@
+{
+  "schema_version": "1",
+  "mission": "P59-003",
+  "approval_status": "NOT_APPROVED",
+  "fixed_origin": null,
+  "fixed_route": "/v1/p10cr/shadow-dispatch",
+  "oidc_audience": null,
+  "jwks_origin": null,
+  "approved_workflow_refs": [],
+  "network_enabled": false,
+  "owner_approval_reference": null
+}
