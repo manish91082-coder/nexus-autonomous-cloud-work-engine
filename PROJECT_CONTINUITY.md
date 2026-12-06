@@ -3,8 +3,8 @@
 **Canonical master HEAD:** `8856bf908f93e265cefd5c739f7f46b3dd995b3c` (unchanged)  
 **Candidate branch:** `phase59-79b-fixed-endpoint-preflight`  
 **Base candidate:** `phase59-79-offline-dispatch-handoff` (PR #66)  
-**Tested code checkpoint:** `b46d2f962173f7d1c92a0b82e69d6bd7fe13b6e6`  
-**Current PR:** pending creation; no merge/master mutation  
+**Final tested code head:** `44d1cd39d85b81c0ab7b30631555cf082a96989b`  
+**PR #67:** OPEN / DRAFT / MERGEABLE / UNMERGED; stacked on PR #66  
 **Latest master Worker #691:** [47587424370 SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/47587424370), exact master SHA, P59-003/P0 selected, zero inference  
 **Latest observed master Guard #465:** [47513047389 SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/47513047389)  
 **P59-003:** sole active P0, IN_PROGRESS  
@@ -22,9 +22,16 @@
 - Master control metadata still has stale Phase59.53/79A checkpoint and older V5 queue sequence text; candidate retains swarm-first override. Do not edit master directly.
 - No fixed production endpoint, HMAC/OIDC approval, Cloudflare service binding, App installation or owner approval is present. No dispatch request or durable SwarmRunDO lifecycle was invoked.
 
+## Final exact-head verification
+
+- [Run #698 / 47600823727 SUCCESS](https://github.com/manish91082-coder/nexus-autonomous-cloud-work-engine/actions/runs/47600823727), exact code head `44d1cd39d85b81c0ab7b30631555cf082a96989b`.
+- 87/87 Python tests across eight suites: permission 8, offline envelope 12, endpoint preflight 13, swarm runtime 17, coordinator 7, AI safety 20, product smoke 3, recruitment regression 7.
+- Preflight output `WAITING_FOR_OWNER_CONFIGURATION`; endpoint variable present, but policy NOT_APPROVED; HMAC/OIDC configuration hints false; networkInvoked=false.
+- Artifact ID `15966746828`, 3,483 bytes, SHA-256 `b14a043e61661bd504dc44c8d9dfceb4aba053f84541a1722dd4be0aa285500c`.
+
 ## Next
 
-1. Run exact-head PR CI; preserve failed run #692 as corrected security regression.
+1. Preserve failed run #692 and cancelled run #696 as historical evidence; do not reclassify them as passes.
 2. After CI passes, inspect the actual dispatcher receiver and add strict no-network receiver-side OIDC/HMAC/allowlist/replay tests.
 3. Add synthetic Workerd lifecycle coverage for SwarmRunDO lease/fencing/checkpoint, specialist graph and PlatformBudgetDO settlement readback.
 4. Keep sender and network disabled until owner approval.
