@@ -44,7 +44,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: mission-autonomous-worker
+  # Isolate pending runs by ref; installation-wide quota is enforced by the Durable Object, not this CI concurrency key.
+  group: mission-autonomous-worker-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
