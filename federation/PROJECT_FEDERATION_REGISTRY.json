@@ -2140,5 +2140,14 @@
     "Keep other project repositories isolated/read-only.",
     "After owner-gated prerequisites and sequential PR stack review, perform independent physical multi-host tests and 7/30-day soak.",
     "Resume P59-001 only after all P59-003 acceptance gates pass."
-  ]
+  ],
+  "phase59_80": {
+    "branch": "phase59-80a-80b-receiver-auth-lifecycle",
+    "status": "CANDIDATE_CI_PENDING",
+    "project_scope": "P10CR_ONLY",
+    "other_projects": "READ_ONLY",
+    "network_dispatch": false,
+    "ai_inference": false,
+    "spend_inr": 0
+  }
 }
