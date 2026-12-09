@@ -2,6 +2,7 @@ import base64
 import hashlib
 import json
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from scripts.p10cr_artifact_provenance import ARTIFACT_PREFIX, CANONICAL_REPOSITORY_ID, WORKFLOW_ID
@@ -63,13 +64,14 @@ def valid_artifact():
     digest = "b" * 64
     report_bytes = json.dumps(valid_report()).encode("utf-8")
     report_digest = hashlib.sha256(report_bytes).hexdigest()
+    now = datetime.now(timezone.utc)
     return {
         "id": 67890,
         "name": f"{ARTIFACT_PREFIX}12345-attempt-1",
         "digest": "sha256:" + digest,
         "size_in_bytes": 2048,
-        "created_at": "2026-11-24T03:00:00Z",
-        "expires_at": "2026-12-08T03:00:00Z",
+        "created_at": (now - timedelta(minutes=1)).isoformat().replace("+00:00", "Z"),
+        "expires_at": (now + timedelta(days=14)).isoformat().replace("+00:00", "Z"),
         "archive_sha256": digest,
         "files": [
             {"name": "ai_worker_report.json", "sha256": report_digest, "size_in_bytes": len(report_bytes)},

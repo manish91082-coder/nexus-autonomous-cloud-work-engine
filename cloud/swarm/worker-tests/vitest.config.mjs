@@ -775,11 +775,13 @@ export default defineConfig({
               { type: "ESModule", path: "./mission-dispatcher-shadow.mjs" },
               { type: "ESModule", path: "./specialist-graph.mjs" },
               { type: "ESModule", path: "./swarm-run-rpc-client.mjs" },
-              { type: "ESModule", path: "./platform-budget-rpc-client.mjs" }
+              { type: "ESModule", path: "./platform-budget-rpc-client.mjs" },
+              { type: "ESModule", path: "./github-actions-oidc.mjs" }
             ],
             bindings: {
               NEXUS_MISSION_SHADOW_ENABLED: "true",
               NEXUS_SHADOW_TEST_MODE: "true",
+              NEXUS_SHADOW_OIDC_TEST_BYPASS: "true",
               NEXUS_DISPATCHER_INGRESS_SECRET: dispatcherIngressSecret,
               NEXUS_SWARM_RUN_CALLER_ID: "dispatcher",
               NEXUS_SWARM_RUN_CALLER_SECRET: swarmDispatcherSecret,

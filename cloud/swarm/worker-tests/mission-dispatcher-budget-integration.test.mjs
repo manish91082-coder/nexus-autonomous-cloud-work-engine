@@ -4,6 +4,7 @@ import { createPlatformBudgetRpc } from "../platform-budget-rpc-client.mjs";
 import { createSwarmRunRpc } from "../swarm-run-rpc-client.mjs";
 import { dispatchMissionShadow } from "../mission-dispatcher-shadow.mjs";
 import { runDeterministicSpecialistGraph } from "../specialist-graph.mjs";
+import { createTestOidcToken } from "./quota-auth-test-helper.mjs";
 
 const dispatcherIngressSecret = "dispatcher-ingress-test-secret-0123456789abcdef";
 function budgetRpc() { return createPlatformBudgetRpc(env.PLATFORM_BUDGET, env); }
@@ -27,8 +28,12 @@ async function resetBudget() {
   const result = await budgetRpc()("testReset", {});
   expect(result.status).toBe("TEST_RESET");
 }
-async function dispatchThroughService(input) {
-  const body = JSON.stringify(input);
+const TEST_IDENTITY = { repository: "synthetic-org/p10cr-shadow-repo-a", repositoryId: "2001", repositoryOwner: "synthetic-org", repositoryOwnerId: "2002", runId: "9001", runAttempt: "1", commitSha: "b".repeat(40), ref: "refs/heads/master", workflowRef: "synthetic-org/p10cr-shadow-repo-a/.github/workflows/mission-autonomous-worker.yml@refs/heads/master", workflowSha: "a".repeat(40), eventName: "schedule", runnerEnvironment: "github-hosted" };
+async function dispatchThroughService(input, options = {}) {
+  const identity = { ...TEST_IDENTITY, ...(options.identityOverrides || {}) };
+  const requestBody = { ...input, workflowIdentity: identity };
+  const body = JSON.stringify(requestBody);
+  const oidcToken = options.omitOidc ? null : (options.oidcToken || await createTestOidcToken(env, { repository: TEST_IDENTITY.repository, run_id: options.tokenRunId || TEST_IDENTITY.runId, run_attempt: TEST_IDENTITY.runAttempt, sha: TEST_IDENTITY.commitSha, workflow_sha: TEST_IDENTITY.workflowSha }));
   const timestamp = String(Math.floor(Date.now() / 1000));
   const nonce = crypto.randomUUID();
   const bodyHash = toHex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body)));
@@ -46,7 +51,8 @@ async function dispatchThroughService(input) {
         "content-type": "application/json",
         "x-nexus-dispatcher-timestamp": timestamp,
         "x-nexus-dispatcher-nonce": nonce,
-        "x-nexus-dispatcher-signature": toBase64(signature)
+        "x-nexus-dispatcher-signature": toBase64(signature),
+        ...(oidcToken ? { "x-nexus-dispatcher-oidc-token": oidcToken } : {})
       },
       body
     }
@@ -59,6 +65,32 @@ async function swarmSnapshot(taskIdValue) {
 async function budgetSnapshot() {
   return budgetRpc()("snapshot", {});
 }
+
+describe("Phase 59.80B receiver OIDC authentication", () => {
+  it("rejects missing OIDC and workflow identity mismatch before durable side effects", async () => {
+    await resetBudget();
+    const missingId = taskId("oidc-missing");
+    const missing = await dispatchThroughService(envelope(missingId, { candidate: "no-token" }), { omitOidc: true });
+    expect(missing.httpStatus).toBe(401);
+    expect(missing.reason).toBe("OIDC_TOKEN_MISSING_OR_INVALID");
+    expect((await swarmSnapshot(missingId)).tasks).toHaveLength(0);
+    const mismatchId = taskId("oidc-mismatch");
+    const mismatch = await dispatchThroughService(envelope(mismatchId, { candidate: "wrong-run" }), { identityOverrides: { runId: "9002" }, tokenRunId: "9001" });
+    expect(mismatch.httpStatus).toBe(403);
+    expect(mismatch.reason).toBe("WORKFLOW_IDENTITY_MISMATCH:runId");
+    expect((await swarmSnapshot(mismatchId)).tasks).toHaveLength(0);
+    expect((await budgetSnapshot()).reservations).toHaveLength(0);
+  });
+  it("rejects a signed token whose immutable workflow SHA is not allowlisted", async () => {
+    await resetBudget();
+    const id = taskId("oidc-workflow-sha");
+    const token = await createTestOidcToken(env, { repository: TEST_IDENTITY.repository, run_id: TEST_IDENTITY.runId, run_attempt: TEST_IDENTITY.runAttempt, sha: TEST_IDENTITY.commitSha, workflow_sha: "c".repeat(40) });
+    const result = await dispatchThroughService(envelope(id, { candidate: "unapproved-workflow" }), { oidcToken: token });
+    expect(result.httpStatus).toBe(403);
+    expect(result.reason).toBe("OIDC_WORKFLOW_SHA_NOT_ALLOWLISTED");
+    expect((await swarmSnapshot(id)).tasks).toHaveLength(0);
+  });
+});
 
 describe("Phase 59.62 account-budget + durable mission dispatcher integration", () => {
   it("reserves before registration, settles after durable readback, suppresses duplicate delivery and fails closed on exhaustion", async () => {

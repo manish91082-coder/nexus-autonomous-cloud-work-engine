@@ -8,6 +8,7 @@ on:
       - 'scripts/p10cr/shadow_dispatch_envelope.py'
       - 'scripts/p10cr/dispatcher_endpoint_preflight.py'
       - 'tests/test_p10cr_dispatcher_endpoint_preflight.py'
+      - 'tests/test_p10cr_phase59_80a_governance.py'
       - 'governance/P59-003_DISPATCHER_ENDPOINT_POLICY.json'
       - 'tests/test_p10cr_shadow_dispatch_envelope.py'
       - 'scripts/ai_task_executor.py'
@@ -34,7 +35,7 @@ on:
       - '.github/workflows/mission-autonomous-worker.yml'
       - '.github/workflows/p10cr-constrained-publisher.yml'
   pull_request:
-    branches: [phase59-78b-pinned-quota-client, phase59-79-offline-dispatch-handoff]
+    branches: [phase59-78b-pinned-quota-client, phase59-79-offline-dispatch-handoff, phase59-79b-fixed-endpoint-preflight]
   workflow_dispatch:
   schedule:
     # Five-minute wake-up. Each run is bounded and exits; this is not a permanent daemon.
@@ -67,6 +68,8 @@ jobs:
         run: python3 -m unittest discover -s tests -p 'test_p10cr_workflow_permissions.py' -v
       - name: Verify offline P59-003 dispatch handoff contract
         run: python3 -m unittest discover -s tests -p 'test_p10cr_shadow_dispatch_envelope.py' -v
+      - name: Verify P59-003 swarm-first governance reconciliation
+        run: python3 -m unittest discover -s tests -p 'test_p10cr_phase59_80a_governance.py' -v
       - name: Verify no-network fixed dispatcher endpoint preflight
         run: python3 -m unittest discover -s tests -p 'test_p10cr_dispatcher_endpoint_preflight.py' -v
       - name: Evaluate disabled dispatcher endpoint readiness (never sends)

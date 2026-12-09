@@ -2,7 +2,7 @@
   "schema_version": "2.5",
   "mission": "INR_10_CR_AUTONOMOUS_REVENUE",
   "status": "ACTIVE",
-  "phase": "PHASE_59_79B_FIXED_DISPATCHER_ENDPOINT_PREFLIGHT",
+  "phase": "PHASE_59_80A_80B_RECEIVER_OIDC_DURABLE_LIFECYCLE",
   "canonical_branch": "master",
   "master_plan": "MASTER_PLAN_10CR_AUTONOMOUS_REVENUE_ECOSYSTEM_V5.md",
   "continuity": "PROJECT_CONTINUITY.md",
@@ -11,7 +11,7 @@
   "active_build_limit": 1,
   "execution_mode": "SWARM_FOUNDATION_FIRST; P59-003_ONLY; CLOUD_ONLY; ZERO_SPEND_DEFAULT; AI_INFERENCE_DISABLED; OWNER_GATES_FAIL_CLOSED; NO_OTHER_PROJECT_EXECUTION",
   "last_verified_head": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
-  "current_focus": "Phase59.79B no-network endpoint preflight passed exact tested code head 44d1cd39d85b81c0ab7b30631555cf082a96989b in run 47600823727: 87/87 Python tests across eight suites. PR #67 remains draft/open/mergeable/unmerged. Preflight returned WAITING_FOR_OWNER_CONFIGURATION; endpoint variable present but policy NOT_APPROVED; HMAC/OIDC hints false; networkInvoked=false. Intermediate run #692 failed correctly on Actions Secrets reference; corrected. Run #696 cancelled under shared concurrency; per-ref concurrency applied before final PASS. Master HEAD unchanged; latest master Worker #691 selected P59-003; AI inference 0. P59-001 PAUSED; P59-002 BLOCKED; spend ₹0.",
+  "current_focus": "Phase59.80A candidate governance/read-only compute guards and Phase59.80B receiver OIDC identity binding passed exact-head synthetic Workerd CI at ee229b0fa1e53c06a8ef6c25189036f2a595cd70; production owner gates remain pending.",
   "owner_gates": [
     "account_creation_if_required",
     "KYC_if_required",
@@ -4923,5 +4923,20 @@
     "initial_failure_run": 47600704770,
     "cancelled_intermediate_run": 47600801386,
     "concurrency_fix": "Workflow concurrency scoped by github.ref."
+  },
+  "phase59_80": {
+    "status": "ACCEPTED_CODE_AND_EXACT_HEAD_CI_PASS_SYNTHETIC_ONLY_OWNER_GATES_PENDING",
+    "branch": "phase59-80a-80b-receiver-auth-lifecycle",
+    "pr_number": 68,
+    "tested_head": "ee229b0fa1e53c06a8ef6c25189036f2a595cd70",
+    "runtime_run_id": 48273495899,
+    "worker_run_id": 48273495982,
+    "master_mutated": false,
+    "production_dispatch": false,
+    "physical_multihost": false,
+    "soak_7_day": false,
+    "soak_30_day": false,
+    "spend_inr": 0,
+    "pcne_inr": 0
   }
 }

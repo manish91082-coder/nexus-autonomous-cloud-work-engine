@@ -3,7 +3,7 @@ import json
 import tempfile
 import unittest
 import zipfile
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from email.message import Message
 from io import BytesIO
 from pathlib import Path
@@ -28,7 +28,7 @@ from scripts.p10cr_artifact_provenance import (
 RUN_ID = 12345
 ATTEMPT = 1
 HEAD_SHA = "a" * 40
-NOW = datetime(2026, 11, 24, 4, 0, tzinfo=timezone.utc)
+NOW = datetime.now(timezone.utc)
 BLOB_URL = "https://productionresultssa1.blob.core.windows.net/actions-results/test.zip?sig=fixture"
 
 
@@ -119,8 +119,8 @@ def valid_listing(archive=None):
             "size_in_bytes": len(archive),
             "digest": "sha256:" + hashlib.sha256(archive).hexdigest(),
             "expired": False,
-            "created_at": "2026-11-24T03:00:00Z",
-            "expires_at": "2026-12-08T03:00:00Z",
+            "created_at": (NOW - timedelta(hours=1)).isoformat().replace("+00:00", "Z"),
+            "expires_at": (NOW + timedelta(days=14)).isoformat().replace("+00:00", "Z"),
             "workflow_run": {
                 "id": RUN_ID,
                 "repository_id": CANONICAL_REPOSITORY_ID,
@@ -233,7 +233,7 @@ class ArtifactMetadataTests(unittest.TestCase):
 
     def test_rejects_artifact_with_expired_timestamp(self):
         listing = json.loads(json.dumps(self.listing))
-        listing["artifacts"][0]["expires_at"] = "2026-11-24T03:30:00Z"
+        listing["artifacts"][0]["expires_at"] = (NOW - timedelta(minutes=1)).isoformat().replace("+00:00", "Z")
         with self.assertRaises(ArtifactProvenanceError):
             validate_artifact_listing(listing, self.source, NOW)
 
