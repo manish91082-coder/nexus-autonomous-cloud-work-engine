@@ -92,7 +92,8 @@ export default defineConfig({
               { type: "ESModule", path: "./mission-dispatcher-shadow.mjs" },
               { type: "ESModule", path: "./specialist-graph.mjs" },
               { type: "ESModule", path: "./swarm-run-rpc-client.mjs" },
-              { type: "ESModule", path: "./platform-budget-rpc-client.mjs" }
+              { type: "ESModule", path: "./platform-budget-rpc-client.mjs" },
+              { type: "ESModule", path: "./github-actions-oidc.mjs" }
             ],
             bindings: {
               NEXUS_MISSION_SHADOW_ENABLED: "true",
@@ -102,6 +103,11 @@ export default defineConfig({
               NEXUS_PLATFORM_BUDGET_ENABLED: "true",
               NEXUS_PLATFORM_BUDGET_CALLER_ID: "dispatcher",
               NEXUS_PLATFORM_BUDGET_CALLER_SECRET: platformDispatcherSecret,
+              NEXUS_GITHUB_OIDC_ENABLED: "true",
+              NEXUS_GITHUB_OIDC_AUDIENCE: "p10cr-shadow-dispatch-v1",
+              NEXUS_GITHUB_OIDC_MAX_TOKEN_AGE_SECONDS: "300",
+              NEXUS_GITHUB_OIDC_JWKS_JSON: JSON.stringify({keys:[{"kty":"RSA","use":"sig","alg":"RS256","kid":"p59-78-test-key-1","n":"yLo9Ddk32UHtZIyo25qWR2jzwO76LZtKAvtH-Q1d-OKci0BuIPSGcftAQR8fWolMyhZ38_0RhayXVjiokUAy96MeiEmc9muYrb_2jhv-DHnKekexnpCvHbm1nm05hT_nKSGYEjzh2dJajW2t4fvrc5Fz55dS1oA5dZ7ZCwYMEDgStm2ggJyswYSL6HOH8pi2OSD3xSuebiHOGSGf5uIuz7IzINxIq93DVYIsh8jXmiYbfUI2O_Iy9g7Ex4TBeicA-d7MyDPf9scvZ_Fgy8HGlpS7YYC-dGpGiqwqHqfC4mnLB73jIiWdZpaKQcUK8N8XT-P7y3cE7-o2be3gVhSP5w","e":"AQAB"}]}),
+              NEXUS_GITHUB_OIDC_REPOSITORIES_JSON: JSON.stringify({"synthetic-org/p10cr-shadow-repo-a":{"repositoryId":"2001","owner":"synthetic-org","ownerId":"2002","workflowShas":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],"workflowRefs":["synthetic-org/p10cr-shadow-repo-a/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"],"refs":["refs/heads/master"],"events":["schedule"],"runnerEnvironments":["github-hosted"]}}),
               NEXUS_SHADOW_WORKER_ID: "p10cr-mission-dispatcher-budget"
             },
             durableObjects: {
