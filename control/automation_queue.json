@@ -6735,7 +6735,11 @@
     "next": "Receiver-side synthetic OIDC/HMAC verification and actual SwarmRunDO lifecycle; no network sender."
   },
   "phase59_80": {
-    "status": "CANDIDATE_CI_PENDING",
-    "branch": "phase59-80a-80b-receiver-auth-lifecycle"
+    "status": "ACCEPTED_CODE_AND_EXACT_HEAD_CI_PASS_SYNTHETIC_ONLY_OWNER_GATES_PENDING",
+    "branch": "phase59-80a-80b-receiver-auth-lifecycle",
+    "pr_number": 68,
+    "tested_head": "ee229b0fa1e53c06a8ef6c25189036f2a595cd70",
+    "runtime_run_id": 48273495899,
+    "worker_run_id": 48273495982
   }
 }
