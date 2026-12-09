@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "mission": "INR_10_CR_AUTONOMOUS_REVENUE",
+  "task": "P59-003",
+  "phase": "59.80A_80B",
+  "date": "2026-12-09",
+  "master_head": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
+  "branch": "phase59-80a-80b-receiver-auth-lifecycle",
+  "status": "CANDIDATE_CI_PENDING",
+  "phase_80a": {
+    "candidate_governance_guard": true,
+    "compute_worker_read_only_guard": true,
+    "master_mutated": false,
+    "owner_review_required": true
+  },
+  "phase_80b": {
+    "receiver_oidc_signature_verification": true,
+    "static_jwks_only": true,
+    "claims_bound_to_envelope": true,
+    "events": [
+      "schedule",
+      "workflow_dispatch"
+    ],
+    "workerd_tests": [
+      "missing_oidc",
+      "run_identity_mismatch",
+      "unallowlisted_workflow_sha",
+      "durable_lifecycle_recovery",
+      "budget_settlement_readback"
+    ],
+    "network_enabled": false
+  },
+  "safety": {
+    "production_endpoint_approved": false,
+    "ai_inference": false,
+    "provider_calls": 0,
+    "publisher": false,
+    "spend_inr": 0,
+    "pcne_inr": 0
+  },
+  "acceptance": {
+    "exact_head_ci": "PENDING",
+    "physical_multihost": "NOT_STARTED",
+    "soak_7_day": "NOT_STARTED",
+    "soak_30_day": "NOT_STARTED"
+  }
+}
