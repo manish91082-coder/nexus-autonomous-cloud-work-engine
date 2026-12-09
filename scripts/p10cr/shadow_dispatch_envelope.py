@@ -12,6 +12,10 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 CANONICAL_REPOSITORY = "manish91082-coder/nexus-autonomous-cloud-work-engine"
 BASE_BRANCH = "phase59-78b-pinned-quota-client"
 HEAD_BRANCH = "phase59-79-offline-dispatch-handoff"
+ALLOWED_PR_BRANCH_PAIRS = frozenset({
+    (HEAD_BRANCH, BASE_BRANCH),
+    ("phase59-80a-80b-receiver-auth-lifecycle", "phase59-79b-fixed-endpoint-preflight"),
+})
 POLICY_VERSION = "P59.79-OFFLINE-HANDOFF-1"
 SAFE_SHA = re.compile(r"^[a-f0-9]{40}$", re.I)
 SAFE_RUN = re.compile(r"^[0-9]{1,20}$")
@@ -66,7 +70,7 @@ def build_envelope(state, queue, env, event_payload=None):
         base_ref = base.get("ref", "") if isinstance(base, dict) else ""
         if not isinstance(head_repo, dict) or head_repo.get("full_name") != CANONICAL_REPOSITORY:
             raise ValueError("PULL_REQUEST_HEAD_REPOSITORY_NOT_CANONICAL")
-        if head_ref != HEAD_BRANCH or base_ref != BASE_BRANCH:
+        if (head_ref, base_ref) not in ALLOWED_PR_BRANCH_PAIRS:
             raise ValueError("PULL_REQUEST_BRANCH_PAIR_NOT_ALLOWLISTED")
         if not SAFE_SHA.fullmatch(source_head_sha):
             raise ValueError("PULL_REQUEST_HEAD_SHA_INVALID")
