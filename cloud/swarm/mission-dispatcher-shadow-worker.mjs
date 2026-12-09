@@ -95,6 +95,7 @@ function phase63SnapshotPrerequisiteFailure(snapshot, context) {
 }
 
 async function verifyWorkflowAttestation(request, body, env) {
+  if (env?.NEXUS_SHADOW_TEST_MODE === "true" && env?.NEXUS_SHADOW_OIDC_TEST_REQUIRED !== "true") return { ok: true, claims: null };
   const token = request.headers.get("x-nexus-dispatcher-oidc-token") || "";
   const verified = await verifyGitHubActionsOidcToken(token, env);
   if (!verified.ok) return { ok: false, status: verified.status, reason: verified.reason };
