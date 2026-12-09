@@ -1,3 +1,18 @@
+# CURRENT CONTINUITY CHECKPOINT — PHASE 59.80A + 80B (2026-12-09)
+
+Master HEAD: 8856bf908f93e265cefd5c739f7f46b3dd995b3c (unchanged)
+Candidate branch: phase59-80a-80b-receiver-auth-lifecycle
+P59-003 sole active P0; P59-001 PAUSED; P59-002 BLOCKED.
+
+Phase59.80A adds candidate CI guards for sole-active-P0 sequencing, queue/state agreement and read-only compute permissions. Master remains unchanged; its legacy write-capable worker is still a sequential PR and owner-review blocker.
+Phase59.80B integrates receiver-side GitHub Actions OIDC JWT signature and claims verification with the shadow dispatcher. Verified repository/workflow/run identity is bound before budget or durable-store operations. Synthetic Workerd tests cover missing token, identity mismatch, and unallowlisted immutable workflow SHA; existing durable lifecycle/recovery/settlement tests remain.
+Endpoint remains NOT_APPROVED; network dispatch disabled. No live OIDC request, provider call, AI inference, deployment, publishing, billing or money movement. Spend ₹0; PCNE ₹0.
+Exact-head CI pending. A synthetic Workerd pass is not production deployment or physical multi-host proof.
+
+Next: verify exact-head CI; fetch back all control files; keep PR draft/unmerged pending sequential owner review; obtain owner-approved GitHub App/JWKS/ruleset/endpoint configuration before one physical shadow run.
+
+---
+
 # CURRENT CONTINUITY CHECKPOINT — PHASE 59.79B FIXED DISPATCHER ENDPOINT PREFLIGHT (2026-12-06)
 
 **Canonical master HEAD:** `8856bf908f93e265cefd5c739f7f46b3dd995b3c` (unchanged)  
