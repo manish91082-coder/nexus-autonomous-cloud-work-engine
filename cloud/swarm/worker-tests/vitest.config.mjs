@@ -775,7 +775,8 @@ export default defineConfig({
               { type: "ESModule", path: "./mission-dispatcher-shadow.mjs" },
               { type: "ESModule", path: "./specialist-graph.mjs" },
               { type: "ESModule", path: "./swarm-run-rpc-client.mjs" },
-              { type: "ESModule", path: "./platform-budget-rpc-client.mjs" }
+              { type: "ESModule", path: "./platform-budget-rpc-client.mjs" },
+              { type: "ESModule", path: "./github-actions-oidc.mjs" }
             ],
             bindings: {
               NEXUS_MISSION_SHADOW_ENABLED: "true",
