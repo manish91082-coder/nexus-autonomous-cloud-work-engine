@@ -5,6 +5,7 @@
 import { createSwarmRunRpc } from "./swarm-run-rpc-client.mjs";
 import { createPlatformBudgetRpc } from "./platform-budget-rpc-client.mjs";
 import { dispatchMissionShadow } from "./mission-dispatcher-shadow.mjs";
+import { verifyGitHubActionsOidcToken } from "./github-actions-oidc.mjs";
 const MAX_BODY_BYTES = 8192;
 const SAFE_ID = /^[A-Za-z0-9._:-]{1,128}$/;
 const SAFE_RUN_ID = /^[0-9]{1,20}$/;
@@ -93,6 +94,19 @@ function phase63SnapshotPrerequisiteFailure(snapshot, context) {
   return null;
 }
 
+async function verifyWorkflowAttestation(request, body, env) {
+  const token = request.headers.get("x-nexus-dispatcher-oidc-token") || "";
+  const verified = await verifyGitHubActionsOidcToken(token, env);
+  if (!verified.ok) return { ok: false, status: verified.status, reason: verified.reason };
+  const claims = verified.claims;
+  const identity = body?.workflowIdentity;
+  if (!identity || typeof identity !== "object" || Array.isArray(identity)) return { ok: false, status: 403, reason: "WORKFLOW_IDENTITY_ENVELOPE_REQUIRED" };
+  const expected = { repository: claims.repository, repositoryId: claims.repositoryId, repositoryOwner: claims.repositoryOwner, repositoryOwnerId: claims.repositoryOwnerId, runId: claims.runId, runAttempt: claims.runAttempt, commitSha: claims.sha, ref: claims.ref, workflowRef: claims.workflowRef, workflowSha: claims.workflowSha, eventName: claims.eventName, runnerEnvironment: claims.runnerEnvironment };
+  for (const [key, value] of Object.entries(expected)) if (identity[key] !== value) return { ok: false, status: 403, reason: "WORKFLOW_IDENTITY_MISMATCH:" + key };
+  if (!["schedule", "workflow_dispatch"].includes(claims.eventName)) return { ok: false, status: 403, reason: "WORKFLOW_EVENT_NOT_AUTHORIZED" };
+  if (env?.NEXUS_SHADOW_TEST_MODE !== "true" && body.taskId !== "P59-003") return { ok: false, status: 403, reason: "PRODUCTION_TASK_SCOPE_NOT_AUTHORIZED" };
+  return { ok: true, claims };
+}
 function response(status, body) {
   return Response.json(body, { status, headers: { "cache-control": "no-store" } });
 }
@@ -180,6 +194,8 @@ export default {
     if (!auth.ok) return response(auth.status, { status: "REJECTED", reason: auth.reason });
     let body;
     try { body = JSON.parse(new TextDecoder().decode(bytes)); } catch { return response(400, { status: "REJECTED", reason: "INVALID_JSON" }); }
+    const workflowAuth = await verifyWorkflowAttestation(request, body, env);
+    if (!workflowAuth.ok) return response(workflowAuth.status, { status: "REJECTED", reason: workflowAuth.reason });
     if (url.pathname === snapshotPath) {
       const phase63Snapshot = body?.taskId === "p59-63-budget-snapshot-readback";
       const payload = body?.payload, hostRunIds = payload?.hostWorkflowRunIds;
