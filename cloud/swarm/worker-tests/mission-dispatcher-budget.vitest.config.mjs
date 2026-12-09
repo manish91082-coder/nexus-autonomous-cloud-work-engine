@@ -30,7 +30,9 @@ export default defineConfig({
           NEXUS_SWARM_RUN_CALLER_SECRET: swarmDispatcherSecret,
           NEXUS_PLATFORM_BUDGET_ENABLED: "true",
           NEXUS_PLATFORM_BUDGET_CALLER_ID: "primary",
-          NEXUS_PLATFORM_BUDGET_CALLER_SECRET: platformPrimarySecret
+          NEXUS_PLATFORM_BUDGET_CALLER_SECRET: platformPrimarySecret,
+          NEXUS_GITHUB_OIDC_AUDIENCE: "p10cr-shadow-dispatch-v1",
+          NEXUS_GITHUB_OIDC_REPOSITORIES_JSON: JSON.stringify({"synthetic-org/p10cr-shadow-repo-a":{"repositoryId":"2001","owner":"synthetic-org","ownerId":"2002","workflowShas":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],"workflowRefs":["synthetic-org/p10cr-shadow-repo-a/.github/workflows/mission-autonomous-worker.yml@refs/heads/master"],"refs":["refs/heads/master"],"events":["schedule"],"runnerEnvironments":["github-hosted"]}})
         },
         durableObjects: {
           SWARM_RUNS: sharedSwarmRunNamespace,
