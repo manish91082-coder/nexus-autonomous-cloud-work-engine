@@ -53,6 +53,14 @@ class OfflineDispatchEnvelopeTests(unittest.TestCase):
   self.assertEqual(result["payload"]["source"]["sourceRef"],"refs/heads/phase59-79-offline-dispatch-handoff")
   self.assertEqual(result["pullRequestNumber"],66)
 
+ def test_phase59_80_stacked_pr_pair_is_allowlisted(self):
+  event={"number":68,"pull_request":{"head":{"sha":"c"*40,"ref":"phase59-80a-80b-receiver-auth-lifecycle","repo":{"full_name":"manish91082-coder/nexus-autonomous-cloud-work-engine"}},"base":{"ref":"phase59-79b-fixed-endpoint-preflight"}}}
+  env=dict(ENV); env["GITHUB_EVENT_NAME"]="pull_request"; env["GITHUB_REF"]="refs/pull/68/merge"
+  result=build_envelope(STATE,QUEUE,env,event)
+  self.assertEqual(result["pullRequestNumber"],68)
+  self.assertEqual(result["payload"]["source"]["sourceHeadSha"],"c"*40)
+  self.assertEqual(result["payload"]["source"]["sourceRef"],"refs/heads/phase59-80a-80b-receiver-auth-lifecycle")
+
  def test_rejects_foreign_pr_head_repository(self):
   bad={**PR_EVENT,"pull_request":{**PR_EVENT["pull_request"],"head":{**PR_EVENT["pull_request"]["head"],"repo":{"full_name":"attacker/other"}}}}
   env=dict(ENV); env["GITHUB_EVENT_NAME"]="pull_request"
