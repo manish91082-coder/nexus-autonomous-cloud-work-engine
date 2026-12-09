@@ -1,3 +1,18 @@
+# CURRENT CONTINUITY CHECKPOINT — PHASE 59.80A + 80B ACCEPTED (2026-12-09)
+
+Canonical master HEAD: 8856bf908f93e265cefd5c739f7f46b3dd995b3c (unchanged).
+Candidate branch: phase59-80a-80b-receiver-auth-lifecycle; PR #68 draft/open/unmerged.
+Tested code head: ee229b0fa1e53c06a8ef6c25189036f2a595cd70.
+P59-003 sole active P0; P59-001 PAUSED; P59-002 BLOCKED.
+
+Phase59.80A candidate governance guard passed: root/nested queue agree on P59-003, P59-003 is sole active P0, P59-001 PAUSED, P59-002 BLOCKED, and compute worker is read-only/no publisher token/no secrets/no git write. Master is not modified; its legacy write-capable workflow and stale queue sequence remain owner-review/stacked-PR blockers.
+Phase59.80B receiver OIDC verification passed exact-head synthetic Workerd CI: run 48273495899 SUCCESS; core Workers 90 passed/2 skipped; receiver+durable dispatcher integration 6/6; Phase59.63 cross-run 1/1. Candidate Mission Worker 48273495982 SUCCESS; governance, offline handoff and no-network endpoint preflight PASS.
+Failure corrections: expired artifact fixtures moved to current UTC validity; OIDC module registered in all Workerd graphs; exact Phase59.80 PR head/base pair allowlisted. Superseded/cancelled runs not counted as passes.
+Production endpoint remains NOT_APPROVED; no live OIDC token, network dispatch, deployment, AI inference, provider call, publisher action, KYC, legal acceptance, billing or money movement. Spend ₹0; PCNE ₹0. Physical multi-host and 7/30-day soak not started.
+Next: owner review of sequential PR stack; owner-approved GitHub App/JWKS/ruleset/endpoint configuration; then one physical cloud shadow run, followed by independent multi-host tests and 7/30-day soak.
+
+---
+
 # CURRENT CONTINUITY CHECKPOINT — PHASE 59.80A + 80B (2026-12-09)
 
 Master HEAD: 8856bf908f93e265cefd5c739f7f46b3dd995b3c (unchanged)
