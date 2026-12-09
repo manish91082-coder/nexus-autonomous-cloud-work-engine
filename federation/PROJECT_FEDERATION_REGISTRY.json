@@ -2143,11 +2143,15 @@
   ],
   "phase59_80": {
     "branch": "phase59-80a-80b-receiver-auth-lifecycle",
-    "status": "CANDIDATE_CI_PENDING",
+    "pr_number": 68,
+    "status": "ACCEPTED_CODE_AND_EXACT_HEAD_CI_PASS_SYNTHETIC_ONLY_OWNER_GATES_PENDING",
+    "tested_head": "ee229b0fa1e53c06a8ef6c25189036f2a595cd70",
     "project_scope": "P10CR_ONLY",
     "other_projects": "READ_ONLY",
     "network_dispatch": false,
     "ai_inference": false,
-    "spend_inr": 0
+    "physical_multihost": false,
+    "spend_inr": 0,
+    "pcne_inr": 0
   }
 }
