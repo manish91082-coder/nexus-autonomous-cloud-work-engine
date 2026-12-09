@@ -27,10 +27,16 @@ Candidate branch: phase59-80a-80b-receiver-auth-lifecycle
 - Spend ₹0; PCNE ₹0; receipts ₹0; other projects read-only.
 
 ## Acceptance
-Exact-head CI is pending. Passing Workerd tests will prove synthetic receiver authentication and durable lifecycle behavior only, not production deployment, owner-approved JWKS/App installation, physical multi-host operation or 7/30-day soak.
+Exact-head CI PASS: Phase59.35 Workerd run 48273495899 on ee229b0fa1e53c06a8ef6c25189036f2a595cd70 completed SUCCESS. Core Workers suite: 90 passed, 2 skipped (92 total); Phase59.80B receiver + durable dispatcher integration: 6/6 passed; Phase59.63 cross-run runtime: 1/1 passed. Mission Worker run 48273495982 on the same head completed SUCCESS; governance guard, compute permission boundary, offline handoff and no-network endpoint preflight all passed. This is synthetic Workerd and CI evidence only, not production deployment, owner-approved JWKS/App installation, physical multi-host operation or 7/30-day soak.
+
+## Failure and correction ledger
+- Run 48272421736 failed because two artifact-provenance fixtures had expired fixed dates; fixtures were changed to use a bounded current UTC validity window.
+- Runs 48272671142 and 48272769999 failed at Workerd startup because the new OIDC module was not registered in every dispatcher test worker graph; the module was added to the main, budget-integration and Phase59.63 configs.
+- Run 48273043332 failed closed because the new stacked PR branch pair was not allowlisted by the offline handoff; only the exact Phase59.80 head/base pair was added. Worker run 48273188552 then passed all governance, preflight and offline-handoff steps.
+- Superseded/cancelled workflow runs were not counted as passes.
 
 ## Next
-1. Verify exact-head Workerd and mission-worker/guard CI.
-2. Fetch back all report, manifest and control-plane files.
-3. Keep PR draft/unmerged pending sequential owner review.
-4. Obtain owner-approved GitHub App/JWKS/ruleset/endpoint configuration before one physical shadow run.
+1. Fetch back all report, manifest and control-plane files at the final branch head.
+2. Keep PR #68 draft/unmerged pending sequential owner review; master is still write-capable and its control-plane sequence is stale.
+3. Obtain owner-approved GitHub App/JWKS/ruleset/endpoint configuration before one physical shadow run.
+4. After one physical shadow run, independent multi-host tests and 7/30-day soak.
