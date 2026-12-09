@@ -11,7 +11,7 @@
   "active_build_limit": 1,
   "execution_mode": "SWARM_FOUNDATION_FIRST; P59-003_ONLY; CLOUD_ONLY; ZERO_SPEND_DEFAULT; AI_INFERENCE_DISABLED; OWNER_GATES_FAIL_CLOSED; NO_OTHER_PROJECT_EXECUTION",
   "last_verified_head": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
-  "current_focus": "Phase59.80A candidate governance/permission guard and Phase59.80B receiver-side GitHub Actions OIDC verification; exact-head CI pending; no production endpoint, live token, network, inference, publishing or spend.",
+  "current_focus": "Phase59.80A candidate governance/read-only compute guards and Phase59.80B receiver OIDC identity binding passed exact-head synthetic Workerd CI at ee229b0fa1e53c06a8ef6c25189036f2a595cd70; production owner gates remain pending.",
   "owner_gates": [
     "account_creation_if_required",
     "KYC_if_required",
@@ -4925,11 +4925,18 @@
     "concurrency_fix": "Workflow concurrency scoped by github.ref."
   },
   "phase59_80": {
-    "status": "CANDIDATE_CI_PENDING",
+    "status": "ACCEPTED_CODE_AND_EXACT_HEAD_CI_PASS_SYNTHETIC_ONLY_OWNER_GATES_PENDING",
     "branch": "phase59-80a-80b-receiver-auth-lifecycle",
+    "pr_number": 68,
+    "tested_head": "ee229b0fa1e53c06a8ef6c25189036f2a595cd70",
+    "runtime_run_id": 48273495899,
+    "worker_run_id": 48273495982,
     "master_mutated": false,
-    "network_enabled": false,
-    "ai_inference": false,
-    "spend_inr": 0
+    "production_dispatch": false,
+    "physical_multihost": false,
+    "soak_7_day": false,
+    "soak_30_day": false,
+    "spend_inr": 0,
+    "pcne_inr": 0
   }
 }
