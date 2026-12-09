@@ -6,7 +6,7 @@
   "date": "2026-12-09",
   "master_head": "8856bf908f93e265cefd5c739f7f46b3dd995b3c",
   "branch": "phase59-80a-80b-receiver-auth-lifecycle",
-  "status": "CANDIDATE_CI_PENDING",
+  "status": "ACCEPTED_CODE_AND_EXACT_HEAD_CI_PASS_SYNTHETIC_ONLY_OWNER_GATES_PENDING",
   "phase_80a": {
     "candidate_governance_guard": true,
     "compute_worker_read_only_guard": true,
@@ -36,12 +36,29 @@
     "provider_calls": 0,
     "publisher": false,
     "spend_inr": 0,
-    "pcne_inr": 0
+    "pcne_inr": 0,
+    "master_mutated": false,
+    "production_dispatch_enabled": false
   },
   "acceptance": {
-    "exact_head_ci": "PENDING",
+    "exact_head_ci": "PASS_SYNTHETIC_WORKERD_ONLY",
     "physical_multihost": "NOT_STARTED",
     "soak_7_day": "NOT_STARTED",
     "soak_30_day": "NOT_STARTED"
+  },
+  "tested_head": "ee229b0fa1e53c06a8ef6c25189036f2a595cd70",
+  "pr_number": 68,
+  "pr_state": "DRAFT_OPEN_UNMERGED",
+  "ci": {
+    "runtime_run_id": 48273495899,
+    "runtime_conclusion": "success",
+    "core_workers": "90 passed, 2 skipped",
+    "receiver_integration": "6/6 passed",
+    "phase59_63_cross_run": "1/1 passed",
+    "mission_worker_run_id": 48273495982,
+    "mission_worker_conclusion": "success",
+    "governance_guard": "PASS",
+    "offline_handoff": "PASS",
+    "endpoint_preflight": "PASS"
   }
 }
