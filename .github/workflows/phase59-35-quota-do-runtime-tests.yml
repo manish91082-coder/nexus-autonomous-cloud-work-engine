@@ -129,5 +129,7 @@ jobs:
 
       - name: Run Cloudflare Workers runtime tests
         run: npm test
+      - name: Run Phase59.80B authenticated receiver + durable dispatcher integration
+        run: npx vitest run --config mission-dispatcher-budget.vitest.config.mjs
       - name: Run isolated Phase59.63 cross-run runtime test
         run: npx vitest run --config phase59-63.vitest.config.mjs
