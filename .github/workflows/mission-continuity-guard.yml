@@ -15,9 +15,6 @@ on:
       - 'EXECUTION_STATUS_PROTOCOL.md'
       - '.github/workflows/mission-continuity-guard.yml'
   workflow_dispatch:
-  schedule:
-    # 08:11 Asia/Kolkata (02:41 UTC), deliberately off the top of the hour.
-    - cron: "41 2 * * *"
 
 permissions:
   contents: read

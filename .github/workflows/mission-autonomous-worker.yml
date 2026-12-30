@@ -23,9 +23,6 @@ on:
       - 'AI_WORKER_SETUP.md'
       - '.github/workflows/mission-autonomous-worker.yml'
   workflow_dispatch:
-  schedule:
-    # Five-minute wake-up. Each run is bounded and exits; this is not a permanent daemon.
-    - cron: "3-59/5 * * * *"
 
 permissions:
   contents: write
